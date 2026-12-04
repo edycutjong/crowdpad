@@ -4,7 +4,8 @@
 // the Go build of the same p/chip8 source, only after the oracles pass:
 //   - corax89 (MIT): the pinned hash must equal the hash of corax89's own
 //     README screenshot, decoded by oracle 1;
-//   - ROMs 1-2 (CC0): the boot screens are also checked against c-octo.
+//   - ROMs 1-2 (CC0): the last frame pinned for each ROM and profile must
+//     equal c-octo's framebuffer after the same key presses (oracle 2's harness).
 //
 // Regenerate with UPDATE_GOLDEN=1 go test -run TestGolden; without it the
 // test fails if a committed filetest is stale. GPL-3.0 bytes never go here.
@@ -101,6 +102,10 @@ func TestGolden(t *testing.T) {
 				_, st = m.Press(k, 600)
 				out = append(out, fmt.Sprintf("%s press %d %s %d %s", p, k, st, m.V[5], m.FrameHash()))
 			}
+			q, _ := chip8.Profile(p)
+			if c := theirs(t, "../roms/title.ch8", q, chip8.RomSeed(rom), 0, 0, keys, 100_000); c.end != "WAIT" || c.fb != m.FB {
+				t.Fatalf("title %s: golden frame differs from c-octo after the same presses (c-octo %s)", p, c.end)
+			}
 		}
 		files = append(files, goldenFile{
 			name:   "title_filetest.gno",
@@ -139,6 +144,10 @@ func TestGolden(t *testing.T) {
 				}
 			}
 			out = append(out, fmt.Sprintf("%s finish V0=%d V1=%d", p, m.V[0], m.V[1]))
+			q, _ := chip8.Profile(p)
+			if c := theirs(t, "../roms/maze.ch8", q, chip8.RomSeed(rom), 0, 0, path, 100_000); c.fb != m.FB {
+				t.Fatalf("maze %s: golden finish frame differs from c-octo after the same route", p)
+			}
 		}
 		var ks []string
 		for _, k := range path {

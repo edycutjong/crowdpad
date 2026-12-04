@@ -369,7 +369,7 @@ func (m *Machine) Step(fuel int64) (int64, Status) {
 			} else {
 				// The clock keeps running while FX0A waits, as on the VIP and in
 				// Octo: the rest of the fuel passes as idle time (timers tick)
-				// in one O(1) jump. Found by Timendus 6-keypad test 3 (P1b).
+				// in one O(1) jump. Timendus 6-keypad test 3 checks this.
 				m.latch()
 				if used < fuel {
 					m.advance(uint64(fuel - used))

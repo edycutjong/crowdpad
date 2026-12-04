@@ -1,0 +1,36 @@
+CAUGHT   8XY5 borrow off by one
+CAUGHT   8XY4 carry lost
+CAUGHT   8XY6 shift amount
+CAUGHT   8XY7 operands swapped
+CAUGHT   FX55/FX65 I increment
+CAUGHT   DXYN horizontal clipping
+CAUGHT   DXYN vertical clipping
+CAUGHT   DXYN vertical wrap
+CAUGHT   DXYN collision flag
+CAUGHT   CXNN byte choice
+CAUGHT   CXNN xorshift constant
+CAUGHT   halt detection
+CAUGHT   stack depth
+CAUGHT   key release
+CAUGHT   display wait length
+CAUGHT   timer tick phase
+CAUGHT   press hold window
+CAUGHT   8XY6 flag bit
+CAUGHT   FX33 tens digit
+CAUGHT   FX29 font stride
+CAUGHT   KeyRead on latch
+CAUGHT   Press drops stale keys
+CAUGHT   Fork drops stale keys
+CAUGHT   dropKeys releases keys
+CAUGHT   dropKeys forgets the latch
+CAUGHT   Pixel negative wrap
+CAUGHT   Restore latch check
+CAUGHT   Restore idle check
+CAUGHT   Restore fault/state check
+CAUGHT   Restore FaultPC check
+CAUGHT   Restore seed check
+CAUGHT   vip VFReset value
+CAUGHT   snapshot field
+CAUGHT   SVG drawn colour
+CAUGHT   FX0A wait keeps the clock running
+mutants caught: 35/35

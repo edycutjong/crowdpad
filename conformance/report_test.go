@@ -72,7 +72,7 @@ func writeEvidence(dir string, code int) error {
 	w("\nSuites: %s; %s. `0x1FF` is the menu-selection hook Timendus documents for automated runs. ", timendus, corax)
 	w("Clock: 10 cycles per frame (the `vip` default); the quirks test did not report SLOW at that speed. ")
 	w("Timendus 7-beep is not self-checking (sound + a flashing icon) and runs in oracle 2 only; 8-scrolling tests SUPER-CHIP/XO-CHIP opcodes, out of scope.\n\n")
-	w("**Explained diffs: 0.**\n\n")
+	w("**Explained diffs: %d.** Oracle 1 cases not passing: %d. No diff is waived: a failing case fails the run.\n\n", 0, len(o1Results)-pass)
 
 	// Oracle 2 named
 	np := 0
@@ -82,7 +82,7 @@ func writeEvidence(dir string, code int) error {
 		}
 	}
 	w("## Oracle 2: differential traces vs c-octo, named ROMs (%d/%d identical)\n\n", np, len(o2Rows))
-	w("State before every instruction (PC, opcode, V0-VF, I, stack depth, DT, ST) compared line by line, then the framebuffer. ")
+	w("State before every instruction (PC, opcode, V0-VF, I, stack depth, DT, ST, each compared as a value) compared line by line, then the framebuffer. ")
 	w("Key scripts answer FX0A waits the way c-octo's runner does on key-up.\n\n")
 	w("| ID | ROM | Profile | Instructions compared | End | Verdict |\n|---|---|---|---|---|---|\n")
 	for _, r := range o2Rows {
@@ -104,7 +104,12 @@ func writeEvidence(dir string, code int) error {
 		for k := range st.Ends {
 			keys = append(keys, k)
 		}
-		sort.Slice(keys, func(i, j int) bool { return st.Ends[keys[i]] > st.Ends[keys[j]] })
+		sort.Slice(keys, func(i, j int) bool {
+			if st.Ends[keys[i]] != st.Ends[keys[j]] {
+				return st.Ends[keys[i]] > st.Ends[keys[j]]
+			}
+			return keys[i] < keys[j]
+		})
 		for _, k := range keys {
 			w("| %s | %d |\n", k, st.Ends[k])
 		}
@@ -116,7 +121,7 @@ func writeEvidence(dir string, code int) error {
 		w("%s.\n\n", strings.Join(cs, " · "))
 	}
 	w("\"stopped:\" rows end where the two emulators legitimately differ outside CHIP-8 (c-octo also runs SUPER-CHIP/XO-CHIP, has 64 KB of RAM, a 12-deep stack and its fonts at 0x000); ")
-	w("the trace is compared up to that instruction and never past it. The CXNN random stream is the only input taken from our side: CXNN's randomness is implementation-defined, and p/chip8 documents a seeded xorshift64.\n\n")
+	w("each names the c-octo source line. The stop point is found on our trace first and c-octo is run only up to it, so no trace is compared past it. The CXNN random stream is the only input taken from our side: CXNN's randomness is implementation-defined, and p/chip8 documents a seeded xorshift64.\n\n")
 
 	// ROMs
 	if len(romRuns) > 0 {
@@ -129,7 +134,7 @@ func writeEvidence(dir string, code int) error {
 			}
 			w("| `%s` | %s | %d | %d | %d | %d | %s |\n", r.ROM, r.Profile, r.Bytes, r.BootCycles, r.Presses, r.MaxPress, end)
 		}
-		w("\nBudget checked: every press ≤ %d cycles (the P1a per-transaction estimate).\n", cycleBudget)
+		w("\nBudget checked: every press ≤ %d cycles (the per-transaction cycle estimate in evidence/p1a).\n", cycleBudget)
 	}
 
 	if err := os.WriteFile(filepath.Join(dir, "conformance.md"), []byte(b.String()), 0o644); err != nil {

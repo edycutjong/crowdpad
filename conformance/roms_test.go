@@ -1,19 +1,20 @@
 // ROMs 1-2: Crowdpad's own ROMs (CC0-1.0), roms/title.8o and roms/maze.8o,
-// assembled by scripts/roms.sh with Octo's node CLI. These tests are the
-// acceptance checks of specs A19 / seed data: the title card animates on
-// every press; Maze Walker is playable with 2/4/6/8 and finishes with the
-// score-board convention (V0 = 1, V1 = score, jump to self).
+// assembled by scripts/roms.sh with Octo's node CLI. Acceptance checks: the
+// title card changes the screen on every press; Maze Walker is playable with
+// 2/4/6/8 and finishes with the score-board convention (V0 = 1, V1 = score,
+// jump to self).
 package conformance
 
 import (
+	"math/rand"
 	"os"
 	"testing"
 
 	"crowdpad.local/chip8"
 )
 
-// cycleBudget is the per-transaction cycle estimate from P1a
-// (evidence/p1a: min(600, (50 M gas - intercept) / costliest per-fuel gas)).
+// cycleBudget is the per-transaction cycle estimate in evidence/p1a:
+// min(600, (50 M gas - intercept) / costliest per-fuel gas).
 // Every press of ROMs 1-2 must finish its work inside it.
 const cycleBudget = 340
 
@@ -240,4 +241,65 @@ func TestMazeROM(t *testing.T) {
 			t.Logf("maze %s: %d B, boot %d cycles, shortest route %d steps, max %d cycles per step, score %d", prof, len(rom), bootNeed, len(path), run.MaxPress, m.V[1])
 		})
 	}
+}
+
+// TestMazeRandomWalk plays random keys (biased to the move keys) against a
+// plain model of the rules: position, walls, screen edges, the step counter
+// and its floor at 0, the finish. Every step must change a pixel; every
+// non-step must change none.
+func TestMazeRandomWalk(t *testing.T) {
+	rom := ownROM(t, "maze.ch8")
+	g := mazeGrid(t, rom)
+	r := rand.New(rand.NewSource(7))
+	finished := 0
+	for _, prof := range chip8.Profiles() {
+		booted, _ := boot(t, rom, prof)
+		for game := 0; game < 150; game++ {
+			m := booted.Fork()
+			px, py, steps := 0, 0, 99
+			for p := 0; p < 400; p++ {
+				k := []uint8{2, 4, 6, 8}[r.Intn(4)]
+				if r.Intn(5) == 0 {
+					k = uint8(r.Intn(16))
+				}
+				nx, ny := px, py
+				switch k {
+				case 2:
+					ny--
+				case 8:
+					ny++
+				case 4:
+					nx--
+				case 6:
+					nx++
+				}
+				moved := (nx != px || ny != py) && nx >= 0 && nx < 16 && ny >= 0 && ny < 8 && g[ny][nx] != 1
+				before := m.FrameHash()
+				_, st := m.Press(k, 600)
+				if moved {
+					px, py = nx, ny
+					if steps > 0 {
+						steps--
+					}
+				}
+				if changed := m.FrameHash() != before; changed != moved {
+					t.Fatalf("%s game %d press %d key %X: moved %v but screen changed %v", prof, game, p, k, moved, changed)
+				}
+				if int(m.V[6]) != px || int(m.V[7]) != py || int(m.V[0xA]) != steps {
+					t.Fatalf("%s game %d press %d: ROM at (%d,%d) steps %d, model (%d,%d) steps %d", prof, game, p, m.V[6], m.V[7], m.V[0xA], px, py, steps)
+				}
+				if g[py][px] == 2 {
+					if st != chip8.Halted || m.V[0] != 1 || int(m.V[1]) != steps {
+						t.Fatalf("%s game %d: finish %s V0 %d V1 %d, want HALTED 1 %d", prof, game, st, m.V[0], m.V[1], steps)
+					}
+					finished++
+					break
+				}
+				if st != chip8.WaitingKey {
+					t.Fatalf("%s game %d press %d: %s", prof, game, p, st)
+				}
+			}
+		}
+	}
+	t.Logf("300 random games, %d reached the lantern", finished)
 }

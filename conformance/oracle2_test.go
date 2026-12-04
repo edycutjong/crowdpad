@@ -1,7 +1,7 @@
 // Oracle 2: differential traces against a third-party emulator.
 //
 // oracle2/octotrace.c wraps c-octo's emulator core (John Earnest, MIT,
-// third_party/c-octo/octo_emulator.h, unmodified) in a 48-line harness that
+// third_party/c-octo/octo_emulator.h, unmodified) in a 50-line harness that
 // prints the machine state before every instruction. The same trace is taken
 // from p/chip8 and the two are compared line by line, then the framebuffers.
 //
@@ -10,8 +10,8 @@
 // comparison runs inside the CHIP-8 contract both emulators implement; where
 // they legitimately differ outside it (c-octo is a SUPER-CHIP/XO-CHIP
 // emulator with 64 KB of RAM, a 12-deep stack and its font at 0x000), the
-// trace stops at that instruction and the stop is counted by reason, never
-// silently compared past.
+// trace stops before that instruction (c-octo is never run past it) and the
+// stop is counted by reason, citing the c-octo source line.
 package conformance
 
 import (
@@ -187,53 +187,74 @@ func theirs(t *testing.T, romPath string, q chip8.Quirks, seed uint64, poke byte
 type line struct {
 	pc, op, i uint16
 	v         [16]uint8
-	sp        int
+	sp, dt, st int
 }
 
 func parse(l string) line {
 	f := strings.Fields(l)
 	var r line
 	p := func(s string, base int) uint64 { v, _ := strconv.ParseUint(s, base, 64); return v }
-	r.pc, r.op, r.i, r.sp = uint16(p(f[0], 16)), uint16(p(f[1], 16)), uint16(p(f[3], 16)), int(p(f[4], 10))
+	r.pc, r.op, r.i = uint16(p(f[0], 16)), uint16(p(f[1], 16)), uint16(p(f[3], 16))
+	r.sp, r.dt, r.st = int(p(f[4], 10)), int(p(f[5], 10)), int(p(f[6], 10))
 	for k := 0; k < 16; k++ {
 		r.v[k] = uint8(p(f[2][2*k:2*k+2], 16))
 	}
 	return r
 }
 
+// Each out-of-contract rule names the c-octo source line
+// (third_party/c-octo/octo_emulator.h) where c-octo leaves CHIP-8.
+const (
+	whyPC     = "PC outside 0x200-0xFFD (c-octo: 64 KB RAM, octo_emulator.h:272; its fonts at 0x000-0x0EF, :314-315)"
+	whyXO     = "SUPER-CHIP/XO-CHIP opcode (c-octo runs it, octo_emulator.h:443-452 and :387-400; p/chip8 traps)"
+	whyDXY0   = "DXY0 (c-octo draws a 16x16 SUPER-CHIP sprite, octo_emulator.h:416; CHIP-8 draws 0 rows)"
+	why5N     = "5XYN/9XYN with N != 0 (c-octo ignores N, octo_emulator.h:461,465; p/chip8 traps)"
+	whyDepth  = "call depth > 12 (c-octo halts, octo_emulator.h:473; p/chip8 allows 16)"
+	whyEmpty  = "return with an empty stack (c-octo reads ret[-1], octo_emulator.h:442; p/chip8 traps)"
+	whyKey    = "EX9E/EXA1 with VX > 15 (no such key: c-octo reads it as up, octo_emulator.h:447-448; p/chip8 uses the low 4 bits)"
+	whyBNNN   = "BNNN target past 0xFFF (c-octo: 64 KB, octo_emulator.h:467; p/chip8 wraps)"
+	whySkip   = "skip over F000 (XO-CHIP double-width skip, octo_emulator.h:368)"
+	whyPastI  = "memory access past 0xFFF through I (c-octo: 64 KB, octo_emulator.h:272; p/chip8 wraps)"
+	whyLowMem = "memory below 0x0F0 outside the font (c-octo keeps its fonts there, octo_emulator.h:314-315)"
+	whyFontI  = "I moved past the digit font after FX29 (fonts sit at different addresses, octo_emulator.h:395 vs p/chip8 0x050)"
+)
+
 // outOfContract reports why an instruction leaves the CHIP-8 contract that
-// both emulators implement identically, judged on c-octo's state before it
-// (mem = our memory, identical to c-octo's from 0x200 up while in contract),
-// or "" if it is inside the contract.
-func outOfContract(l line, fontMode bool, mem *[chip8.MemSize]byte) string {
+// both emulators implement identically, judged on c-octo's view of the state
+// before it (I in c-octo's address space; mem = our memory, identical to
+// c-octo's from 0x200 up while in contract), or "" if it is inside the contract.
+func outOfContract(l line, q chip8.Quirks, fontMode bool, mem *[chip8.MemSize]byte) string {
 	op, x, n := l.op, int(l.op>>8&0xF), int(l.op&0xF)
 	if l.pc < 0x200 || l.pc > 0xFFD {
-		return "PC outside 0x200-0xFFD (c-octo: 64 KB RAM, font at 0x000)"
+		return whyPC
 	}
 	switch {
 	case op&0xFFF0 == 0x00C0 || op&0xFFF0 == 0x00D0 || op >= 0x00FB && op <= 0x00FF || op == 0xF000 ||
 		op&0xF00F == 0x5002 || op&0xF00F == 0x5003 || op&0xF0FF == 0xF001 || op&0xF0FF == 0xF002 ||
 		op&0xF0FF == 0xF03A || op&0xF0FF == 0xF075 || op&0xF0FF == 0xF085 || op&0xF0FF == 0xF030:
-		return "SUPER-CHIP/XO-CHIP opcode (c-octo runs it, p/chip8 traps)"
-	case op&0xF0FF == 0xE09E && l.v[x] > 15 || op&0xF0FF == 0xE0A1 && l.v[x] > 15:
-		return "EX9E/EXA1 with VX > 15 (no such key: c-octo reads it as up, p/chip8 uses the low 4 bits)"
+		return whyXO
 	case op&0xF000 == 0xD000 && n == 0:
-		return "DXY0 (c-octo draws a 16x16 SUPER-CHIP sprite; CHIP-8 draws 0 rows)"
+		return whyDXY0
 	case op&0xF000 == 0x5000 && n != 0 || op&0xF000 == 0x9000 && n != 0:
-		return "5XYN/9XYN with N != 0 (c-octo ignores N, p/chip8 traps)"
+		return why5N
 	case op&0xF000 == 0x2000 && l.sp >= 12:
-		return "call depth > 12 (c-octo's limit; p/chip8 allows 16)"
+		return whyDepth
 	case op == 0x00EE && l.sp == 0:
-		return "return with an empty stack (c-octo reads ret[-1], p/chip8 traps)"
+		return whyEmpty
+	case op&0xF0FF == 0xE09E && l.v[x] > 15 || op&0xF0FF == 0xE0A1 && l.v[x] > 15:
+		return whyKey
 	case op&0xF000 == 0xB000:
-		if int(op&0xFFF)+int(l.v[0]) > 0xFFF {
-			return "BNNN target past 0xFFF (c-octo: 64 KB, p/chip8 wraps)"
+		r := 0
+		if q.JumpVX {
+			r = int(op >> 8 & 0xF)
+		}
+		if int(op&0xFFF)+int(l.v[r]) > 0xFFF {
+			return whyBNNN
 		}
 	}
-	// Skips over XO-CHIP's 4-byte F000 NNNN.
 	if o := op >> 12; o == 3 || o == 4 || o == 5 || o == 9 || o == 0xE {
-		if l.pc+3 < chip8.MemSize && mem[l.pc+2] == 0xF0 && mem[l.pc+3] == 0x00 {
-			return "skip over F000 (XO-CHIP double-width skip)"
+		if int(l.pc)+3 < chip8.MemSize && mem[l.pc+2] == 0xF0 && mem[l.pc+3] == 0x00 {
+			return whySkip
 		}
 	}
 	// Memory reached through I.
@@ -248,12 +269,14 @@ func outOfContract(l line, fontMode bool, mem *[chip8.MemSize]byte) string {
 	case op&0xF0FF == 0xF065:
 		lo, hi = int(l.i), int(l.i)+x
 	}
-	if lo >= 0 && hi >= lo {
-		if hi > 0xFFF {
-			return "memory access past 0xFFF through I (c-octo: 64 KB, p/chip8 wraps)"
-		}
-		if lo < 0x0F0 && (!fontMode || write || hi >= 0x050) {
-			return "memory below 0x0F0 outside the font (c-octo keeps its fonts there)"
+	if lo >= 0 {
+		switch {
+		case hi > 0xFFF:
+			return whyPastI
+		case fontMode && (write || hi >= 0x050):
+			return whyFontI
+		case !fontMode && lo < 0x0F0:
+			return whyLowMem
 		}
 	}
 	return ""
@@ -267,19 +290,16 @@ type diffResult struct {
 	classes  map[string]int // compared instructions per opcode class
 }
 
-// differential compares ours with c-octo on one ROM for at most max instructions.
+// differential compares p/chip8 with c-octo on one ROM for at most max
+// instructions. The stop point (first out-of-contract instruction) is found
+// on our trace first, so c-octo is only ever run inside the contract.
 func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed uint64, poke byte, keys uint16, script []uint8, max int) diffResult {
 	t.Helper()
+	res := diffResult{classes: map[string]int{}}
 	a := ours(rom, q, seed, poke, keys, script, max)
-	b := theirs(t, romPath, q, seed, poke, keys, script, len(a.lines))
-	var mem [chip8.MemSize]byte
-	{
-		m, _ := chip8.New(rom, q, seed)
-		mem = m.Mem
-	}
-	// Walk c-octo's trace, stop at the first out-of-contract instruction,
-	// and replay our machine alongside to keep `mem` current (self-modifying
-	// code, FX33/FX55 writes).
+
+	// Replay our machine alongside to keep `mem` current (self-modifying
+	// code, FX33/FX55 writes), and find the stop point.
 	m, _ := chip8.New(rom, q, seed)
 	if poke != 0 {
 		m.Mem[0x1FF] = poke
@@ -290,39 +310,47 @@ func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed
 		}
 	}
 	fontMode := false
-	res := diffResult{classes: map[string]int{}}
-	n := len(a.lines)
-	if len(b.lines) < n {
-		n = len(b.lines)
-	}
+	stopAt := len(a.lines)
 	rs := script
-	for k := 0; k < n; k++ {
+	for k := range a.lines {
 		for m.Wait >= 0 && len(rs) > 0 {
 			m.SetKey(rs[0], true)
 			m.SetKey(rs[0], false)
 			rs = rs[1:]
 		}
-		mem = m.Mem
-		lb := parse(b.lines[k])
-		if why := outOfContract(lb, fontMode, &mem); why != "" {
-			res.stop = why
-			res.compared = k
-			// Both machines stopped before instruction k: compare screens there.
-			if k > 0 {
-				a = ours(rom, q, seed, poke, keys, script, k)
-				b = theirs(t, romPath, q, seed, poke, keys, script, k)
-			} else {
-				a.fb, b.fb = [chip8.Height]uint64{}, [chip8.Height]uint64{}
-			}
+		la := parse(a.lines[k])
+		if fontMode {
+			la.i = (la.i - chip8.FontAddr) & 0xFFF // c-octo's view of I
+		}
+		if why := outOfContract(la, q, fontMode, &m.Mem); why != "" {
+			res.stop, stopAt = why, k
 			break
 		}
-		la := parse(a.lines[k])
+		switch {
+		case la.op&0xF0FF == 0xF029:
+			fontMode = true
+		case la.op&0xF000 == 0xA000:
+			fontMode = false
+		}
+		for m.Idle > 0 {
+			m.Step(1)
+		}
+		m.Step(1)
+	}
+	if stopAt < len(a.lines) {
+		a = ours(rom, q, seed, poke, keys, script, stopAt) // our state at the stop
+	}
+	b := theirs(t, romPath, q, seed, poke, keys, script, stopAt)
+
+	fontMode = false
+	n := min(len(a.lines), len(b.lines))
+	for k := 0; k < n; k++ {
+		la, lb := parse(a.lines[k]), parse(b.lines[k])
 		wantI := lb.i
 		if fontMode {
 			wantI = (lb.i + chip8.FontAddr) & 0xFFF
 		}
-		if la.pc != lb.pc || la.op != lb.op || la.v != lb.v || la.i != wantI || la.sp != lb.sp ||
-			a.lines[k][len(a.lines[k])-3:] != b.lines[k][len(b.lines[k])-3:] {
+		if la.pc != lb.pc || la.op != lb.op || la.v != lb.v || la.i != wantI || la.sp != lb.sp || la.dt != lb.dt || la.st != lb.st {
 			res.mismatch = fmt.Sprintf("instruction %d:\n  p/chip8 %s\n  c-octo  %s (font offset applied to I: %v)", k, a.lines[k], b.lines[k], fontMode)
 			res.compared = k
 			return res
@@ -334,18 +362,14 @@ func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed
 		case lb.op&0xF000 == 0xA000:
 			fontMode = false
 		}
-		// keep the replay machine in step (display-wait idle paid silently)
-		for m.Idle > 0 {
-			m.Step(1)
-		}
-		m.Step(1)
 		res.compared = k + 1
+	}
+	if len(a.lines) != len(b.lines) {
+		res.mismatch = fmt.Sprintf("trace lengths differ: p/chip8 %d (%s), c-octo %d (%s)", len(a.lines), a.end, len(b.lines), b.end)
+		return res
 	}
 	if res.stop == "" {
 		switch {
-		case len(a.lines) != len(b.lines):
-			res.mismatch = fmt.Sprintf("trace lengths differ: p/chip8 %d (%s), c-octo %d (%s)", len(a.lines), a.end, len(b.lines), b.end)
-			return res
 		case strings.HasPrefix(a.end, "TRAP") && strings.HasPrefix(b.end, "HALT"):
 			res.end = "both refuse the instruction: p/chip8 traps (" + strings.TrimPrefix(a.end, "TRAP ") + "), c-octo halts"
 		case a.end == "WAIT" && b.end == "WAIT":
