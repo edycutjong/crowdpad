@@ -252,11 +252,11 @@ func outOfContract(l line, fontMode bool, mem *[chip8.MemSize]byte) string {
 }
 
 type diffResult struct {
-	compared  int    // instructions compared
-	stop      string // out-of-contract reason, "" if none
-	end       string // how both runs ended
-	mismatch  string // first difference, "" if none
-	classes   map[string]int // compared instructions per opcode class
+	compared int            // instructions compared
+	stop     string         // out-of-contract reason, "" if none
+	end      string         // how both runs ended
+	mismatch string         // first difference, "" if none
+	classes  map[string]int // compared instructions per opcode class
 }
 
 // differential compares ours with c-octo on one ROM for at most max instructions.

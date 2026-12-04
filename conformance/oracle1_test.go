@@ -88,14 +88,14 @@ var oracle1 = []romCase{
 
 type o1Result struct {
 	romCase
-	Cycles     int64
-	State      string
-	Mismatch   int
-	FrameHash  string
-	WantHash   string
-	Pass       bool
-	Ours, Exp  [chip8.Height]uint64
-	ScaleNote  string
+	Cycles    int64
+	State     string
+	Mismatch  int
+	FrameHash string
+	WantHash  string
+	Pass      bool
+	Ours, Exp [chip8.Height]uint64
+	ScaleNote string
 }
 
 var o1Results []o1Result
