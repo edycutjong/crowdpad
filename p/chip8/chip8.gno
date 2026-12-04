@@ -321,6 +321,7 @@ func (m *Machine) Step(fuel int64) (int64, Status) {
 		m.trap(m.PC, FaultNotLoaded)
 		return 0, Trapped
 	}
+	cpf := uint64(m.Q.CyclesPerFrame)
 	var used int64
 	if m.Idle > 0 {
 		used = m.payIdle(fuel)
@@ -345,13 +346,22 @@ func (m *Machine) Step(fuel int64) (int64, Status) {
 		}
 		drew := m.exec()
 		used++
-		m.advance(1)
+		// advance(1), inlined: the hot path pays one modulo, not two divisions.
+		m.Cycle++
+		if m.Cycle%cpf == 0 {
+			if m.DT > 0 {
+				m.DT--
+			}
+			if m.ST > 0 {
+				m.ST--
+			}
+		}
 		if m.State != Running {
 			return used, m.State
 		}
 		if drew && m.Q.DisplayWait {
-			if r := m.Cycle % uint64(m.Q.CyclesPerFrame); r != 0 {
-				m.Idle = uint32(uint64(m.Q.CyclesPerFrame) - r)
+			if r := m.Cycle % cpf; r != 0 {
+				m.Idle = uint32(cpf - r)
 				used += m.payIdle(fuel - used)
 				if m.Idle > 0 {
 					return used, OutOfFuel
@@ -580,27 +590,35 @@ func (m *Machine) misc(pc uint16, x, nn uint8) {
 // VF = 1 if any lit pixel was turned off (collision), else 0; written last.
 func (m *Machine) draw(vx, vy, n uint8) {
 	x := uint64(vx % Width)
-	y := uint16(vy % Height)
-	var hit uint8
-	for r := uint16(0); r < uint16(n); r++ {
-		row := y + r
-		if row >= Height {
-			if m.Q.Clipping {
-				break
-			}
-			row -= Height
+	y := int(vy % Height)
+	rows := int(n)
+	// back is the left shift that brings pixels pushed past column 63 round to
+	// column 0. A shift by 64 yields 0 (Go and Gno spec), so with clipping, or
+	// when nothing crosses the edge, the wrap term below is simply 0.
+	back := 64 - x
+	if m.Q.Clipping {
+		back = 64
+		if y+rows > Height {
+			rows = Height - y
 		}
-		bits := uint64(m.Mem[(m.I+r)&0x0FFF]) << 56
-		s := bits >> x
-		if !m.Q.Clipping && x > 56 {
-			s |= bits << (64 - x)
-		}
-		if m.FB[row]&s != 0 {
-			hit = 1
-		}
-		m.FB[row] ^= s
 	}
-	m.V[0xF] = hit
+	addr := int(m.I)
+	mem := m.Mem[:]
+	fb := m.FB[:]
+	var hit uint64
+	for r := 0; r < rows; r++ {
+		row := (y + r) & (Height - 1) // wraps only when clipping is off
+		bits := uint64(mem[(addr+r)&0x0FFF]) << 56
+		s := bits>>x | bits<<back
+		old := fb[row]
+		hit |= old & s
+		fb[row] = old ^ s
+	}
+	if hit != 0 {
+		m.V[0xF] = 1
+	} else {
+		m.V[0xF] = 0
+	}
 }
 
 func boolByte(b bool) uint8 {

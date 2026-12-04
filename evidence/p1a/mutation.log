@@ -4,6 +4,7 @@ CAUGHT   8XY6 shift amount
 CAUGHT   8XY7 operands swapped
 CAUGHT   FX55/FX65 I increment
 CAUGHT   DXYN horizontal clipping
+CAUGHT   DXYN vertical clipping
 CAUGHT   DXYN vertical wrap
 CAUGHT   DXYN collision flag
 CAUGHT   CXNN byte choice
@@ -12,6 +13,7 @@ CAUGHT   halt detection
 CAUGHT   stack depth
 CAUGHT   key release
 CAUGHT   display wait length
+CAUGHT   timer tick phase
 CAUGHT   press hold window
 CAUGHT   8XY6 flag bit
 CAUGHT   FX33 tens digit
@@ -20,4 +22,4 @@ CAUGHT   KeyRead on latch
 CAUGHT   vip VFReset value
 CAUGHT   snapshot field
 CAUGHT   SVG drawn colour
-mutants caught: 22/22
+mutants caught: 24/24

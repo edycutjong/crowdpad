@@ -1,0 +1,44 @@
+# go test -v (byte-identical mirror of p/chip8)  go version go1.25.6 darwin/arm64  2026-12-04T21:58:05Z
+=== RUN   TestProfiles
+--- PASS: TestProfiles (0.00s)
+=== RUN   TestLoad
+--- PASS: TestLoad (0.00s)
+=== RUN   TestRomSeed
+--- PASS: TestRomSeed (0.00s)
+=== RUN   TestCXNNDeterministic
+--- PASS: TestCXNNDeterministic (0.00s)
+=== RUN   TestTimers
+--- PASS: TestTimers (0.00s)
+=== RUN   TestDisplayWait
+--- PASS: TestDisplayWait (0.00s)
+=== RUN   TestFuelNeverOvershot
+--- PASS: TestFuelNeverOvershot (0.00s)
+=== RUN   TestPressFX0A
+--- PASS: TestPressFX0A (0.00s)
+=== RUN   TestSetKeyLatch
+--- PASS: TestSetKeyLatch (0.00s)
+=== RUN   TestHoldWindow
+--- PASS: TestHoldWindow (0.00s)
+=== RUN   TestStickyStops
+--- PASS: TestStickyStops (0.00s)
+=== RUN   TestUnknownOpcodesTrap
+--- PASS: TestUnknownOpcodesTrap (0.00s)
+=== RUN   TestFrameHash
+--- PASS: TestFrameHash (0.00s)
+=== RUN   TestSVG
+--- PASS: TestSVG (0.00s)
+=== RUN   TestDisasm
+--- PASS: TestDisasm (0.00s)
+=== RUN   TestSnapshotRoundTrip
+--- PASS: TestSnapshotRoundTrip (0.00s)
+=== RUN   TestRestoreRejects
+--- PASS: TestRestoreRejects (0.00s)
+=== RUN   TestGoldenWorkload
+--- PASS: TestGoldenWorkload (0.00s)
+=== RUN   TestOpcodeTable
+--- PASS: TestOpcodeTable (0.00s)
+=== RUN   TestOpcodeCoverage
+    opcodes_test.go:508: opcode table: 94 cases over 35 opcodes, min 2 per opcode
+--- PASS: TestOpcodeCoverage (0.00s)
+PASS
+ok  	crowdpad.local/chip8	0.008s

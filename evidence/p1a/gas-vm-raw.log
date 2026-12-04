@@ -1,0 +1,164 @@
+# gno test -v ./bench/gas  (gno @ 296f29ac3, Onyx v1.8.1-rc.1)  2026-12-04T21:57:56Z
+=== RUN   TestGas_00E0_500
+--- PASS: TestGas_00E0_500 (0.00s)
+--- GAS:  8955356
+=== RUN   TestGas_00E0_5500
+--- PASS: TestGas_00E0_5500 (0.03s)
+--- GAS:  94515684
+=== RUN   TestGas_1NNN_500
+--- PASS: TestGas_1NNN_500 (0.00s)
+--- GAS:  9936374
+=== RUN   TestGas_1NNN_5500
+--- PASS: TestGas_1NNN_5500 (0.03s)
+--- GAS:  105290898
+=== RUN   TestGas_2NNN_00EE_500
+--- PASS: TestGas_2NNN_00EE_500 (0.00s)
+--- GAS:  9707630
+=== RUN   TestGas_2NNN_00EE_5500
+--- PASS: TestGas_2NNN_00EE_5500 (0.03s)
+--- GAS:  102715854
+=== RUN   TestGas_3XNN_500
+--- PASS: TestGas_3XNN_500 (0.00s)
+--- GAS:  9128188
+=== RUN   TestGas_3XNN_5500
+--- PASS: TestGas_3XNN_5500 (0.02s)
+--- GAS:  96414020
+=== RUN   TestGas_6XNN_500
+--- PASS: TestGas_6XNN_500 (0.00s)
+--- GAS:  9339809
+=== RUN   TestGas_6XNN_5500
+--- PASS: TestGas_6XNN_5500 (0.03s)
+--- GAS:  98738403
+=== RUN   TestGas_7XNN_500
+--- PASS: TestGas_7XNN_500 (0.00s)
+--- GAS:  9438009
+=== RUN   TestGas_7XNN_5500
+--- PASS: TestGas_7XNN_5500 (0.03s)
+--- GAS:  99817003
+=== RUN   TestGas_8XY1_500
+--- PASS: TestGas_8XY1_500 (0.00s)
+--- GAS:  13087612
+=== RUN   TestGas_8XY1_5500
+--- PASS: TestGas_8XY1_5500 (0.04s)
+--- GAS:  139903172
+=== RUN   TestGas_8XY4_500
+--- PASS: TestGas_8XY4_500 (0.00s)
+--- GAS:  14157010
+=== RUN   TestGas_8XY4_5500
+--- PASS: TestGas_8XY4_5500 (0.05s)
+--- GAS:  151649126
+=== RUN   TestGas_8XY5_500
+--- PASS: TestGas_8XY5_500 (0.00s)
+--- GAS:  14133442
+=== RUN   TestGas_8XY5_5500
+--- PASS: TestGas_8XY5_5500 (0.04s)
+--- GAS:  151390262
+=== RUN   TestGas_8XY6_500
+--- PASS: TestGas_8XY6_500 (0.00s)
+--- GAS:  14226241
+=== RUN   TestGas_8XY6_5500
+--- PASS: TestGas_8XY6_5500 (0.04s)
+--- GAS:  152409539
+=== RUN   TestGas_8XYE_500
+--- PASS: TestGas_8XYE_500 (0.00s)
+--- GAS:  14503656
+=== RUN   TestGas_8XYE_5500
+--- PASS: TestGas_8XYE_5500 (0.04s)
+--- GAS:  155456584
+=== RUN   TestGas_9XY0_500
+--- PASS: TestGas_9XY0_500 (0.00s)
+--- GAS:  10588913
+=== RUN   TestGas_9XY0_5500
+--- PASS: TestGas_9XY0_5500 (0.03s)
+--- GAS:  112458195
+=== RUN   TestGas_ANNN_500
+--- PASS: TestGas_ANNN_500 (0.00s)
+--- GAS:  9751758
+=== RUN   TestGas_ANNN_5500
+--- PASS: TestGas_ANNN_5500 (0.03s)
+--- GAS:  103263130
+=== RUN   TestGas_BNNN_500
+--- PASS: TestGas_BNNN_500 (0.00s)
+--- GAS:  12243092
+=== RUN   TestGas_BNNN_5500
+--- PASS: TestGas_BNNN_5500 (0.04s)
+--- GAS:  130627212
+=== RUN   TestGas_CXNN_500
+--- PASS: TestGas_CXNN_500 (0.00s)
+--- GAS:  11784007
+=== RUN   TestGas_CXNN_5500
+--- PASS: TestGas_CXNN_5500 (0.04s)
+--- GAS:  125584757
+=== RUN   TestGas_DXYN_15_vip_500
+--- PASS: TestGas_DXYN_15_vip_500 (0.00s)
+--- GAS:  5520041
+=== RUN   TestGas_DXYN_15_vip_5500
+--- PASS: TestGas_DXYN_15_vip_5500 (0.01s)
+--- GAS:  56357115
+=== RUN   TestGas_DXYN_15_octo_wrap_500
+--- PASS: TestGas_DXYN_15_octo_wrap_500 (0.02s)
+--- GAS:  65928007
+=== RUN   TestGas_DXYN_15_octo_wrap_5500
+--- PASS: TestGas_DXYN_15_octo_wrap_5500 (0.22s)
+--- GAS:  723743391
+=== RUN   TestGas_EX9E_500
+--- PASS: TestGas_EX9E_500 (0.00s)
+--- GAS:  12202339
+=== RUN   TestGas_EX9E_5500
+--- PASS: TestGas_EX9E_5500 (0.04s)
+--- GAS:  130179593
+=== RUN   TestGas_EXA1_500
+--- PASS: TestGas_EXA1_500 (0.00s)
+--- GAS:  12923239
+=== RUN   TestGas_EXA1_5500
+--- PASS: TestGas_EXA1_5500 (0.04s)
+--- GAS:  138207563
+=== RUN   TestGas_FX07_500
+--- PASS: TestGas_FX07_500 (0.00s)
+--- GAS:  12063386
+=== RUN   TestGas_FX07_5500
+--- PASS: TestGas_FX07_5500 (0.03s)
+--- GAS:  128653374
+=== RUN   TestGas_FX15_500
+--- PASS: TestGas_FX15_500 (0.00s)
+--- GAS:  12338837
+=== RUN   TestGas_FX15_5500
+--- PASS: TestGas_FX15_5500 (0.04s)
+--- GAS:  131678847
+=== RUN   TestGas_FX18_500
+--- PASS: TestGas_FX18_500 (0.00s)
+--- GAS:  12475335
+=== RUN   TestGas_FX18_5500
+--- PASS: TestGas_FX18_5500 (0.04s)
+--- GAS:  133178101
+=== RUN   TestGas_FX1E_500
+--- PASS: TestGas_FX1E_500 (0.00s)
+--- GAS:  12763552
+=== RUN   TestGas_FX1E_5500
+--- PASS: TestGas_FX1E_5500 (0.04s)
+--- GAS:  136343792
+=== RUN   TestGas_FX29_500
+--- PASS: TestGas_FX29_500 (0.00s)
+--- GAS:  13289413
+=== RUN   TestGas_FX29_5500
+--- PASS: TestGas_FX29_5500 (0.04s)
+--- GAS:  142119695
+=== RUN   TestGas_FX33_500
+--- PASS: TestGas_FX33_500 (0.00s)
+--- GAS:  15318238
+=== RUN   TestGas_FX33_5500
+--- PASS: TestGas_FX33_5500 (0.05s)
+--- GAS:  164516330
+=== RUN   TestGas_FX55_X15_500
+--- PASS: TestGas_FX55_X15_500 (0.01s)
+--- GAS:  35233400
+=== RUN   TestGas_FX55_X15_5500
+--- PASS: TestGas_FX55_X15_5500 (0.12s)
+--- GAS:  383634544
+=== RUN   TestGas_FX65_X15_500
+--- PASS: TestGas_FX65_X15_500 (0.01s)
+--- GAS:  35369620
+=== RUN   TestGas_FX65_X15_5500
+--- PASS: TestGas_FX65_X15_5500 (0.11s)
+--- GAS:  385133520
+ok      ./bench/gas 	2.27s
