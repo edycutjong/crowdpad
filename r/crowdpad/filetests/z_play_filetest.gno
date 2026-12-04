@@ -73,10 +73,10 @@ func main(cur realm) {
 	println(strings.Contains(page, "![machine 1 screen](data:image/svg+xml;base64,"))
 	println(strings.Contains(page, "WAITING KEY · cycle "))
 	println(strings.Contains(page, "6 moves"))
-	println(strings.Contains(page, `label="6 ▶"`))
+	println(strings.Contains(page, `label="6▶"`))
 	println(strings.Contains(page, "$help&func=Press&cycles=300&id=1&key=6") || strings.Contains(page, "func=Press"))
 	println(strings.Contains(page, "<gno-form exec=\"Press\">"))
-	println(strings.Contains(page, "PC=0x"))
+	println(strings.Contains(page, "PC 0x"))
 }
 
 // Output:

@@ -161,7 +161,7 @@ func renderMachine(id string) string {
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n")
 
-	b.WriteString("<gno-frame>\n\n### Owner controls\n\n")
+	b.WriteString("### Owner controls\n\n")
 	b.WriteString("Only " + short(bx.Owner) + " can press this machine. Other wallets: fork it first.\n\n")
 	if stopped(m) {
 		b.WriteString("This machine is **" + stateWord(bx, m) + "**. Keys do nothing until it is reset.\n\n")
@@ -171,18 +171,20 @@ func renderMachine(id string) string {
 		strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
 	b.WriteString(`<gno-button href="` + tx("Run", "id", bx.ID, "cycles", strconv.Itoa(defaultCycles)) + `" label="Run ▸" variant="outline" /> ` +
 		`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
+	b.WriteString("<gno-frame>\n\n#### Custom press\n\n")
 	b.WriteString("<gno-form exec=\"Press\">\n")
 	b.WriteString("  <gno-input name=\"id\" value=\"" + bx.ID + "\" readonly=\"true\" />\n")
-	for k := 0; k < 16; k++ {
-		desc := ""
-		if k == 0 {
-			desc = ` description="Key (hex)"`
+	for _, row := range keypadRows {
+		for _, k := range row {
+			attrs := ""
+			if k == 1 {
+				attrs = ` description="Key"`
+			}
+			if k == 5 {
+				attrs += ` selected="true"`
+			}
+			b.WriteString("  <gno-select name=\"key\" value=\"" + strconv.Itoa(k) + "\"" + attrs + " />\n")
 		}
-		checked := ""
-		if k == 5 {
-			checked = ` checked="true"`
-		}
-		b.WriteString("  <gno-input name=\"key\" type=\"radio\" value=\"" + strconv.Itoa(k) + "\"" + desc + checked + " />\n")
 	}
 	b.WriteString("  <gno-input name=\"cycles\" value=\"" + strconv.Itoa(defaultCycles) + "\" description=\"Cycles in this batch (1-" + strconv.Itoa(maxCycles) + ")\" />\n")
 	b.WriteString("</gno-form>\n\n")
@@ -208,9 +210,7 @@ func writeKeypad(b *strings.Builder, bx *Box, r *Rom) {
 		b.WriteString("|")
 		for _, k := range row {
 			label := strings.ToUpper(strconv.FormatInt(int64(k), 16))
-			if h := keyLabel(r, k); h != "" {
-				label += " " + h
-			}
+			label += keyLabel(r, k)
 			b.WriteString(` <gno-button href="` + tx("Press", "id", bx.ID, "key", strconv.Itoa(k), "cycles", strconv.Itoa(defaultCycles)) +
 				`" label="` + buttonText(label) + `" /> |`)
 		}
@@ -223,29 +223,31 @@ func writeKeypad(b *strings.Builder, bx *Box, r *Rom) {
 }
 
 func writeRegisters(b *strings.Builder, m *chip8.Machine) {
-	b.WriteString("<gno-frame>\n\n### Registers\n\n")
-	for half := 0; half < 2; half++ {
-		head, sep, vals := "|", "|", "|"
-		for i := half * 8; i < half*8+8; i++ {
-			head += " V" + hexDigit(i) + " |"
-			sep += ":-:|"
-			vals += " " + hex2(m.V[i]) + " |"
+	b.WriteString("<gno-frame>\n\n### Registers\n\n```\n")
+	for row := 0; row < 4; row++ {
+		for col := 0; col < 4; col++ {
+			i := row*4 + col
+			if col > 0 {
+				b.WriteString("  ")
+			}
+			b.WriteString("V" + hexDigit(i) + " " + hex2(m.V[i]))
 		}
-		b.WriteString(head + "\n" + sep + "\n" + vals + "\n\n")
+		b.WriteString("\n")
 	}
-	b.WriteString("`I=" + hex3(m.I) + "` `PC=" + hex3(m.PC) + "` `SP=" + strconv.Itoa(int(m.SP)) +
-		"` `DT=" + hex2(m.DT) + "` `ST=" + hex2(m.ST) + "` `cycle " + strconv.FormatUint(m.Cycle, 10) + "`")
-	if m.ST > 0 {
-		b.WriteString(" · beep")
-	}
-	b.WriteString("\n\nStack: ")
+	b.WriteString("I  " + hex3(m.I) + "   PC " + hex3(m.PC) + "   SP " + strconv.Itoa(int(m.SP)) + "\n")
+	b.WriteString("DT " + hex2(m.DT) + "     ST " + hex2(m.ST) + "     cycle " + strconv.FormatUint(m.Cycle, 10) + "\n")
+	b.WriteString("stack")
 	if m.SP == 0 {
-		b.WriteString("empty")
+		b.WriteString(" empty")
 	}
 	for i := 0; i < int(m.SP) && i < chip8.StackDepth; i++ {
-		b.WriteString("`" + hex3(m.Stack[i]) + "` ")
+		b.WriteString(" " + hex3(m.Stack[i]))
 	}
-	b.WriteString("\n\n</gno-frame>\n\n")
+	b.WriteString("\n```\n\n")
+	if m.ST > 0 {
+		b.WriteString("Sound timer running: beep.\n\n")
+	}
+	b.WriteString("</gno-frame>\n\n")
 }
 
 func writeNext(b *strings.Builder, m *chip8.Machine) {

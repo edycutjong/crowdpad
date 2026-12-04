@@ -1,0 +1,314 @@
+{
+ "home-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    40,
+    286,
+    642,
+    322
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 3338
+  },
+  "keypad": null,
+  "forms": 3,
+  "htmlBytes": 65104
+ },
+ "machine-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    40,
+    148,
+    642,
+    322
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 974
+  },
+  "keypad": {
+   "buttons": 16,
+   "rows": 4,
+   "table": [
+    40,
+    713,
+    816,
+    205
+   ],
+   "tableScrollW": 816,
+   "labels": [
+    "1",
+    "2\u25b2",
+    "3",
+    "C",
+    "4\u25c0",
+    "5",
+    "6\u25b6",
+    "D",
+    "7",
+    "8\u25bc",
+    "9",
+    "E",
+    "A",
+    "0",
+    "B",
+    "F"
+   ]
+  },
+  "forms": 3,
+  "htmlBytes": 74510
+ },
+ "txlink-desktop": {
+  "href": "/r/nym-crowdpad001/dev3/crowdpad/v1$help&func=Press&cycles=300&id=1&key=1",
+  "inputs": [
+   [
+    "func-Press-param-0",
+    "1"
+   ],
+   [
+    "func-Press-param-1",
+    "1"
+   ],
+   [
+    "func-Press-param-2",
+    "300"
+   ]
+  ],
+  "command": "1Upload(name, author, licence, profile, keyMap, romHex) string  anyone, <= 10 per address\n2Hide(romID, hidden)                                             admin\n3New(romID) string                                               anyone, <= 4 machines per address\n4Press(id, key, cycles)                                          owner\n5Run(id, cycles)                                                 owne",
+  "hScroll": false
+ },
+ "machine-title-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    40,
+    148,
+    642,
+    322
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 3338
+  },
+  "keypad": {
+   "buttons": 16,
+   "rows": 4,
+   "table": [
+    40,
+    713,
+    816,
+    205
+   ],
+   "tableScrollW": 816,
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "C",
+    "4",
+    "5",
+    "6",
+    "D",
+    "7",
+    "8",
+    "9",
+    "E",
+    "A",
+    "0",
+    "B",
+    "F"
+   ]
+  },
+  "forms": 3,
+  "htmlBytes": 76874
+ },
+ "rom-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": null,
+  "keypad": null,
+  "forms": 2,
+  "htmlBytes": 62441
+ },
+ "owner-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": null,
+  "keypad": null,
+  "forms": 2,
+  "htmlBytes": 58649
+ },
+ "home-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    16,
+    519,
+    358,
+    180
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 3338
+  },
+  "keypad": null,
+  "forms": 3,
+  "htmlBytes": 65104
+ },
+ "machine-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    16,
+    353,
+    358,
+    180
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 974
+  },
+  "keypad": {
+   "buttons": 16,
+   "rows": 7,
+   "table": [
+    16,
+    944,
+    358,
+    265
+   ],
+   "tableScrollW": 358,
+   "labels": [
+    "1",
+    "2\u25b2",
+    "3",
+    "C",
+    "4\u25c0",
+    "5",
+    "6\u25b6",
+    "D",
+    "7",
+    "8\u25bc",
+    "9",
+    "E",
+    "A",
+    "0",
+    "B",
+    "F"
+   ]
+  },
+  "forms": 3,
+  "htmlBytes": 74510
+ },
+ "txlink-390": {
+  "href": "/r/nym-crowdpad001/dev3/crowdpad/v1$help&func=Press&cycles=300&id=1&key=1",
+  "inputs": [
+   [
+    "func-Press-param-0",
+    "1"
+   ],
+   [
+    "func-Press-param-1",
+    "1"
+   ],
+   [
+    "func-Press-param-2",
+    "300"
+   ]
+  ],
+  "command": "1Upload(name, author, licence, profile, keyMap, romHex) string  anyone, <= 10 per address\n2Hide(romID, hidden)                                             admin\n3New(romID) string                                               anyone, <= 4 machines per address\n4Press(id, key, cycles)                                          owner\n5Run(id, cycles)                                                 owne",
+  "hScroll": false
+ },
+ "machine-title-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    16,
+    353,
+    358,
+    180
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 3338
+  },
+  "keypad": {
+   "buttons": 16,
+   "rows": 4,
+   "table": [
+    16,
+    944,
+    358,
+    205
+   ],
+   "tableScrollW": 358,
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "C",
+    "4",
+    "5",
+    "6",
+    "D",
+    "7",
+    "8",
+    "9",
+    "E",
+    "A",
+    "0",
+    "B",
+    "F"
+   ]
+  },
+  "forms": 3,
+  "htmlBytes": 76874
+ },
+ "rom-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": null,
+  "keypad": null,
+  "forms": 2,
+  "htmlBytes": 62441
+ },
+ "owner-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": null,
+  "keypad": null,
+  "forms": 2,
+  "htmlBytes": 58649
+ }
+}

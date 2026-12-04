@@ -21,11 +21,11 @@ case "$CH" in final) RPATH=gno.land/r/nym-crowdpad001/crowdpad/v1 ;; *) RPATH=gn
 out="$root/evidence/realm/$NET/$CH"; mkdir -p "$out"
 tsv="$out/receipts.tsv"
 [ -f "$tsv" ] || echo -e "label\tkey\tfunc\targs\tgas_used\tstorage_delta_bytes\tstorage_fee_ugnot\theight\tresult" > "$tsv"
-n=0
+cnt="$out/.n"; [ -f "$cnt" ] || echo 0 > "$cnt"
 call() { # call <label> <key> <func> <args...>  -> echoes the return value
   local label=$1 key=$2 fn=$3; shift 3
   local a=() x; for x in "$@"; do a+=(-args "$x"); done
-  n=$((n+1)); local f="$out/$(printf %02d $n)-$label.txt"
+  local n; n=$(( $(cat "$cnt") + 1 )); echo $n > "$cnt"; local f="$out/$(printf %02d $n)-$label.txt"
   { echo "# $(date -u +%FT%TZ) $fn $* (key $key)"
     "$GNOKEY" maketx call -pkgpath "$RPATH" -func "$fn" ${a[@]+"${a[@]}"} -gas-fee 1000000ugnot -gas-wanted 1000000000 \
       -max-deposit 5000000ugnot -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin \

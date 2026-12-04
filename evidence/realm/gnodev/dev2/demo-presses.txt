@@ -1,0 +1,12 @@
+# gnodev dev2 demo state (2026-12-05, /tmp/cp-demo.sh, deployer key): gas used per call
+New(2) -> "1"        15065089
+Press(1,6,300)       13370076
+Press(1,8,300)       10076450
+Press(1,6,300)       13990038
+Press(1,8,300)       14172460
+Press(1,8,300)       14653057
+Press(1,6,300)       14103222
+New(1) -> "2"        12268758
+Press(2,5,300)       11724365
+Press(2,2,300)       11705467
+Press(2,9,300)       11741115

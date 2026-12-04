@@ -66,7 +66,7 @@ func main(cur realm) {
 	has(home, "## Latest move", "![machine 1 screen](data:image/svg+xml;base64,", "key 5 read", "label=\"Fork this position\"")
 
 	m := crowdpad.Render("m/" + id)
-	has(m, "### Owner controls", "| <gno-button", "label=\"C\"", "|:-:|:-:|:-:|:-:|", "### Registers", "| V0 | V1 |",
+	has(m, "### Owner controls", "| <gno-button", "label=\"C\"", "<gno-select name=\"key\" value=\"5\" selected=\"true\" />", "|:-:|:-:|:-:|:-:|", "### Registers", "```\nV0 ", "  V1 ", "\nstack",
 		"### Next instructions", "<- PC", "-gas-wanted 1_000_000_000", "gnokey maketx call -pkgpath gno.land/r/nym-crowdpad001/crowdpad/v1 -func Press -args 1 -args 5")
 	println(strings.Count(m, "<gno-button href=\"/r/nym-crowdpad001/crowdpad/v1$help&func=Press"))
 

@@ -48,6 +48,6 @@ const (
 	pressGasFee    = "60000"
 	// Press storage deltas measured 0-66 bytes; cap at 2,000 bytes.
 	pressMaxDeposit = "200000"
-	// Seed-ROM presses measured 9.5-14.0M gas.
-	typicalPressGas = "9.5-14M"
+	// Seed-ROM presses measured 9.5-14.7M gas (dev1 receipts.tsv, dev2 demo-presses.txt).
+	typicalPressGas = "10-15M"
 )
