@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Mutation check: apply one deliberate bug at a time to the Go mirror of
+# p/chip8 and confirm `go test` fails. Source files are never touched.
+set -uo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+caught=0; total=0
+mutants=(
+  "chip8.go|m.V[0xF] = boolByte(vx >= vy)|m.V[0xF] = boolByte(vx > vy)|8XY5 borrow off by one"
+  "chip8.go|m.V[0xF] = uint8(sum >> 8)|m.V[0xF] = uint8(sum >> 9)|8XY4 carry lost"
+  "chip8.go|		m.V[x] = src >> 1|		m.V[x] = src >> 2|8XY6 shift amount"
+  "chip8.go|		m.V[x] = vy - vx|		m.V[x] = vx - vy|8XY7 operands swapped"
+  "chip8.go|			m.I += uint16(x) + 1|			m.I += uint16(x)|FX55/FX65 I increment"
+  "chip8.go|		if !m.Q.Clipping \&\& x > 56 {|		if x > 56 {|DXYN horizontal clipping"
+  "chip8.go|			row -= Height|			row -= Height - 1|DXYN vertical wrap"
+  "chip8.go|			hit = 1|			hit = 0|DXYN collision flag"
+  "chip8.go|	m.V[x] = uint8(s>>56) \& nn|	m.V[x] = uint8(s) \& nn|CXNN byte choice"
+  "chip8.go|	s ^= s >> 7|	s ^= s >> 9|CXNN xorshift constant"
+  "chip8.go|	if target == pc {|	if target == pc+2 {|halt detection"
+  "chip8.go|	if m.SP >= StackDepth {|	if m.SP > StackDepth-2 {|stack depth"
+  "chip8.go|	m.Keys \&^= 1 << k|	m.Keys \&^= 0|key release"
+  "chip8.go|				m.Idle = uint32(uint64(m.Q.CyclesPerFrame) - r)|				m.Idle = uint32(uint64(m.Q.CyclesPerFrame) - r - 1)|display wait length"
+  "chip8.go|	hold := 6 \* int64(m.Q.CyclesPerFrame)|	hold := 5 * int64(m.Q.CyclesPerFrame)|press hold window"
+  "chip8.go|		m.V[0xF] = src \& 1|		m.V[0xF] = src >> 7|8XY6 flag bit"
+  "chip8.go|		m.Mem[(m.I+1)\&0x0FFF] = v / 10 % 10|		m.Mem[(m.I+1)\&0x0FFF] = v / 10|FX33 tens digit"
+  "chip8.go|		m.I = FontAddr + uint16(m.V[x]\&0x0F)\*5|		m.I = FontAddr + uint16(m.V[x]\&0x0F)*4|FX29 font stride"
+  "chip8.go|			if k == m.LastKey {|			if k != m.LastKey {|KeyRead on latch"
+  "quirks.go|			VFReset:        true,|			VFReset:        false,|vip VFReset value"
+  "snapshot.go|	b = put64(b, m.Seed)|	b = put64(b, m.Cycle)|snapshot field"
+  "svg.go|	writePath(\&b, drawn, ColorDrawn)|	writePath(\&b, drawn, ColorPersisted)|SVG drawn colour"
+)
+for spec in "${mutants[@]}"; do
+  IFS='|' read -r file from to label <<<"$spec"
+  out="$("$root/scripts/gomirror.sh")"
+  from_lit="$(printf '%s' "$from" | sed 's/\\//g')"
+  to_lit="$(printf '%s' "$to" | sed 's/\\//g')"
+  total=$((total+1))
+  if ! grep -qF -- "$from_lit" "$out/$file"; then echo "MISSING  $label (pattern not found)"; continue; fi
+  FROM="$from_lit" TO="$to_lit" perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$out/$file"
+  if (cd "$out" && go test -count=1 ./... >/dev/null 2>&1); then
+    echo "SURVIVED $label"
+  else
+    echo "CAUGHT   $label"; caught=$((caught+1))
+  fi
+done
+"$root/scripts/gomirror.sh" >/dev/null
+echo "mutants caught: $caught/$total"
+[ "$caught" -eq "$total" ]

@@ -1,0 +1,23 @@
+CAUGHT   8XY5 borrow off by one
+CAUGHT   8XY4 carry lost
+CAUGHT   8XY6 shift amount
+CAUGHT   8XY7 operands swapped
+CAUGHT   FX55/FX65 I increment
+CAUGHT   DXYN horizontal clipping
+CAUGHT   DXYN vertical wrap
+CAUGHT   DXYN collision flag
+CAUGHT   CXNN byte choice
+CAUGHT   CXNN xorshift constant
+CAUGHT   halt detection
+CAUGHT   stack depth
+CAUGHT   key release
+CAUGHT   display wait length
+CAUGHT   press hold window
+CAUGHT   8XY6 flag bit
+CAUGHT   FX33 tens digit
+CAUGHT   FX29 font stride
+CAUGHT   KeyRead on latch
+CAUGHT   vip VFReset value
+CAUGHT   snapshot field
+CAUGHT   SVG drawn colour
+mutants caught: 22/22
