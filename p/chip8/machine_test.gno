@@ -401,7 +401,7 @@ func TestSVG(t *testing.T) {
 	if s := SVG(one, zero); s != head+"<path fill='#FFF1C9' d='M0 0h1v1h-1z'/></svg>" {
 		t.Errorf("drawn pixel SVG = %s", s)
 	}
-	if s := SVG(zero, one); s != head+"<path fill='#8C5A14' d='M0 0h1v1h-1z'/></svg>" {
+	if s := SVG(zero, one); s != head+"<path fill='none' stroke='#8C5A14' stroke-width='.24' d='M0.12 0.12h.76v.76h-.76z'/></svg>" {
 		t.Errorf("erased pixel SVG = %s", s)
 	}
 	if s := SVG(one, one); s != head+"<path fill='#FFB000' d='M0 0h1v1h-1z'/></svg>" {
@@ -412,6 +412,9 @@ func TestSVG(t *testing.T) {
 	rows[31] = ^uint64(0)
 	if d := PathData(rows); d != "M0 5h8v1h-8zM63 5h1v1h-1zM0 31h64v1h-64z" {
 		t.Errorf("PathData = %s", d)
+	}
+	if d := OutlineData(rows); d != "M0.12 5.12h7.76v.76h-7.76zM63.12 5.12h.76v.76h-.76zM0.12 31.12h63.76v.76h-63.76z" {
+		t.Errorf("OutlineData = %s", d)
 	}
 	// Order: erased under persisted under drawn.
 	var prev [Height]uint64
