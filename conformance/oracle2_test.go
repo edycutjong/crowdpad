@@ -75,6 +75,7 @@ func quirkFlags(q chip8.Quirks) string {
 
 type trace struct {
 	lines []string // one per executed instruction: state before it
+	final string   // state after the last executed instruction
 	end   string   // WAIT, HALT <msg>, TRAP <fault>, END
 	fb    [chip8.Height]uint64
 }
@@ -135,6 +136,13 @@ func ours(rom []byte, q chip8.Quirks, seed uint64, poke byte, keys uint16, scrip
 			break
 		}
 	}
+	// state after the last instruction: owed display-wait idle is paid first,
+	// as c-octo ends the frame of a DXYN under vBlank (timers tick)
+	for m.Idle > 0 && m.State == chip8.Running {
+		m.Step(1)
+	}
+	fpc := m.PC & 0x0FFF
+	tr.final = stateLine(fpc, m.OpAt(fpc), m.V, m.I, m.SP, m.DT, m.ST)
 	if tr.end == "" {
 		if m.State == chip8.Trapped {
 			tr.end = "TRAP " + m.Fault.String()
@@ -174,6 +182,8 @@ func theirs(t *testing.T, romPath string, q chip8.Quirks, seed uint64, poke byte
 			row++
 		case l == "FB":
 			row = 0
+		case strings.HasPrefix(l, "S "):
+			tr.final = strings.TrimPrefix(l, "S ")
 		case l == "WAIT" || l == "END" || strings.HasPrefix(l, "HALT"):
 			tr.end = l
 		default:
@@ -190,14 +200,24 @@ type line struct {
 	sp, dt, st int
 }
 
-func parse(l string) line {
+func parse(t *testing.T, l string) line {
+	t.Helper()
 	f := strings.Fields(l)
+	if len(f) != 7 || len(f[2]) != 32 {
+		t.Fatalf("malformed trace line %q", l)
+	}
 	var r line
-	p := func(s string, base int) uint64 { v, _ := strconv.ParseUint(s, base, 64); return v }
-	r.pc, r.op, r.i = uint16(p(f[0], 16)), uint16(p(f[1], 16)), uint16(p(f[3], 16))
-	r.sp, r.dt, r.st = int(p(f[4], 10)), int(p(f[5], 10)), int(p(f[6], 10))
+	p := func(s string, base, bits int) uint64 {
+		v, err := strconv.ParseUint(s, base, bits)
+		if err != nil {
+			t.Fatalf("trace line %q: %v", l, err)
+		}
+		return v
+	}
+	r.pc, r.op, r.i = uint16(p(f[0], 16, 16)), uint16(p(f[1], 16, 16)), uint16(p(f[3], 16, 16))
+	r.sp, r.dt, r.st = int(p(f[4], 10, 8)), int(p(f[5], 10, 8)), int(p(f[6], 10, 8))
 	for k := 0; k < 16; k++ {
-		r.v[k] = uint8(p(f[2][2*k:2*k+2], 16))
+		r.v[k] = uint8(p(f[2][2*k:2*k+2], 16, 8))
 	}
 	return r
 }
@@ -206,7 +226,7 @@ func parse(l string) line {
 // (third_party/c-octo/octo_emulator.h) where c-octo leaves CHIP-8.
 const (
 	whyPC     = "PC outside 0x200-0xFFD (c-octo: 64 KB RAM, octo_emulator.h:272; its fonts at 0x000-0x0EF, :314-315)"
-	whyXO     = "SUPER-CHIP/XO-CHIP opcode (c-octo runs it, octo_emulator.h:443-452 and :387-400; p/chip8 traps)"
+	whyXO     = "SUPER-CHIP/XO-CHIP opcode (c-octo runs it: 00CN-00FF :443-445,451-454; F000 :446; 5XY2/3 :449-450; FX01/02/30/3A/75/85 :387-388,395,397,400-401; p/chip8 traps)"
 	whyDXY0   = "DXY0 (c-octo draws a 16x16 SUPER-CHIP sprite, octo_emulator.h:416; CHIP-8 draws 0 rows)"
 	why5N     = "5XYN/9XYN with N != 0 (c-octo ignores N, octo_emulator.h:461,465; p/chip8 traps)"
 	whyDepth  = "call depth > 12 (c-octo halts, octo_emulator.h:473; p/chip8 allows 16)"
@@ -216,7 +236,7 @@ const (
 	whySkip   = "skip over F000 (XO-CHIP double-width skip, octo_emulator.h:368)"
 	whyPastI  = "memory access past 0xFFF through I (c-octo: 64 KB, octo_emulator.h:272; p/chip8 wraps)"
 	whyLowMem = "memory below 0x0F0 outside the font (c-octo keeps its fonts there, octo_emulator.h:314-315)"
-	whyFontI  = "I moved past the digit font after FX29 (fonts sit at different addresses, octo_emulator.h:395 vs p/chip8 0x050)"
+	whyFontI  = "I moved past the digit font after FX29 (fonts sit at different addresses: c-octo 0x000, octo_emulator.h:394, p/chip8 0x050)"
 )
 
 // outOfContract reports why an instruction leaves the CHIP-8 contract that
@@ -318,9 +338,9 @@ func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed
 			m.SetKey(rs[0], false)
 			rs = rs[1:]
 		}
-		la := parse(a.lines[k])
+		la := parse(t, a.lines[k])
 		if fontMode {
-			la.i = (la.i - chip8.FontAddr) & 0xFFF // c-octo's view of I
+			la.i -= chip8.FontAddr // c-octo's view of I (both keep a 16-bit I)
 		}
 		if why := outOfContract(la, q, fontMode, &m.Mem); why != "" {
 			res.stop, stopAt = why, k
@@ -343,26 +363,37 @@ func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed
 	b := theirs(t, romPath, q, seed, poke, keys, script, stopAt)
 
 	fontMode = false
-	n := min(len(a.lines), len(b.lines))
-	for k := 0; k < n; k++ {
-		la, lb := parse(a.lines[k]), parse(b.lines[k])
+	// same compares two state lines; withOp=false skips the word at PC, which
+	// after the last instruction may be a fetch from memory outside the
+	// contract (e.g. a jump into c-octo's font area), not machine state.
+	same := func(x, y string, withOp bool) bool {
+		la, lb := parse(t, x), parse(t, y)
 		wantI := lb.i
 		if fontMode {
-			wantI = (lb.i + chip8.FontAddr) & 0xFFF
+			wantI = lb.i + chip8.FontAddr
 		}
-		if la.pc != lb.pc || la.op != lb.op || la.v != lb.v || la.i != wantI || la.sp != lb.sp || la.dt != lb.dt || la.st != lb.st {
+		return la.pc == lb.pc && (la.op == lb.op || !withOp) && la.v == lb.v && la.i == wantI && la.sp == lb.sp && la.dt == lb.dt && la.st == lb.st
+	}
+	n := min(len(a.lines), len(b.lines))
+	for k := 0; k < n; k++ {
+		if !same(a.lines[k], b.lines[k], true) {
 			res.mismatch = fmt.Sprintf("instruction %d:\n  p/chip8 %s\n  c-octo  %s (font offset applied to I: %v)", k, a.lines[k], b.lines[k], fontMode)
 			res.compared = k
 			return res
 		}
-		res.classes[chip8.Class(lb.op)]++
+		op := parse(t, b.lines[k]).op
+		res.classes[chip8.Class(op)]++
 		switch {
-		case lb.op&0xF0FF == 0xF029:
+		case op&0xF0FF == 0xF029:
 			fontMode = true
-		case lb.op&0xF000 == 0xA000:
+		case op&0xF000 == 0xA000:
 			fontMode = false
 		}
 		res.compared = k + 1
+	}
+	if a.final == "" || b.final == "" || !same(a.final, b.final, false) {
+		res.mismatch = fmt.Sprintf("state after instruction %d:\n  p/chip8 %s\n  c-octo  %s (font offset applied to I: %v)", n-1, a.final, b.final, fontMode)
+		return res
 	}
 	if len(a.lines) != len(b.lines) {
 		res.mismatch = fmt.Sprintf("trace lengths differ: p/chip8 %d (%s), c-octo %d (%s)", len(a.lines), a.end, len(b.lines), b.end)
@@ -586,6 +617,59 @@ func TestOracle2Random(t *testing.T) {
 		}
 		if len(missing) > 0 {
 			t.Errorf("%s: opcode classes never compared: %v", prof, missing)
+		}
+	}
+}
+
+// TestOracle2Directed runs small hand-made programs that reach each
+// out-of-contract rule the random generator rarely or never hits, plus two
+// in-contract edge cases, and checks both the stop reason and that every
+// state up to it (including the state after the last executed instruction)
+// matches c-octo.
+func TestOracle2Directed(t *testing.T) {
+	words := func(ws ...uint16) []byte {
+		b := make([]byte, 0, 2*len(ws))
+		for _, w := range ws {
+			b = append(b, byte(w>>8), byte(w))
+		}
+		return b
+	}
+	fontWalk := []uint16{0x6000, 0xF029, 0x60FF} // I = font digit 0, then 17 x (I += 0xFF)
+	for i := 0; i < 17; i++ {
+		fontWalk = append(fontWalk, 0xF01E)
+	}
+	fontWalk = append(fontWalk, 0x1200|uint16(2*len(fontWalk))) // jump to self
+	cases := []struct {
+		name string
+		rom  []byte
+		stop string
+		min  int // instructions that must be compared before the stop
+	}{
+		{"FX29 then FX1E out of the font, then DXYN", words(0x6005, 0xF029, 0x6164, 0xF11E, 0xD015), whyFontI, 4},
+		{"FX29 then FX55 writes into the font", words(0x6007, 0xF029, 0xF055), whyFontI, 2},
+		{"DXYN through I below 0x0F0", words(0xA010, 0xD015), whyLowMem, 1},
+		{"skip over an F000 word", words(0x3000, 0xF000, 0x0000), whySkip, 0},
+		{"return with an empty stack right after a load", words(0x6001, 0x00EE), whyEmpty, 1},
+		{"I walks past 0xFFF in font mode (16-bit I in both)", words(fontWalk...), "", len(fontWalk)},
+	}
+	dir := t.TempDir()
+	for i, c := range cases {
+		path := filepath.Join(dir, fmt.Sprintf("d%d.ch8", i))
+		if err := os.WriteFile(path, c.rom, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		for _, prof := range chip8.Profiles() {
+			q, _ := chip8.Profile(prof)
+			res := differential(t, path, c.rom, q, 1, 0, 0, nil, 1000)
+			ok := res.mismatch == "" && res.stop == c.stop && res.compared >= c.min
+			end := res.end
+			if res.stop != "" {
+				end = "stopped as expected: " + res.stop
+			}
+			o2Rows = append(o2Rows, o2Row{ID: fmt.Sprintf("D%d", i+1), ROM: c.name, Profile: prof, Compared: res.compared, End: end, Pass: ok, Detail: res.mismatch})
+			if !ok {
+				t.Errorf("%s (%s): stop %q compared %d mismatch %q; want stop %q, >= %d compared", c.name, prof, res.stop, res.compared, res.mismatch, c.stop, c.min)
+			}
 		}
 	}
 }

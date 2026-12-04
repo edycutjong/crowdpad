@@ -243,23 +243,101 @@ func TestMazeROM(t *testing.T) {
 	}
 }
 
-// TestMazeRandomWalk plays random keys (biased to the move keys) against a
-// plain model of the rules: position, walls, screen edges, the step counter
-// and its floor at 0, the finish. Every step must change a pixel; every
-// non-step must change none.
+// mazeScreen is the screen the rules predict: revealed walls as 4x4 blocks,
+// the lantern ring at (60,28), the 2x2 player at (4px+1, 4py+1), XOR-drawn.
+func mazeScreen(g [8][16]byte, seen *[8][16]bool, px, py int) [chip8.Height]uint64 {
+	var fb [chip8.Height]uint64
+	flip := func(x, y int) { fb[y] ^= 1 << (63 - uint(x)) }
+	for cy := 0; cy < 8; cy++ {
+		for cx := 0; cx < 16; cx++ {
+			if seen[cy][cx] && g[cy][cx] == 1 {
+				for d := 0; d < 16; d++ {
+					flip(4*cx+d%4, 4*cy+d/4)
+				}
+			}
+		}
+	}
+	for r, bits := range []byte{0x60, 0x90, 0x90, 0x60} {
+		for b := 0; b < 4; b++ {
+			if bits&(0x80>>b) != 0 {
+				flip(60+b, 28+r)
+			}
+		}
+	}
+	for d := 0; d < 4; d++ {
+		flip(4*px+1+d%2, 4*py+1+d/2)
+	}
+	return fb
+}
+
+// TestMazeRandomWalk plays 300 games against a plain model of the rules:
+// position, walls, screen edges, the step counter and its floor at 0, the
+// fog of war (every cell within one step of a visited cell is shown) and
+// the finish. Each game is guided toward the lantern with its own
+// probability (else a random key), so games finish with many different
+// scores and some exhaust the counter. After every press the whole screen
+// must equal the model's.
 func TestMazeRandomWalk(t *testing.T) {
 	rom := ownROM(t, "maze.ch8")
 	g := mazeGrid(t, rom)
+	// BFS distance to the lantern, for the guide
+	var dist [8][16]int
+	for y := range dist {
+		for x := range dist[y] {
+			dist[y][x] = -1
+		}
+	}
+	type pt struct{ x, y int }
+	q := []pt{{15, 7}}
+	dist[7][15] = 0
+	dirs := []struct {
+		dx, dy int
+		k      uint8
+	}{{0, -1, 2}, {-1, 0, 4}, {1, 0, 6}, {0, 1, 8}}
+	for len(q) > 0 {
+		p := q[0]
+		q = q[1:]
+		for _, d := range dirs {
+			n := pt{p.x + d.dx, p.y + d.dy}
+			if n.x >= 0 && n.x < 16 && n.y >= 0 && n.y < 8 && g[n.y][n.x] != 1 && dist[n.y][n.x] < 0 {
+				dist[n.y][n.x] = dist[p.y][p.x] + 1
+				q = append(q, n)
+			}
+		}
+	}
 	r := rand.New(rand.NewSource(7))
-	finished := 0
+	finished, floor := 0, 0
+	scores := map[int]bool{}
 	for _, prof := range chip8.Profiles() {
 		booted, _ := boot(t, rom, prof)
 		for game := 0; game < 150; game++ {
 			m := booted.Fork()
+			guide := []float64{0.95, 0.8, 0.6, 0.1, 0}[game%5]
+			var seen [8][16]bool
+			reveal := func(x, y int) {
+				for dy := -1; dy <= 1; dy++ {
+					for dx := -1; dx <= 1; dx++ {
+						if x+dx >= 0 && x+dx < 16 && y+dy >= 0 && y+dy < 8 {
+							seen[y+dy][x+dx] = true
+						}
+					}
+				}
+			}
 			px, py, steps := 0, 0, 99
+			reveal(0, 0)
+			if m.FB != mazeScreen(g, &seen, px, py) {
+				t.Fatalf("%s: booted screen differs from the model", prof)
+			}
 			for p := 0; p < 400; p++ {
-				k := []uint8{2, 4, 6, 8}[r.Intn(4)]
-				if r.Intn(5) == 0 {
+				var k uint8
+				if r.Float64() < guide {
+					for _, d := range dirs {
+						nx, ny := px+d.dx, py+d.dy
+						if nx >= 0 && nx < 16 && ny >= 0 && ny < 8 && dist[ny][nx] >= 0 && dist[ny][nx] < dist[py][px] {
+							k = d.k
+						}
+					}
+				} else {
 					k = uint8(r.Intn(16))
 				}
 				nx, ny := px, py
@@ -274,16 +352,13 @@ func TestMazeRandomWalk(t *testing.T) {
 					nx++
 				}
 				moved := (nx != px || ny != py) && nx >= 0 && nx < 16 && ny >= 0 && ny < 8 && g[ny][nx] != 1
-				before := m.FrameHash()
 				_, st := m.Press(k, 600)
 				if moved {
 					px, py = nx, ny
 					if steps > 0 {
 						steps--
 					}
-				}
-				if changed := m.FrameHash() != before; changed != moved {
-					t.Fatalf("%s game %d press %d key %X: moved %v but screen changed %v", prof, game, p, k, moved, changed)
+					reveal(px, py)
 				}
 				if int(m.V[6]) != px || int(m.V[7]) != py || int(m.V[0xA]) != steps {
 					t.Fatalf("%s game %d press %d: ROM at (%d,%d) steps %d, model (%d,%d) steps %d", prof, game, p, m.V[6], m.V[7], m.V[0xA], px, py, steps)
@@ -293,13 +368,23 @@ func TestMazeRandomWalk(t *testing.T) {
 						t.Fatalf("%s game %d: finish %s V0 %d V1 %d, want HALTED 1 %d", prof, game, st, m.V[0], m.V[1], steps)
 					}
 					finished++
+					scores[steps] = true
 					break
 				}
 				if st != chip8.WaitingKey {
 					t.Fatalf("%s game %d press %d: %s", prof, game, p, st)
 				}
+				if m.FB != mazeScreen(g, &seen, px, py) {
+					t.Fatalf("%s game %d press %d (key %X): screen differs from the model\n%s", prof, game, p, k, sideBySide(m.FB, mazeScreen(g, &seen, px, py)))
+				}
+				if steps == 0 && p > 0 {
+					floor++
+				}
 			}
 		}
 	}
-	t.Logf("300 random games, %d reached the lantern", finished)
+	if finished < 100 || len(scores) < 5 || floor == 0 {
+		t.Errorf("weak walk: %d finishes, %d distinct scores, %d presses at the floor", finished, len(scores), floor)
+	}
+	t.Logf("300 games: %d reached the lantern with %d distinct scores; %d presses made at the step floor (0)", finished, len(scores), floor)
 }

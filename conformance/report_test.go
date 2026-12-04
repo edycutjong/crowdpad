@@ -72,7 +72,7 @@ func writeEvidence(dir string, code int) error {
 	w("\nSuites: %s; %s. `0x1FF` is the menu-selection hook Timendus documents for automated runs. ", timendus, corax)
 	w("Clock: 10 cycles per frame (the `vip` default); the quirks test did not report SLOW at that speed. ")
 	w("Timendus 7-beep is not self-checking (sound + a flashing icon) and runs in oracle 2 only; 8-scrolling tests SUPER-CHIP/XO-CHIP opcodes, out of scope.\n\n")
-	w("**Explained diffs: %d.** Oracle 1 cases not passing: %d. No diff is waived: a failing case fails the run.\n\n", 0, len(o1Results)-pass)
+	w("**Explained diffs: none.** The suite has no allow-list, so nothing can be explained away: a case that does not match its upstream image pixel for pixel fails the run. Cases not matching in this run: %d.\n\n", len(o1Results)-pass)
 
 	// Oracle 2 named
 	np := 0
@@ -83,7 +83,8 @@ func writeEvidence(dir string, code int) error {
 	}
 	w("## Oracle 2: differential traces vs c-octo, named ROMs (%d/%d identical)\n\n", np, len(o2Rows))
 	w("State before every instruction (PC, opcode, V0-VF, I, stack depth, DT, ST, each compared as a value) compared line by line, then the framebuffer. ")
-	w("Key scripts answer FX0A waits the way c-octo's runner does on key-up.\n\n")
+	w("The state after the last executed instruction is compared too. Key scripts answer FX0A waits the way c-octo's runner does on key-up. ")
+	w("D rows are small hand-made programs that drive each out-of-contract rule (and two in-contract edge cases) to show the stop fires where it should.\n\n")
 	w("| ID | ROM | Profile | Instructions compared | End | Verdict |\n|---|---|---|---|---|---|\n")
 	for _, r := range o2Rows {
 		w("| %s | `%s` | %s | %d | %s | %s |\n", r.ID, strings.TrimPrefix(r.ROM, "third_party/"), r.Profile, r.Compared, r.End, mark(r.Pass))

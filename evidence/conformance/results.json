@@ -281,6 +281,114 @@
       "End": "p/chip8 parks on a jump-to-self; c-octo keeps looping on it",
       "Pass": true,
       "Detail": ""
+    },
+    {
+      "ID": "D1",
+      "ROM": "FX29 then FX1E out of the font, then DXYN",
+      "Profile": "vip",
+      "Compared": 4,
+      "End": "stopped as expected: I moved past the digit font after FX29 (fonts sit at different addresses: c-octo 0x000, octo_emulator.h:394, p/chip8 0x050)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D1",
+      "ROM": "FX29 then FX1E out of the font, then DXYN",
+      "Profile": "octo",
+      "Compared": 4,
+      "End": "stopped as expected: I moved past the digit font after FX29 (fonts sit at different addresses: c-octo 0x000, octo_emulator.h:394, p/chip8 0x050)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D2",
+      "ROM": "FX29 then FX55 writes into the font",
+      "Profile": "vip",
+      "Compared": 2,
+      "End": "stopped as expected: I moved past the digit font after FX29 (fonts sit at different addresses: c-octo 0x000, octo_emulator.h:394, p/chip8 0x050)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D2",
+      "ROM": "FX29 then FX55 writes into the font",
+      "Profile": "octo",
+      "Compared": 2,
+      "End": "stopped as expected: I moved past the digit font after FX29 (fonts sit at different addresses: c-octo 0x000, octo_emulator.h:394, p/chip8 0x050)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D3",
+      "ROM": "DXYN through I below 0x0F0",
+      "Profile": "vip",
+      "Compared": 1,
+      "End": "stopped as expected: memory below 0x0F0 outside the font (c-octo keeps its fonts there, octo_emulator.h:314-315)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D3",
+      "ROM": "DXYN through I below 0x0F0",
+      "Profile": "octo",
+      "Compared": 1,
+      "End": "stopped as expected: memory below 0x0F0 outside the font (c-octo keeps its fonts there, octo_emulator.h:314-315)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D4",
+      "ROM": "skip over an F000 word",
+      "Profile": "vip",
+      "Compared": 0,
+      "End": "stopped as expected: skip over F000 (XO-CHIP double-width skip, octo_emulator.h:368)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D4",
+      "ROM": "skip over an F000 word",
+      "Profile": "octo",
+      "Compared": 0,
+      "End": "stopped as expected: skip over F000 (XO-CHIP double-width skip, octo_emulator.h:368)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D5",
+      "ROM": "return with an empty stack right after a load",
+      "Profile": "vip",
+      "Compared": 1,
+      "End": "stopped as expected: return with an empty stack (c-octo reads ret[-1], octo_emulator.h:442; p/chip8 traps)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D5",
+      "ROM": "return with an empty stack right after a load",
+      "Profile": "octo",
+      "Compared": 1,
+      "End": "stopped as expected: return with an empty stack (c-octo reads ret[-1], octo_emulator.h:442; p/chip8 traps)",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D6",
+      "ROM": "I walks past 0xFFF in font mode (16-bit I in both)",
+      "Profile": "vip",
+      "Compared": 21,
+      "End": "p/chip8 parks on a jump-to-self; c-octo keeps looping on it",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "ID": "D6",
+      "ROM": "I walks past 0xFFF in font mode (16-bit I in both)",
+      "Profile": "octo",
+      "Compared": 21,
+      "End": "p/chip8 parks on a jump-to-self; c-octo keeps looping on it",
+      "Pass": true,
+      "Detail": ""
     }
   ],
   "oracle2_random": {
@@ -298,7 +406,7 @@
         "stopped: DXY0 (c-octo draws a 16x16 SUPER-CHIP sprite, octo_emulator.h:416; CHIP-8 draws 0 rows)": 13,
         "stopped: EX9E/EXA1 with VX \u003e 15 (no such key: c-octo reads it as up, octo_emulator.h:447-448; p/chip8 uses the low 4 bits)": 165,
         "stopped: PC outside 0x200-0xFFD (c-octo: 64 KB RAM, octo_emulator.h:272; its fonts at 0x000-0x0EF, :314-315)": 1,
-        "stopped: SUPER-CHIP/XO-CHIP opcode (c-octo runs it, octo_emulator.h:443-452 and :387-400; p/chip8 traps)": 4,
+        "stopped: SUPER-CHIP/XO-CHIP opcode (c-octo runs it: 00CN-00FF :443-445,451-454; F000 :446; 5XY2/3 :449-450; FX01/02/30/3A/75/85 :387-388,395,397,400-401; p/chip8 traps)": 4,
         "stopped: call depth \u003e 12 (c-octo halts, octo_emulator.h:473; p/chip8 allows 16)": 256,
         "stopped: memory access past 0xFFF through I (c-octo: 64 KB, octo_emulator.h:272; p/chip8 wraps)": 9,
         "stopped: return with an empty stack (c-octo reads ret[-1], octo_emulator.h:442; p/chip8 traps)": 158
@@ -356,7 +464,7 @@
         "stopped: DXY0 (c-octo draws a 16x16 SUPER-CHIP sprite, octo_emulator.h:416; CHIP-8 draws 0 rows)": 13,
         "stopped: EX9E/EXA1 with VX \u003e 15 (no such key: c-octo reads it as up, octo_emulator.h:447-448; p/chip8 uses the low 4 bits)": 163,
         "stopped: PC outside 0x200-0xFFD (c-octo: 64 KB RAM, octo_emulator.h:272; its fonts at 0x000-0x0EF, :314-315)": 1,
-        "stopped: SUPER-CHIP/XO-CHIP opcode (c-octo runs it, octo_emulator.h:443-452 and :387-400; p/chip8 traps)": 4,
+        "stopped: SUPER-CHIP/XO-CHIP opcode (c-octo runs it: 00CN-00FF :443-445,451-454; F000 :446; 5XY2/3 :449-450; FX01/02/30/3A/75/85 :387-388,395,397,400-401; p/chip8 traps)": 4,
         "stopped: call depth \u003e 12 (c-octo halts, octo_emulator.h:473; p/chip8 allows 16)": 257,
         "stopped: memory access past 0xFFF through I (c-octo: 64 KB, octo_emulator.h:272; p/chip8 wraps)": 9,
         "stopped: return with an empty stack (c-octo reads ret[-1], octo_emulator.h:442; p/chip8 traps)": 158
