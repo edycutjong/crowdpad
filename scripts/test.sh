@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Run the p/chip8 test suite under both runners: gno test, then go test on
+# the byte-identical mirror. Needs `gno` on PATH and GNOROOT pointing at a
+# gnolang/gno checkout (Onyx runs commit 296f29ac3).
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+echo "== gno test ./p/chip8"
+gno test -v ./p/chip8
+echo "== go vet + go test (mirror of p/chip8)"
+out="$(scripts/gomirror.sh)"
+(cd "$out" && go vet ./... && go test -count=1 -v ./...)
