@@ -27,6 +27,7 @@ seed() { # seed <file> <name> <keymap>
       -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin -home "$GNOHOME" "$KEY" < "$GNOHOME/.password" 2>&1 | grep -v rthc_
   } > "$out/seed-${f%.ch8}.txt"
   grep -E '^(OK|GAS USED|STORAGE DELTA|TX HASH)|Error|^\(' "$out/seed-${f%.ch8}.txt" | sed "s/^/  $f: /"
+  grep -q '^OK!' "$out/seed-${f%.ch8}.txt" || { echo "FAILED: Upload $f" >&2; exit 1; }
 }
 seed title.ch8 "Crowdpad Title" ""
 seed maze.ch8 "Maze Walker" "2:▲ 4:◀ 6:▶ 8:▼"

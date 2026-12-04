@@ -23,8 +23,10 @@ const (
 //	                15-row wrapping DXYN draws (the costliest fuel unit)
 //	intercept     = 9,392,229 gas: tx base + loading the machine + storing it
 //
-// A DefaultCycles batch therefore costs at most 9,392,229 + 300 * 134,432 =
-// about 49.72M gas (<= the 50M design budget) whatever the ROM does.
+// A Press or Run of DefaultCycles therefore costs at most about 49.72M gas
+// (<= the 50M design budget) whatever the ROM does. New and Reset also boot
+// DefaultCycles and create or rewrite the machine: the same pure-draw ROM's
+// New used 56,692,164 gas.
 const (
 	// defaultCycles = min(600, (50M - intercept) / maxGasPerFuel), rounded
 	// down to a multiple of CyclesPerFrame: 300 cycles = half a virtual second.
@@ -39,15 +41,18 @@ const (
 	// Storage deposit at 100 ugnot/byte: New 8,392-8,836 bytes, Fork 11,334
 	// bytes (the fork's first machine for a new address).
 	newDepositGNOT  = "0.9"
-	forkDepositGNOT = "1.2"
+	forkDepositGNOT = "1.1"
 	// -max-deposit for New and Fork: the 1.2 GNOT gate (spec A11).
 	machineMaxDeposit = "1200000"
+	// New / Reset / Fork: worst measured 56.7M (New of a pure-draw ROM); 70M leaves margin.
+	newGasWanted = "70000000"
+	newGasFee    = "70000"
 	// A worst-case DefaultCycles press needs <= 49.8M gas; 60M leaves margin.
 	// The fee is what -gas-fee says, at Onyx's 1 ugnot per 1,000 gas.
 	pressGasWanted = "60000000"
 	pressGasFee    = "60000"
-	// Press storage deltas measured 0-66 bytes; cap at 2,000 bytes.
+	// Press/Run storage deltas measured 0-622 bytes (dev1); cap at 2,000 bytes.
 	pressMaxDeposit = "200000"
 	// Seed-ROM presses measured 9.5-14.7M gas (dev1 receipts.tsv, dev2 demo-presses.txt).
-	typicalPressGas = "10-15M"
+	typicalPressGas = "9.5-15M"
 )

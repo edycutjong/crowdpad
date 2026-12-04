@@ -17,6 +17,7 @@ func New(cur realm, romID string) string {
 	if r.Hidden {
 		panic("crowdpad: ROM " + r.ID + " is hidden by the admin")
 	}
+	mustRunnable(r, who)
 	ids := ownerIDs(who)
 	if len(ids) >= MaxMachinesPerAddress {
 		panic("crowdpad: " + who.String() + " already owns " + strconv.Itoa(len(ids)) +
@@ -89,8 +90,11 @@ func Reset(cur realm, id, romID string) {
 		romID = b.RomID
 	}
 	r := mustRom(romID)
-	if r.Hidden && romID != b.RomID {
-		panic("crowdpad: ROM " + r.ID + " is hidden by the admin")
+	if romID != b.RomID {
+		if r.Hidden {
+			panic("crowdpad: ROM " + r.ID + " is hidden by the admin")
+		}
+		mustRunnable(r, who)
 	}
 	b.Moves = 0
 	b.Forks = 0
@@ -127,6 +131,8 @@ func Fork(cur realm, id, into string) string {
 		dst = mustBox(into)
 		mustOwn(dst, who)
 	}
+	// Re-forking the same source over the same machine counts once.
+	counted := into == "" || dst.ForkedFrom != src.ID
 	dst.RomID = src.RomID
 	f := src.machine().Fork()
 	dst.save(&f)
@@ -140,7 +146,9 @@ func Fork(cur realm, id, into string) string {
 	dst.Forks = 0
 	dst.ForkedFrom = src.ID
 	dst.Scored = false
-	src.Forks++
+	if counted {
+		src.Forks++
+	}
 	latest = dst.ID
 	return dst.ID
 }
@@ -163,6 +171,13 @@ func boot(b *Box, r *Rom, who address) {
 	b.LastBy = who
 	b.LastUsed = used
 	b.LastStatus = st
+}
+
+// mustRunnable: an unreviewed ROM runs only for its uploader and the admin.
+func mustRunnable(r *Rom, who address) {
+	if !r.Reviewed && who != r.Uploader && who != admin {
+		panic("crowdpad: ROM " + r.ID + " is unreviewed: only its uploader can run it until the admin reviews it")
+	}
 }
 
 func checkCycles(n int) {

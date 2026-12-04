@@ -1,6 +1,7 @@
 package crowdpad
 
 import (
+	"chain/markdown"
 	"encoding/hex"
 	"strconv"
 	"strings"
@@ -19,9 +20,11 @@ import (
 //   - keyMap (optional): role hints for the keypad, e.g. "2:^ 4:< 6:> 8:v",
 //     up to 16 entries of <hex key>:<label of 1-4 characters>.
 //
-// Each address may upload 10 ROMs. The same bytes register once. Uploads by
-// anyone but the admin start unreviewed: listed as text only until the admin
-// reviews them with Hide(id, false).
+// Each address may upload 10 ROMs. The same bytes register once, so the
+// first uploader of a program sets its name, author and licence (the admin
+// can Hide a mislabelled one). Uploads by anyone but the admin start
+// unreviewed: listed as text only, and only the uploader can start a
+// machine from them, until the admin reviews them with Hide(id, false).
 func Upload(cur realm, name, author, licence, profile, keyMap, romHex string) string {
 	who := caller(cur)
 	name = checkText("name", name, maxNameLen)
@@ -67,6 +70,11 @@ func Upload(cur realm, name, author, licence, profile, keyMap, romHex string) st
 		Reviewed: who == admin,
 	}
 	roms.Set(key(r.ID), r)
+	if r.Reviewed {
+		listed.Set(key(r.ID), r)
+	} else {
+		pending.Set(key(r.ID), r)
+	}
 	romByHash.Set(h, r.ID)
 	uploadsBy.Set(who.String(), n+1)
 	return r.ID
@@ -81,9 +89,13 @@ func Hide(cur realm, id string, hidden bool) {
 	}
 	r := mustRom(id)
 	r.Hidden = hidden
-	if !hidden {
-		r.Reviewed = true
+	pending.Remove(key(r.ID))
+	if hidden {
+		listed.Remove(key(r.ID))
+		return
 	}
+	r.Reviewed = true
+	listed.Set(key(r.ID), r)
 }
 
 // checkText trims s and requires 1..max bytes of printable text on one line.
@@ -97,6 +109,9 @@ func checkText(field, s string, max int) string {
 	}
 	if !utf8.ValidString(s) {
 		panic("crowdpad: " + field + " is not valid UTF-8")
+	}
+	if markdown.StripBidiAndZeroWidth(s) != s {
+		panic("crowdpad: " + field + " has an invisible or direction-changing character")
 	}
 	for _, c := range s {
 		if c < 0x20 || c == 0x7F || (c >= 0x80 && c < 0xA0) || c == '|' {

@@ -2,6 +2,7 @@
 # Gas and storage receipts for the deployed realm (P1c). Every number the
 # realm prints (DefaultCycles, MaxCycles, deposit, press gas) comes from here.
 #   scripts/measure-realm.sh <net> <channel>   -> evidence/realm/<net>/<channel>/{*.txt,receipts.tsv}
+# Needs a fresh channel (the deployer makes 3 machines, player2 1; the cap is 4).
 # Calls (deployer key unless noted):
 #   New(maze) · 6 Press on maze (FX0A-waiting turn-based ROM) · New(title) · 4 Press on title
 #   Run(title, 340) · Fork(maze machine) by player2 · Press(cycles=1)
@@ -27,7 +28,7 @@ call() { # call <label> <key> <func> <args...>  -> echoes the return value
   local a=() x; for x in "$@"; do a+=(-args "$x"); done
   local n; n=$(( $(cat "$cnt") + 1 )); echo $n > "$cnt"; local f="$out/$(printf %02d $n)-$label.txt"
   { echo "# $(date -u +%FT%TZ) $fn $* (key $key)"
-    "$GNOKEY" maketx call -pkgpath "$RPATH" -func "$fn" ${a[@]+"${a[@]}"} -gas-fee 1000000ugnot -gas-wanted 1000000000 \
+    "$GNOKEY" maketx call -pkgpath "$RPATH" -func "$fn" ${a[@]+"${a[@]}"} -gas-fee 120000ugnot -gas-wanted 120000000 \
       -max-deposit 5000000ugnot -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin \
       -home "$GNOHOME" "$key" < "$GNOHOME/.password" 2>&1 | grep -v rthc_; } > "$f"
   local gas sd sf h res
@@ -37,13 +38,16 @@ call() { # call <label> <key> <func> <args...>  -> echoes the return value
   h=$(grep -o 'HEIGHT: *[0-9]*' "$f" | grep -o '[0-9]*$' || echo -)
   res=$(grep -m1 -o '^("[^"]*" string)' "$f" | grep -o '"[^"]*"' | tr -d '"' || true)
   echo -e "$label\t$key\t$fn\t$*\t$gas\t$sd\t$sf\t$h\t${res:--}" >> "$tsv"
-  [ "$gas" = ERR ] && { echo "FAILED: $label (see $f)" >&2; grep -m3 'Data:\|log:' "$f" >&2; }
+  [ "$gas" = ERR ] && { echo "FAILED: $label (see $f)" >&2; grep -m3 'Data:\|log:' "$f" >&2; exit 1; }
   echo "$res"
 }
+romid() { "$GNOKEY" query vm/qeval -data "$RPATH.RomByHash(\"$(shasum -a 256 "$root/roms/$1" | cut -d' ' -f1)\")" -remote "$RPC" 2>&1 | grep -o '"[0-9]\+"' | tr -d '"'; }
+MAZE=$(romid maze.ch8); TITLE=$(romid title.ch8)
+[ -n "$MAZE" ] && [ -n "$TITLE" ] || { echo "seed the ROMs first (scripts/seed.sh)" >&2; exit 1; }
 P2=crowdpad-player2; D=crowdpad-deployer; C=$("$GNOKEY" query vm/qeval -data "$RPATH.DefaultCycles()" -remote "$RPC" 2>&1 | grep -o '([0-9]* int)' | grep -o '[0-9]*')
-maze=$(call new-maze $D New 2)
+maze=$(call new-maze $D New "$MAZE")
 for k in 6 8 8 6 2 4; do call press-maze-$k $D Press "$maze" $k "$C" >/dev/null; done
-title=$(call new-title $D New 1)
+title=$(call new-title $D New "$TITLE")
 for k in 5 6 7 C; do call press-title-$k $D Press "$title" $((16#$k)) "$C" >/dev/null; done
 call run-title $D Run "$title" "$C" >/dev/null
 call press-cycles-1 $D Press "$maze" 6 1 >/dev/null

@@ -1,6 +1,7 @@
 package crowdpad
 
 import (
+	"chain/markdown"
 	"chain/runtime"
 	"encoding/base64"
 	"strconv"
@@ -63,13 +64,11 @@ func renderHome(query string) string {
 	b.WriteString("## Start your own machine\n\n")
 	b.WriteString("Pick a ROM. `New` creates a machine you own and boots it to its first frame. " + costLine() + "\n\n")
 	n := 0
-	roms.Iterate("", "", func(_ string, v any) bool {
+	listed.IterateByOffset(0, 8, func(_ string, v any) bool {
 		r := v.(*Rom)
-		if r.Reviewed && !r.Hidden {
-			b.WriteString(`<gno-button href="` + tx("New", "romID", r.ID) + `" label="New · ` + buttonText(r.Name) + `" /> `)
-			n++
-		}
-		return n >= 8
+		b.WriteString(`<gno-button href="` + tx("New", "romID", r.ID) + `" label="New · ` + buttonText(r.Name) + `" /> `)
+		n++
+		return false
 	})
 	if n == 0 {
 		b.WriteString("No reviewed ROM yet.")
@@ -86,19 +85,8 @@ func renderHome(query string) string {
 
 func renderGallery(b *strings.Builder, query string) {
 	page := queryInt(query, "page", 1)
-	var listed, unreviewed []*Rom
-	roms.Iterate("", "", func(_ string, v any) bool {
-		r := v.(*Rom)
-		switch {
-		case r.Hidden:
-		case r.Reviewed:
-			listed = append(listed, r)
-		default:
-			unreviewed = append(unreviewed, r)
-		}
-		return false
-	})
-	pages := (len(listed) + galleryPageSize - 1) / galleryPageSize
+	total := listed.Size()
+	pages := (total + galleryPageSize - 1) / galleryPageSize
 	if pages < 1 {
 		pages = 1
 	}
@@ -106,15 +94,17 @@ func renderGallery(b *strings.Builder, query string) {
 		page = pages
 	}
 	b.WriteString("## ROM gallery\n\n")
-	if len(listed) == 0 {
+	if total == 0 {
 		b.WriteString("Empty.\n\n")
 	} else {
 		b.WriteString("| ROM | Author | Licence | Profile | Size | Plays |\n|---|---|---|---|--:|--:|\n")
-		for _, r := range listed[(page-1)*galleryPageSize : imin(page*galleryPageSize, len(listed))] {
+		listed.IterateByOffset((page-1)*galleryPageSize, galleryPageSize, func(_ string, v any) bool {
+			r := v.(*Rom)
 			b.WriteString("| [" + sanitize.TableCell(r.Name) + "](" + link("rom/"+r.ID) + ") | " +
 				sanitize.TableCell(r.Author) + " | " + sanitize.TableCell(r.Licence) + " | " + r.Profile + " | " +
 				strconv.Itoa(len(r.Bytes)) + " B | " + strconv.Itoa(r.Plays) + " |\n")
-		}
+			return false
+		})
 		b.WriteString("\n")
 		if pages > 1 {
 			b.WriteString("Page " + strconv.Itoa(page) + " of " + strconv.Itoa(pages))
@@ -127,15 +117,16 @@ func renderGallery(b *strings.Builder, query string) {
 			b.WriteString("\n\n")
 		}
 	}
-	if len(unreviewed) > 0 {
-		b.WriteString("### Unreviewed uploads\n\nText only until the admin reviews them. Not checked by anyone: run at your own risk.\n\n")
-		for i, r := range unreviewed {
-			if i == 20 {
-				b.WriteString("- and " + strconv.Itoa(len(unreviewed)-20) + " more\n")
-				break
-			}
+	if n := pending.Size(); n > 0 {
+		b.WriteString("### Unreviewed uploads\n\nText only until the admin reviews them; only the uploader can run one. Newest first.\n\n")
+		pending.ReverseIterateByOffset(0, 20, func(_ string, v any) bool {
+			r := v.(*Rom)
 			b.WriteString("- [ROM " + r.ID + "](" + link("rom/"+r.ID) + "): " + sanitize.InlineText(r.Name) +
 				" by " + sanitize.InlineText(r.Author) + " (" + sanitize.InlineText(r.Licence) + ")\n")
+			return false
+		})
+		if n > 20 {
+			b.WriteString("- and " + strconv.Itoa(n-20) + " older\n")
 		}
 		b.WriteString("\n")
 	}
@@ -188,8 +179,8 @@ func renderMachine(id string) string {
 	}
 	b.WriteString("  <gno-input name=\"cycles\" value=\"" + strconv.Itoa(defaultCycles) + "\" description=\"Cycles in this batch (1-" + strconv.Itoa(maxCycles) + ")\" />\n")
 	b.WriteString("</gno-form>\n\n")
-	b.WriteString(gasNote(bx.ID))
 	b.WriteString("</gno-frame>\n\n")
+	b.WriteString(gasNote(bx.ID))
 
 	writeRegisters(&b, m)
 	writeNext(&b, m)
@@ -295,8 +286,12 @@ func renderRom(id, query string) string {
 	b.WriteString("| Uploaded | by " + short(r.Uploader) + " at height " + strconv.FormatInt(r.Height, 10) + " |\n")
 	b.WriteString("| Plays | " + strconv.Itoa(r.Plays) + " |\n")
 	b.WriteString("| Status | " + state + " |\n\n")
-	if !r.Hidden {
+	switch {
+	case r.Hidden:
+	case r.Reviewed:
 		b.WriteString(`<gno-button href="` + tx("New", "romID", r.ID) + `" label="New machine from this ROM" /> ` + depositNote() + "\n\n")
+	default:
+		b.WriteString("Unreviewed: only its uploader can start a machine from it until the admin reviews it.\n\n")
 	}
 
 	rows := (len(r.Bytes) + 1) / 2
@@ -416,6 +411,7 @@ func romName(r *Rom) string {
 
 // buttonText makes s safe inside a gno-button label="..." attribute.
 func buttonText(s string) string {
+	s = markdown.StripBidiAndZeroWidth(s)
 	return strings.Map(func(c rune) rune {
 		switch c {
 		case '"', '<', '>', '&', '\'', '`', '|':
@@ -430,17 +426,17 @@ func costLine() string {
 }
 
 func depositNote() string {
-	return "Storage deposit: about " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT +
-		" GNOT for Fork (measured; set `-max-deposit " + machineMaxDeposit + "ugnot`)."
+	return "Storage deposit: about " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT + " GNOT for Fork (measured). " +
+		"With gnokey use `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee + "ugnot -max-deposit " + machineMaxDeposit + "ugnot`."
 }
 
 func gasNote(id string) string {
 	return "A keypad link opens gnoweb's call page; its gnokey command asks for `-gas-wanted 1_000_000_000` (up to 1 GNOT of fees) unless you edit it. " +
-		"A press needs far less (the seed ROMs used " + typicalPressGas + " gas; any ROM stays under 50M at the default batch): use `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " + pressMaxDeposit + "ugnot`. " +
+		"A press needs far less: the seed ROMs used " + typicalPressGas + " gas, and any ROM stays under 50M at the default batch. " +
 		"No new frame after a confirmed tx? Check the tx result: an out-of-gas tx reverts and the fee is still charged.\n\n" +
-		"```\ngnokey maketx call -pkgpath " + self + " -func Press -args " + id + " -args 5 -args " +
-		strconv.Itoa(defaultCycles) + " -gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " +
-		pressMaxDeposit + "ugnot -broadcast -chainid " + runtime.ChainID() + " -remote " + rpcHint() + " YOURKEY\n```\n\n"
+		"```\ngnokey maketx call \\\n  -pkgpath " + self + " \\\n  -func Press -args " + id + " -args 5 -args " + strconv.Itoa(defaultCycles) + " \\\n" +
+		"  -gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot \\\n  -max-deposit " + pressMaxDeposit + "ugnot \\\n" +
+		"  -broadcast -chainid " + runtime.ChainID() + " \\\n  -remote " + rpcHint() + " \\\n  YOURKEY\n```\n\n"
 }
 
 func footer() string {

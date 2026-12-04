@@ -69,7 +69,9 @@ type Box struct {
 var (
 	admin address
 
-	roms      avl.Tree // rom id -> *Rom
+	roms      avl.Tree // rom id -> *Rom (every ROM)
+	listed    avl.Tree // rom id -> *Rom: reviewed and not hidden (gallery, New buttons)
+	pending   avl.Tree // rom id -> *Rom: unreviewed and not hidden (text-only list)
 	romByHash avl.Tree // hex SHA-256 -> rom id
 	uploadsBy avl.Tree // address -> int
 	machines  avl.Tree // machine id -> *Box

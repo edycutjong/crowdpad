@@ -67,7 +67,7 @@ func main(cur realm) {
 
 	m := crowdpad.Render("m/" + id)
 	has(m, "### Owner controls", "| <gno-button", "label=\"C\"", "<gno-select name=\"key\" value=\"5\" selected=\"true\" />", "|:-:|:-:|:-:|:-:|", "### Registers", "```\nV0 ", "  V1 ", "\nstack",
-		"### Next instructions", "<- PC", "-gas-wanted 1_000_000_000", "gnokey maketx call -pkgpath gno.land/r/nym-crowdpad001/crowdpad/v1 -func Press -args 1 -args 5")
+		"### Next instructions", "<- PC", "-gas-wanted 1_000_000_000", "gnokey maketx call \\\n  -pkgpath gno.land/r/nym-crowdpad001/crowdpad/v1 \\\n  -func Press -args 1 -args 5 -args 300")
 	println(strings.Count(m, "<gno-button href=\"/r/nym-crowdpad001/crowdpad/v1$help&func=Press"))
 
 	r := crowdpad.Render("rom/" + maze)

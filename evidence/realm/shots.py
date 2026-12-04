@@ -24,13 +24,13 @@ MEASURE = """() => {
   const r = e => { const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; };
   const img = [...document.querySelectorAll('img')].find(i => (i.getAttribute('src') || '').startsWith('data:image/svg+xml'));
   const keys = [...document.querySelectorAll('a.gno-button')].filter(a => /func=Press/.test(a.getAttribute('href') || ''));
-  const rows = [...new Set(keys.map(k => Math.round(k.getBoundingClientRect().y)))];
   const table = keys.length ? keys[0].closest('table') : null;
+  const rows = table ? [...table.querySelectorAll('tr')].filter(tr => tr.querySelector('a.gno-button')).map(tr => tr.querySelectorAll('a.gno-button').length) : [];
   return {
     docScrollW: document.documentElement.scrollWidth, vw: innerWidth,
     hScroll: document.documentElement.scrollWidth > innerWidth,
     screen: img ? { box: r(img), natural: [img.naturalWidth, img.naturalHeight], srcBytes: img.getAttribute('src').length } : null,
-    keypad: keys.length ? { buttons: keys.length, rows: rows.length, table: table ? r(table) : null,
+    keypad: keys.length ? { buttons: keys.length, rows: rows.length, perRow: rows, table: table ? r(table) : null,
                             tableScrollW: table ? table.scrollWidth : null, labels: keys.map(k => k.textContent.trim()) } : null,
     forms: document.querySelectorAll('form').length,
     htmlBytes: document.documentElement.outerHTML.length,
@@ -63,7 +63,7 @@ with sync_playwright() as p:
                 pg.goto(base + href if href.startswith("/") else href, wait_until="networkidle")
                 res[f"txlink-{tag}"] = {"href": href, **pg.evaluate("""() => ({
                     inputs: [...document.querySelectorAll('input')].filter(i => i.value && /func-Press/.test(i.name || i.id)).map(i => [i.name || i.id, i.value]),
-                    command: (document.querySelector('[data-action-function-target=\"command\"], .command, pre') || {}).textContent?.slice(0, 400) || null,
+                    command: ([...document.querySelectorAll('pre, code, .command')].map(e => e.textContent).find(t => /gnokey maketx call/.test(t)) || '').slice(0, 500) || null,
                     hScroll: document.documentElement.scrollWidth > innerWidth })""")}
                 pg.screenshot(path=f"{out}/txlink-{tag}.png", full_page=False)
         ctx.close()

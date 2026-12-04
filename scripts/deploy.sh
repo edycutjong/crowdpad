@@ -44,7 +44,10 @@ printf 'module = "%s"\ngno = "0.9"\n' "$PPATH" > "$stage/p/gnomod.toml"
 printf 'module = "%s"\ngno = "0.9"\n' "$RPATH" > "$stage/r/gnomod.toml"
 sed -i.bak "s#\"$SRCP\"#\"$PPATH\"#" "$stage"/r/*.gno && rm -f "$stage"/r/*.bak
 grep -q "\"$PPATH\"" "$stage"/r/*.gno || { echo "import rewrite failed" >&2; exit 1; }
-(cd "$stage" && shasum -a 256 p/*.gno r/*.gno) > "$out/staged-sha256.txt"
+{ echo "# commit $(git -C "$root" rev-parse HEAD)$(git -C "$root" diff --quiet -- p/chip8 r/crowdpad || echo ' +uncommitted changes')"
+  echo "# source (repo) hashes:"; (cd "$root" && shasum -a 256 p/chip8/*.gno r/crowdpad/*.gno | grep -v _test.gno)
+  echo "# staged hashes (the chip8 import path rewritten to $PPATH):"; (cd "$stage" && shasum -a 256 p/*.gno r/*.gno)
+} > "$out/staged-sha256.txt"
 
 tx() { # tx <label> <gnokey maketx args...>
   local label=$1; shift
@@ -52,6 +55,9 @@ tx() { # tx <label> <gnokey maketx args...>
   "$GNOKEY" maketx "$@" -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin \
     -home "$GNOHOME" "$KEY" < "$GNOHOME/.password" 2>&1 | grep -v rthc_ >> "$out/$label.txt" || true
   grep -E 'GAS USED|STORAGE|HEIGHT|TX HASH|EVENTS|Error|error' "$out/$label.txt" | head -8 | sed "s/^/  $label: /"
+  if grep -q 'Error =--' "$out/$label.txt" || ! grep -q '^OK!' "$out/$label.txt"; then
+    echo "FAILED: $label (see $out/$label.txt)" >&2; exit 1
+  fi
 }
 exists() { "$GNOKEY" query vm/qfile -data "$1" -remote "$RPC" 2>&1 | grep -q '\.gno'; }
 
@@ -66,11 +72,12 @@ fi
 # 3. realm.
 tx addpkg-crowdpad addpkg -pkgpath "$RPATH" -pkgdir "$stage/r" -gas-fee 80000ugnot -gas-wanted 80000000 -max-deposit 20000000ugnot
 # 4. Wait for live (Onyx parks new packages until the gpao oracle enables them).
-t0=$(date +%s)
+t0=$(date +%s); live=no
 for i in $(seq 1 ${LIVE_POLLS:-120}); do
-  meta=$("$GNOKEY" query vm/qpkgmeta_json -data "$RPATH" -remote "$RPC" 2>&1 | grep -o '"status":"[a-z]*"' || true)
-  if exists "$RPATH" && { [ -z "$meta" ] || echo "$meta" | grep -q live; }; then break; fi
+  meta=$("$GNOKEY" query vm/qpkgmeta_json -data "$RPATH" -remote "$RPC" 2>&1 | tr -d ' ' | grep -o '"status":"[a-z]*"' || true)
+  if echo "$meta" | grep -q '"live"' && exists "$RPATH"; then live=yes; break; fi
   sleep 5
 done
 echo -e "net\t$NET\nchip8\t$PPATH\nrealm\t$RPATH\nlive_wait_s\t$(( $(date +%s) - t0 ))\nmeta\t${meta:-n/a}" | tee "$out/summary.tsv"
+[ "$live" = yes ] || { echo "NOT LIVE after $(( $(date +%s) - t0 )) s: $RPATH (${meta:-no status})" >&2; exit 1; }
 "$GNOKEY" query vm/qeval -data "$RPATH.DefaultCycles()" -remote "$RPC" 2>&1 | grep -v rthc_ | tee "$out/qeval-defaultcycles.txt"

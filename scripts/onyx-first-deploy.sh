@@ -20,7 +20,9 @@ R=gno.land/r/nym-crowdpad001/$CH/crowdpad/v1
 bal() { "$GNOKEY" query "auth/accounts/$1" -remote "$RPC" 2>&1 | grep -o '"coins": *"[0-9]*ugnot"' | grep -o '[0-9]*' || echo 0; }
 b=$(bal $D)
 echo "deployer balance: ${b} ugnot"
-[ "$b" -gt 20000000 ] || { echo "need >= 20 GNOT on $D (faucet, HUMAN-TODO #3)"; exit 3; }
+# Budget (gnodev receipts): packages ~10 GNOT deposit (chip8 29,945 B + realm 68,624 B), seed ~1.3,
+# measure 18 calls x 0.12 fee + ~5 deposits, player2 3, onboard 2: ~25 GNOT. Gate at 40 for margin.
+[ "$b" -ge 40000000 ] || { echo "need >= 40 GNOT on $D (faucet, HUMAN-TODO #3)"; exit 3; }
 out="$root/evidence/deploy/onyx/$CH"; mkdir -p "$out"
 "$root/scripts/deploy.sh" onyx "$CH"
 "$GNOKEY" query vm/qeval -data "$R.Admin()" -remote "$RPC" 2>&1 | grep -v rthc_ | tee "$out/probe-admin.txt"
@@ -34,8 +36,7 @@ if [ "$(bal $P2)" -lt 2000000 ]; then
 fi
 "$root/scripts/measure-realm.sh" onyx "$CH"
 mkdir -p "$root/evidence/realm/onyx/$CH"
-{ "$root/evidence/realm/onboard.sh" "$RPC" onyx-1 "$WEB" "$R"; "$root/evidence/realm/onboard.sh" "$RPC" onyx-1 "$WEB" "$R" | tail -1; } \
-  | tee "$root/evidence/realm/onyx/$CH/onboard.tsv"
+"$root/evidence/realm/onboard.sh" "$RPC" onyx-1 "$WEB" "$R" | tee "$root/evidence/realm/onyx/$CH/onboard.tsv"
 mkdir -p "$root/evidence/realm/onyx/$CH/shots"
 python3 "$root/evidence/realm/shots.py" "$root/evidence/realm/onyx/$CH/shots" "$WEB" "/r/nym-crowdpad001/$CH/crowdpad/v1" "$D" > /dev/null
 echo "done: $WEB/r/nym-crowdpad001/$CH/crowdpad/v1"
