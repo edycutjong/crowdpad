@@ -31,6 +31,33 @@ jobs:
       - name: Mutation check
         run: scripts/mutate.sh
 
+  conformance:
+    name: conformance (third-party oracles, ROMs, golden filetests)
+    runs-on: ubuntu-latest
+    env:
+      GNO_COMMIT: 296f29ac3a70e2110bdc84c0975aa43625b31132
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.9"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install gno at the Onyx commit
+        run: |
+          git init -q "$RUNNER_TEMP/gno"
+          git -C "$RUNNER_TEMP/gno" fetch -q --depth 1 https://github.com/gnolang/gno "$GNO_COMMIT"
+          git -C "$RUNNER_TEMP/gno" checkout -q FETCH_HEAD
+          (cd "$RUNNER_TEMP/gno" && go install ./gnovm/cmd/gno)
+          echo "GNOROOT=$RUNNER_TEMP/gno" >> "$GITHUB_ENV"
+      - name: Third-party files match their recorded checksums
+        run: cd conformance/third_party && sha256sum -c SHA256SUMS
+      - name: ROMs 1-2 reassemble byte for byte (Octo node CLI, pinned)
+        run: scripts/roms.sh --check
+      - name: Oracles 1-2, ROM acceptance, golden filetests (go test + gno test)
+        run: scripts/conformance.sh
+
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest

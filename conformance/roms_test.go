@@ -1,0 +1,243 @@
+// ROMs 1-2: Crowdpad's own ROMs (CC0-1.0), roms/title.8o and roms/maze.8o,
+// assembled by scripts/roms.sh with Octo's node CLI. These tests are the
+// acceptance checks of specs A19 / seed data: the title card animates on
+// every press; Maze Walker is playable with 2/4/6/8 and finishes with the
+// score-board convention (V0 = 1, V1 = score, jump to self).
+package conformance
+
+import (
+	"os"
+	"testing"
+
+	"crowdpad.local/chip8"
+)
+
+// cycleBudget is the per-transaction cycle estimate from P1a
+// (evidence/p1a: min(600, (50 M gas - intercept) / costliest per-fuel gas)).
+// Every press of ROMs 1-2 must finish its work inside it.
+const cycleBudget = 340
+
+func ownROM(t *testing.T, name string) []byte {
+	t.Helper()
+	b, err := os.ReadFile("../roms/" + name)
+	if err != nil {
+		t.Fatalf("%v (run scripts/roms.sh)", err)
+	}
+	return b
+}
+
+// minCycles finds the smallest n for which act(fork, n) leaves the fork
+// waiting on FX0A (or halted): the work one transaction must cover.
+func minCycles(m *chip8.Machine, act func(*chip8.Machine, int64) chip8.Status) int64 {
+	lo, hi := int64(0), int64(20000)
+	done := func(n int64) bool {
+		f := m.Fork()
+		st := act(&f, n)
+		return st == chip8.Halted || st == chip8.WaitingKey && f.Wait >= 0
+	}
+	if !done(hi) {
+		return -1
+	}
+	for lo < hi {
+		mid := (lo + hi) / 2
+		if done(mid) {
+			hi = mid
+		} else {
+			lo = mid + 1
+		}
+	}
+	return hi
+}
+
+func boot(t *testing.T, rom []byte, prof string) (*chip8.Machine, int64) {
+	t.Helper()
+	q, _ := chip8.Profile(prof)
+	m, err := chip8.New(rom, q, chip8.RomSeed(rom))
+	if err != nil {
+		t.Fatal(err)
+	}
+	need := minCycles(m, func(f *chip8.Machine, n int64) chip8.Status { _, st := f.Run(n); return st })
+	if _, st := m.Run(600); st != chip8.WaitingKey {
+		t.Fatalf("boot did not reach the key wait in 600 cycles: %s", st)
+	}
+	return m, need
+}
+
+func press(m *chip8.Machine, k uint8) (int64, chip8.Status) {
+	need := minCycles(m, func(f *chip8.Machine, n int64) chip8.Status { _, st := f.Press(k, n); return st })
+	_, st := m.Press(k, 600)
+	return need, st
+}
+
+type romRun struct {
+	ROM, Profile  string
+	Bytes         int
+	BootCycles    int64
+	MaxPress      int64
+	Presses       int
+	Keys          []int // ints, not []uint8: encoding/json writes []uint8 as base64
+	Hashes        []string
+	FinalV0       int
+	FinalV1       int
+	FinalState    string
+	ShortestSteps int
+}
+
+var romRuns []romRun
+
+func TestTitleROM(t *testing.T) {
+	rom := ownROM(t, "title.ch8")
+	for _, prof := range chip8.Profiles() {
+		t.Run(prof, func(t *testing.T) {
+			m, bootNeed := boot(t, rom, prof)
+			run := romRun{ROM: "title.ch8", Profile: prof, Bytes: len(rom), BootCycles: bootNeed}
+			// 16 consecutive presses, every key once, then 0 and 5 again:
+			// from the 11th press on, each new member replaces the oldest.
+			keys := []uint8{1, 2, 3, 0xC, 4, 5, 6, 0xD, 7, 8, 9, 0xE, 0xA, 0, 0xB, 0xF, 0, 5}
+			prev := m.FrameHash()
+			for i, k := range keys {
+				need, st := press(m, k)
+				h := m.FrameHash()
+				if st != chip8.WaitingKey {
+					t.Fatalf("press %d (key %X): %s", i+1, k, st)
+				}
+				if h == prev {
+					t.Errorf("press %d (key %X) left the screen unchanged", i+1, k)
+				}
+				if int(m.V[5]) != i+1 {
+					t.Errorf("press %d: count v5 = %d", i+1, m.V[5])
+				}
+				if need > run.MaxPress {
+					run.MaxPress = need
+				}
+				run.Keys = append(run.Keys, int(k))
+				run.Hashes = append(run.Hashes, h)
+				prev = h
+			}
+			run.Presses = len(keys)
+			run.FinalState = "waiting for the next key"
+			if run.MaxPress > cycleBudget || bootNeed > cycleBudget {
+				t.Errorf("title needs %d cycles per press, %d to boot; budget %d", run.MaxPress, bootNeed, cycleBudget)
+			}
+			romRuns = append(romRuns, run)
+			t.Logf("title %s: %d B, boot %d cycles, max %d cycles per press over %d presses", prof, len(rom), bootNeed, run.MaxPress, len(keys))
+		})
+	}
+	// every key changes at least one pixel from the booted screen
+	m, _ := boot(t, rom, "vip")
+	for k := uint8(0); k < 16; k++ {
+		f := m.Fork()
+		f.Press(k, 600)
+		if f.FrameHash() == m.FrameHash() {
+			t.Errorf("key %X changes nothing from the booted title", k)
+		}
+	}
+}
+
+// mazeGrid reads the 16x8 maze from the ROM's last 128 bytes.
+func mazeGrid(t *testing.T, rom []byte) [8][16]byte {
+	t.Helper()
+	var g [8][16]byte
+	d := rom[len(rom)-128:]
+	for y := 0; y < 8; y++ {
+		for x := 0; x < 16; x++ {
+			g[y][x] = d[y*16+x]
+			if g[y][x] > 2 {
+				t.Fatalf("maze byte (%d,%d) = %d", x, y, g[y][x])
+			}
+		}
+	}
+	return g
+}
+
+// shortest is a BFS from (0,0) to the exit; it returns the key sequence.
+func shortest(g [8][16]byte) []uint8 {
+	type pt struct{ x, y int }
+	moves := []struct {
+		dx, dy int
+		k      uint8
+	}{{0, -1, 2}, {-1, 0, 4}, {1, 0, 6}, {0, 1, 8}}
+	from := map[pt]pt{}
+	key := map[pt]uint8{}
+	q := []pt{{0, 0}}
+	seen := map[pt]bool{{0, 0}: true}
+	var exit *pt
+	for len(q) > 0 && exit == nil {
+		p := q[0]
+		q = q[1:]
+		for _, mv := range moves {
+			n := pt{p.x + mv.dx, p.y + mv.dy}
+			if n.x < 0 || n.x > 15 || n.y < 0 || n.y > 7 || seen[n] || g[n.y][n.x] == 1 {
+				continue
+			}
+			seen[n], from[n], key[n] = true, p, mv.k
+			if g[n.y][n.x] == 2 {
+				exit = &n
+				break
+			}
+			q = append(q, n)
+		}
+	}
+	if exit == nil {
+		return nil
+	}
+	var ks []uint8
+	for p := *exit; p != (pt{0, 0}); p = from[p] {
+		ks = append([]uint8{key[p]}, ks...)
+	}
+	return ks
+}
+
+func TestMazeROM(t *testing.T) {
+	rom := ownROM(t, "maze.ch8")
+	g := mazeGrid(t, rom)
+	path := shortest(g)
+	if path == nil {
+		t.Fatal("maze has no route to the lantern")
+	}
+	for _, prof := range chip8.Profiles() {
+		t.Run(prof, func(t *testing.T) {
+			m, bootNeed := boot(t, rom, prof)
+			run := romRun{ROM: "maze.ch8", Profile: prof, Bytes: len(rom), BootCycles: bootNeed, ShortestSteps: len(path)}
+			// not steps: out of bounds (2, 4), a wall (8), not a move key (5)
+			for _, k := range []uint8{2, 4, 8, 5} {
+				before := m.FrameHash()
+				v := m.V
+				if _, st := press(m, k); st != chip8.WaitingKey || m.FrameHash() != before || m.V[0xA] != v[0xA] || m.V[6] != v[6] || m.V[7] != v[7] {
+					t.Errorf("key %X at the start should change nothing: %s, steps %d", k, st, m.V[0xA])
+				}
+			}
+			prev := m.FrameHash()
+			for i, k := range path {
+				need, st := press(m, k)
+				h := m.FrameHash()
+				if h == prev {
+					t.Errorf("step %d (key %X) changed no pixel", i+1, k)
+				}
+				if need > run.MaxPress {
+					run.MaxPress = need
+				}
+				want := chip8.WaitingKey
+				if i == len(path)-1 {
+					want = chip8.Halted
+				}
+				if st != want {
+					t.Fatalf("step %d (key %X): %s, want %s", i+1, k, st, want)
+				}
+				run.Keys = append(run.Keys, int(k))
+				run.Hashes = append(run.Hashes, h)
+				prev = h
+			}
+			run.Presses = len(path)
+			run.FinalV0, run.FinalV1, run.FinalState = int(m.V[0]), int(m.V[1]), m.State.String()
+			if m.V[0] != 1 || int(m.V[1]) != 99-len(path) {
+				t.Errorf("finish: V0 = %d, V1 = %d; want 1, %d", m.V[0], m.V[1], 99-len(path))
+			}
+			if run.MaxPress > cycleBudget || bootNeed > cycleBudget {
+				t.Errorf("maze needs %d cycles per step, %d to boot; budget %d", run.MaxPress, bootNeed, cycleBudget)
+			}
+			romRuns = append(romRuns, run)
+			t.Logf("maze %s: %d B, boot %d cycles, shortest route %d steps, max %d cycles per step, score %d", prof, len(rom), bootNeed, len(path), run.MaxPress, m.V[1])
+		})
+	}
+}

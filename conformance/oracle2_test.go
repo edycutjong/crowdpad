@@ -92,7 +92,7 @@ func stateLine(pc, op uint16, v [16]uint8, i uint16, sp, dt, st uint8) string {
 // ours runs p/chip8 instruction by instruction (Step(1); display-wait idle
 // cycles are paid one Step(1) at a time and print nothing) for at most max
 // instructions.
-func ours(rom []byte, q chip8.Quirks, seed uint64, poke byte, keys uint16, max int) trace {
+func ours(rom []byte, q chip8.Quirks, seed uint64, poke byte, keys uint16, script []uint8, max int) trace {
 	m, err := chip8.New(rom, q, seed)
 	if err != nil {
 		return trace{end: "LOAD " + err.Error()}
@@ -110,6 +110,14 @@ func ours(rom []byte, q chip8.Quirks, seed uint64, poke byte, keys uint16, max i
 		if m.State == chip8.Trapped {
 			tr.end = "TRAP " + m.Fault.String()
 			break
+		}
+		if m.Wait >= 0 && len(script) > 0 {
+			// the next scripted key goes down and up with no time passing
+			// (c-octo's runner does the same on key-up)
+			m.SetKey(script[0], true)
+			m.SetKey(script[0], false)
+			script = script[1:]
+			continue
 		}
 		if m.Wait >= 0 {
 			tr.end = "WAIT"
@@ -141,11 +149,11 @@ func ours(rom []byte, q chip8.Quirks, seed uint64, poke byte, keys uint16, max i
 }
 
 // theirs runs the c-octo harness for exactly steps instructions.
-func theirs(t *testing.T, romPath string, q chip8.Quirks, seed uint64, poke byte, keys uint16, steps int) trace {
+func theirs(t *testing.T, romPath string, q chip8.Quirks, seed uint64, poke byte, keys uint16, script []uint8, steps int) trace {
 	t.Helper()
 	args := []string{romPath, strconv.Itoa(steps), strconv.FormatUint(seed, 16),
 		strconv.Itoa(int(q.CyclesPerFrame)), quirkFlags(q)}
-	args = append(args, strconv.Itoa(int(poke)), strconv.FormatUint(uint64(keys), 16))
+	args = append(args, strconv.Itoa(int(poke)), strconv.FormatUint(uint64(keys), 16), scriptHex(script))
 	out, err := exec.Command(harness(t), args...).Output()
 	if err != nil {
 		t.Fatalf("octotrace %v: %v", args, err)
@@ -260,10 +268,10 @@ type diffResult struct {
 }
 
 // differential compares ours with c-octo on one ROM for at most max instructions.
-func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed uint64, poke byte, keys uint16, max int) diffResult {
+func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed uint64, poke byte, keys uint16, script []uint8, max int) diffResult {
 	t.Helper()
-	a := ours(rom, q, seed, poke, keys, max)
-	b := theirs(t, romPath, q, seed, poke, keys, len(a.lines))
+	a := ours(rom, q, seed, poke, keys, script, max)
+	b := theirs(t, romPath, q, seed, poke, keys, script, len(a.lines))
 	var mem [chip8.MemSize]byte
 	{
 		m, _ := chip8.New(rom, q, seed)
@@ -287,7 +295,13 @@ func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed
 	if len(b.lines) < n {
 		n = len(b.lines)
 	}
+	rs := script
 	for k := 0; k < n; k++ {
+		for m.Wait >= 0 && len(rs) > 0 {
+			m.SetKey(rs[0], true)
+			m.SetKey(rs[0], false)
+			rs = rs[1:]
+		}
 		mem = m.Mem
 		lb := parse(b.lines[k])
 		if why := outOfContract(lb, fontMode, &mem); why != "" {
@@ -295,8 +309,8 @@ func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed
 			res.compared = k
 			// Both machines stopped before instruction k: compare screens there.
 			if k > 0 {
-				a = ours(rom, q, seed, poke, keys, k)
-				b = theirs(t, romPath, q, seed, poke, keys, k)
+				a = ours(rom, q, seed, poke, keys, script, k)
+				b = theirs(t, romPath, q, seed, poke, keys, script, k)
 			} else {
 				a.fb, b.fb = [chip8.Height]uint64{}, [chip8.Height]uint64{}
 			}
@@ -333,7 +347,7 @@ func differential(t *testing.T, romPath string, rom []byte, q chip8.Quirks, seed
 			res.mismatch = fmt.Sprintf("trace lengths differ: p/chip8 %d (%s), c-octo %d (%s)", len(a.lines), a.end, len(b.lines), b.end)
 			return res
 		case strings.HasPrefix(a.end, "TRAP") && strings.HasPrefix(b.end, "HALT"):
-			res.end = "both refuse instruction (p/chip8 " + a.end + "; c-octo " + b.end + ")"
+			res.end = "both refuse the instruction: p/chip8 traps (" + strings.TrimPrefix(a.end, "TRAP ") + "), c-octo halts"
 		case a.end == "WAIT" && b.end == "WAIT":
 			res.end = "both wait for a key (FX0A)"
 		case strings.HasPrefix(a.end, "HALTED") && b.end == "END":
@@ -366,15 +380,28 @@ var oracle2ROMs = []struct {
 	id, file string
 	poke     byte
 	max      int
+	script   []uint8 // keys answering successive FX0A waits
 }{
-	{"T1", "third_party/timendus/1-chip8-logo.ch8", 0, 100_000},
-	{"T2", "third_party/timendus/2-ibm-logo.ch8", 0, 100_000},
-	{"T3", "third_party/timendus/3-corax+.ch8", 0, 100_000},
-	{"T4", "third_party/timendus/4-flags.ch8", 0, 100_000},
-	{"T5", "third_party/timendus/5-quirks.ch8", 1, 400_000},
-	{"T6", "third_party/timendus/6-keypad.ch8", 0, 100_000},
-	{"T7", "third_party/timendus/7-beep.ch8", 0, 100_000},
-	{"C1", "third_party/corax89/test_opcode.ch8", 0, 100_000},
+	{"T1", "third_party/timendus/1-chip8-logo.ch8", 0, 100_000, nil},
+	{"T2", "third_party/timendus/2-ibm-logo.ch8", 0, 100_000, nil},
+	{"T3", "third_party/timendus/3-corax+.ch8", 0, 100_000, nil},
+	{"T4", "third_party/timendus/4-flags.ch8", 0, 100_000, nil},
+	{"T5", "third_party/timendus/5-quirks.ch8", 1, 400_000, nil},
+	{"T6", "third_party/timendus/6-keypad.ch8", 0, 100_000, nil},
+	{"T7", "third_party/timendus/7-beep.ch8", 0, 100_000, nil},
+	{"C1", "third_party/corax89/test_opcode.ch8", 0, 100_000, nil},
+	{"R1", "../roms/title.ch8", 0, 100_000, []uint8{1, 2, 3, 0xC, 4, 5, 6, 0xD, 7, 8, 9, 0xE, 0xA, 0, 0xB, 0xF, 0, 5}},
+	// Maze Walker: two bumps and a non-move key, then the shortest route
+	// (BFS over the ROM's own maze, appended in TestOracle2ROMs) to the finish
+	{"R2", "../roms/maze.ch8", 0, 100_000, []uint8{2, 8, 5}},
+}
+
+func scriptHex(s []uint8) string {
+	b := make([]byte, len(s))
+	for i, k := range s {
+		b[i] = "0123456789ABCDEF"[k&0xF]
+	}
+	return string(b)
 }
 
 func TestOracle2ROMs(t *testing.T) {
@@ -386,7 +413,11 @@ func TestOracle2ROMs(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				res := differential(t, r.file, rom, q, chip8.RomSeed(rom), r.poke, 0, r.max)
+				script := r.script
+				if r.id == "R2" {
+					script = append(append([]uint8{}, script...), shortest(mazeGrid(t, rom))...)
+				}
+				res := differential(t, r.file, rom, q, chip8.RomSeed(rom), r.poke, 0, script, r.max)
 				row := o2Row{ID: r.id, ROM: r.file, Profile: prof, Compared: res.compared, Pass: res.mismatch == ""}
 				row.End = res.end
 				if res.stop != "" {
@@ -495,7 +526,7 @@ func TestOracle2Random(t *testing.T) {
 			for k := r.Intn(4); k > 0; k-- {
 				keys |= 1 << uint(r.Intn(16))
 			}
-			res := differential(t, path, rom, q, seed, 0, keys, 5000)
+			res := differential(t, path, rom, q, seed, 0, keys, nil, 5000)
 			for c, k := range res.classes {
 				st.Classes[c] += k
 			}

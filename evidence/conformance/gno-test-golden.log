@@ -1,0 +1,33 @@
+vip HALTED 542 d89c1e02861e17fc935e176649e1e9bae1273f727c684fa93bbfa17d7f4370c4
+octo HALTED 203 d89c1e02861e17fc935e176649e1e9bae1273f727c684fa93bbfa17d7f4370c4
+vip boot WAITING FOR KEY 44eec34ded7944d7dcc981bf2aae0f9332f6ed4b14ed11bb75eab2a6ae9de429
+vip step 10 WAITING FOR KEY 09bc0276c2335cc35dcd93d4ffba6ed477d13a3d4fe6728a148b668d2f85f67e
+vip step 20 WAITING FOR KEY 6279342f9adbd3b179c52a740ea23b2f56db5ed65e15a9e42e4fce47bb21677a
+vip step 30 HALTED 2f187c87da9c54e4cdc9cf0e18dc41fb1fb99aa935dfe2aa18309b1955ae32c6
+vip finish V0=1 V1=69
+octo boot WAITING FOR KEY 44eec34ded7944d7dcc981bf2aae0f9332f6ed4b14ed11bb75eab2a6ae9de429
+octo step 10 WAITING FOR KEY 09bc0276c2335cc35dcd93d4ffba6ed477d13a3d4fe6728a148b668d2f85f67e
+octo step 20 WAITING FOR KEY 6279342f9adbd3b179c52a740ea23b2f56db5ed65e15a9e42e4fce47bb21677a
+octo step 30 HALTED 2f187c87da9c54e4cdc9cf0e18dc41fb1fb99aa935dfe2aa18309b1955ae32c6
+octo finish V0=1 V1=69
+vip boot WAITING FOR KEY 26d2431b2eb9efd899a295e2e66d5d74918c49be82dc66c515ef56dde46f5937
+vip press 5 WAITING FOR KEY 1 dee03c40de2589bcdc10d3af94bb03345e206d58332d835b51438c5d05f6db10
+vip press 2 WAITING FOR KEY 2 d14a122150c9081c7a082125a7b766205b0adb07a2544d276cdd1307143e17fe
+vip press 8 WAITING FOR KEY 3 e694e467871eab78e75cb6a45b92de04efff991a022851b1587e44b9e198474c
+vip press 12 WAITING FOR KEY 4 34d286a79295dcfcd6c67d40a7ee4ff11e7c36e42259ab42d0542307b3a716dd
+vip press 1 WAITING FOR KEY 5 97b2b9a4948e0cdcb0a058bca41d82e6fd8db2dc1b86c9d7d795a509b4a73535
+vip press 6 WAITING FOR KEY 6 e51952cd1f1014cb851623e8e7d4bc40fae6b8e52a3d0d106b7fbb0ebb57084f
+octo boot WAITING FOR KEY 26d2431b2eb9efd899a295e2e66d5d74918c49be82dc66c515ef56dde46f5937
+octo press 5 WAITING FOR KEY 1 dee03c40de2589bcdc10d3af94bb03345e206d58332d835b51438c5d05f6db10
+octo press 2 WAITING FOR KEY 2 d14a122150c9081c7a082125a7b766205b0adb07a2544d276cdd1307143e17fe
+octo press 8 WAITING FOR KEY 3 e694e467871eab78e75cb6a45b92de04efff991a022851b1587e44b9e198474c
+octo press 12 WAITING FOR KEY 4 34d286a79295dcfcd6c67d40a7ee4ff11e7c36e42259ab42d0542307b3a716dd
+octo press 1 WAITING FOR KEY 5 97b2b9a4948e0cdcb0a058bca41d82e6fd8db2dc1b86c9d7d795a509b4a73535
+octo press 6 WAITING FOR KEY 6 e51952cd1f1014cb851623e8e7d4bc40fae6b8e52a3d0d106b7fbb0ebb57084f
+=== RUN   ./conformance/golden/corax89_filetest.gno
+--- PASS: ./conformance/golden/corax89_filetest.gno (elapsed: 0.01s, gas: 15485907)
+=== RUN   ./conformance/golden/maze_filetest.gno
+--- PASS: ./conformance/golden/maze_filetest.gno (elapsed: 0.11s, gas: 294564704)
+=== RUN   ./conformance/golden/title_filetest.gno
+--- PASS: ./conformance/golden/title_filetest.gno (elapsed: 0.02s, gas: 44768567)
+ok      ./conformance/golden 	0.79s

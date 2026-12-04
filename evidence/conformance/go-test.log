@@ -1,0 +1,132 @@
+=== RUN   TestGolden
+--- PASS: TestGolden (0.00s)
+=== RUN   TestOracle1
+=== RUN   TestOracle1/T1
+=== RUN   TestOracle1/T2
+=== RUN   TestOracle1/T3
+=== RUN   TestOracle1/T4
+=== RUN   TestOracle1/T5
+=== RUN   TestOracle1/T6a
+=== RUN   TestOracle1/T6b
+=== RUN   TestOracle1/T6c
+=== RUN   TestOracle1/C1
+--- PASS: TestOracle1 (0.01s)
+    --- PASS: TestOracle1/T1 (0.00s)
+    --- PASS: TestOracle1/T2 (0.00s)
+    --- PASS: TestOracle1/T3 (0.00s)
+    --- PASS: TestOracle1/T4 (0.00s)
+    --- PASS: TestOracle1/T5 (0.00s)
+    --- PASS: TestOracle1/T6a (0.00s)
+    --- PASS: TestOracle1/T6b (0.00s)
+    --- PASS: TestOracle1/T6c (0.00s)
+    --- PASS: TestOracle1/C1 (0.00s)
+=== RUN   TestOracle2ROMs
+=== RUN   TestOracle2ROMs/T1/vip
+    oracle2_test.go:431: T1 vip: 40 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/T1/octo
+    oracle2_test.go:431: T1 octo: 40 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/T2/vip
+    oracle2_test.go:431: T2 vip: 21 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/T2/octo
+    oracle2_test.go:431: T2 octo: 21 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/T3/vip
+    oracle2_test.go:431: T3 vip: 510 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/T3/octo
+    oracle2_test.go:431: T3 octo: 510 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/T4/vip
+    oracle2_test.go:431: T4 vip: 961 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/T4/octo
+    oracle2_test.go:431: T4 octo: 961 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/T5/vip
+    oracle2_test.go:431: T5 vip: 2498 instructions identical; both wait for a key (FX0A)
+=== RUN   TestOracle2ROMs/T5/octo
+    oracle2_test.go:431: T5 octo: 2758 instructions identical; both wait for a key (FX0A)
+=== RUN   TestOracle2ROMs/T6/vip
+    oracle2_test.go:431: T6 vip: 100000 instructions identical; instruction budget reached
+=== RUN   TestOracle2ROMs/T6/octo
+    oracle2_test.go:431: T6 octo: 100000 instructions identical; instruction budget reached
+=== RUN   TestOracle2ROMs/T7/vip
+    oracle2_test.go:431: T7 vip: 100000 instructions identical; instruction budget reached
+=== RUN   TestOracle2ROMs/T7/octo
+    oracle2_test.go:431: T7 octo: 100000 instructions identical; instruction budget reached
+=== RUN   TestOracle2ROMs/C1/vip
+    oracle2_test.go:431: C1 vip: 203 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/C1/octo
+    oracle2_test.go:431: C1 octo: 203 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/R1/vip
+    oracle2_test.go:431: R1 vip: 1658 instructions identical; both wait for a key (FX0A)
+=== RUN   TestOracle2ROMs/R1/octo
+    oracle2_test.go:431: R1 octo: 1658 instructions identical; both wait for a key (FX0A)
+=== RUN   TestOracle2ROMs/R2/vip
+    oracle2_test.go:431: R2 vip: 6065 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+=== RUN   TestOracle2ROMs/R2/octo
+    oracle2_test.go:431: R2 octo: 6065 instructions identical; p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+--- PASS: TestOracle2ROMs (1.49s)
+    --- PASS: TestOracle2ROMs/T1/vip (0.16s)
+    --- PASS: TestOracle2ROMs/T1/octo (0.00s)
+    --- PASS: TestOracle2ROMs/T2/vip (0.00s)
+    --- PASS: TestOracle2ROMs/T2/octo (0.00s)
+    --- PASS: TestOracle2ROMs/T3/vip (0.01s)
+    --- PASS: TestOracle2ROMs/T3/octo (0.00s)
+    --- PASS: TestOracle2ROMs/T4/vip (0.01s)
+    --- PASS: TestOracle2ROMs/T4/octo (0.01s)
+    --- PASS: TestOracle2ROMs/T5/vip (0.01s)
+    --- PASS: TestOracle2ROMs/T5/octo (0.01s)
+    --- PASS: TestOracle2ROMs/T6/vip (0.31s)
+    --- PASS: TestOracle2ROMs/T6/octo (0.30s)
+    --- PASS: TestOracle2ROMs/T7/vip (0.29s)
+    --- PASS: TestOracle2ROMs/T7/octo (0.30s)
+    --- PASS: TestOracle2ROMs/C1/vip (0.00s)
+    --- PASS: TestOracle2ROMs/C1/octo (0.00s)
+    --- PASS: TestOracle2ROMs/R1/vip (0.01s)
+    --- PASS: TestOracle2ROMs/R1/octo (0.01s)
+    --- PASS: TestOracle2ROMs/R2/vip (0.02s)
+    --- PASS: TestOracle2ROMs/R2/octo (0.02s)
+=== RUN   TestOracle2Random
+    oracle2_test.go:554: vip:   385 programs end: both refuse the instruction: p/chip8 traps (0NNN machine-code call is not supported), c-octo halts
+    oracle2_test.go:554: vip:    26 programs end: both refuse the instruction: p/chip8 traps (unknown opcode (CHIP-8 only; SCHIP/XO-CHIP opcodes trap)), c-octo halts
+    oracle2_test.go:554: vip:   259 programs end: both wait for a key (FX0A)
+    oracle2_test.go:554: vip:   200 programs end: instruction budget reached
+    oracle2_test.go:554: vip:    19 programs end: p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+    oracle2_test.go:554: vip:     6 programs end: stopped: 5XYN/9XYN with N != 0 (c-octo ignores N, p/chip8 traps)
+    oracle2_test.go:554: vip:    13 programs end: stopped: DXY0 (c-octo draws a 16x16 SUPER-CHIP sprite; CHIP-8 draws 0 rows)
+    oracle2_test.go:554: vip:   163 programs end: stopped: EX9E/EXA1 with VX > 15 (no such key: c-octo reads it as up, p/chip8 uses the low 4 bits)
+    oracle2_test.go:554: vip:     1 programs end: stopped: PC outside 0x200-0xFFD (c-octo: 64 KB RAM, font at 0x000)
+    oracle2_test.go:554: vip:     4 programs end: stopped: SUPER-CHIP/XO-CHIP opcode (c-octo runs it, p/chip8 traps)
+    oracle2_test.go:554: vip:   257 programs end: stopped: call depth > 12 (c-octo's limit; p/chip8 allows 16)
+    oracle2_test.go:554: vip:     9 programs end: stopped: memory access past 0xFFF through I (c-octo: 64 KB, p/chip8 wraps)
+    oracle2_test.go:554: vip:   158 programs end: stopped: return with an empty stack (c-octo reads ret[-1], p/chip8 traps)
+    oracle2_test.go:556: vip: 1500 random programs, 1073746 instructions compared, 0 mismatches
+    oracle2_test.go:554: octo:   384 programs end: both refuse the instruction: p/chip8 traps (0NNN machine-code call is not supported), c-octo halts
+    oracle2_test.go:554: octo:    27 programs end: both refuse the instruction: p/chip8 traps (unknown opcode (CHIP-8 only; SCHIP/XO-CHIP opcodes trap)), c-octo halts
+    oracle2_test.go:554: octo:   258 programs end: both wait for a key (FX0A)
+    oracle2_test.go:554: octo:   200 programs end: instruction budget reached
+    oracle2_test.go:554: octo:    19 programs end: p/chip8 parks on a jump-to-self; c-octo keeps looping on it
+    oracle2_test.go:554: octo:     6 programs end: stopped: 5XYN/9XYN with N != 0 (c-octo ignores N, p/chip8 traps)
+    oracle2_test.go:554: octo:    13 programs end: stopped: DXY0 (c-octo draws a 16x16 SUPER-CHIP sprite; CHIP-8 draws 0 rows)
+    oracle2_test.go:554: octo:   165 programs end: stopped: EX9E/EXA1 with VX > 15 (no such key: c-octo reads it as up, p/chip8 uses the low 4 bits)
+    oracle2_test.go:554: octo:     1 programs end: stopped: PC outside 0x200-0xFFD (c-octo: 64 KB RAM, font at 0x000)
+    oracle2_test.go:554: octo:     4 programs end: stopped: SUPER-CHIP/XO-CHIP opcode (c-octo runs it, p/chip8 traps)
+    oracle2_test.go:554: octo:   256 programs end: stopped: call depth > 12 (c-octo's limit; p/chip8 allows 16)
+    oracle2_test.go:554: octo:     9 programs end: stopped: memory access past 0xFFF through I (c-octo: 64 KB, p/chip8 wraps)
+    oracle2_test.go:554: octo:   158 programs end: stopped: return with an empty stack (c-octo reads ret[-1], p/chip8 traps)
+    oracle2_test.go:556: octo: 1500 random programs, 1073577 instructions compared, 0 mismatches
+--- PASS: TestOracle2Random (21.26s)
+=== RUN   TestTitleROM
+=== RUN   TestTitleROM/vip
+    roms_test.go:123: title vip: 343 B, boot 212 cycles, max 199 cycles per press over 18 presses
+=== RUN   TestTitleROM/octo
+    roms_test.go:123: title octo: 343 B, boot 82 cycles, max 157 cycles per press over 18 presses
+--- PASS: TestTitleROM (0.00s)
+    --- PASS: TestTitleROM/vip (0.00s)
+    --- PASS: TestTitleROM/octo (0.00s)
+=== RUN   TestMazeROM
+=== RUN   TestMazeROM/vip
+    roms_test.go:240: maze vip: 491 B, boot 292 cycles, shortest route 30 steps, max 299 cycles per step, score 69
+=== RUN   TestMazeROM/octo
+    roms_test.go:240: maze octo: 491 B, boot 274 cycles, shortest route 30 steps, max 285 cycles per step, score 69
+--- PASS: TestMazeROM (0.00s)
+    --- PASS: TestMazeROM/vip (0.00s)
+    --- PASS: TestMazeROM/octo (0.00s)
+PASS
+ok  	crowdpad.local/conformance	22.773s
