@@ -53,17 +53,17 @@ type Box struct {
 	ID         string
 	Owner      address
 	RomID      string
-	M          chip8.Machine
-	Prev       [chip8.Height]uint64 // framebuffer at the start of the last Press/Run tx (afterglow)
-	Created    int64                // block height of New / Fork
-	LastTx     int64                // block height of the last tx that touched the machine
-	LastBy     address              // who sent it
-	LastUsed   int64                // cycles that tx ran
-	LastStatus chip8.Status         // what the last Step reported (WaitingKey, OutOfFuel, ...)
-	Moves      int                  // Press + Run txs across the fork lineage
-	Forks      int                  // times this machine was forked
-	ForkedFrom string               // source machine id, "" for New
-	Scored     bool                 // this machine's one score record is written (A24, P1d)
+	Snap       []byte       // the machine, as chip8.Snapshot bytes (compact in storage)
+	Prev       []byte       // framebuffer at the start of the last Press/Run tx (afterglow), 256 bytes; nil = blank
+	Created    int64        // block height of New / Fork
+	LastTx     int64        // block height of the last tx that touched the machine
+	LastBy     address      // who sent it
+	LastUsed   int64        // cycles that tx ran
+	LastStatus chip8.Status // what the last Step reported (WaitingKey, OutOfFuel, ...)
+	Moves      int          // Press + Run txs across the fork lineage
+	Forks      int          // times this machine was forked
+	ForkedFrom string       // source machine id, "" for New
+	Scored     bool         // this machine's one score record is written (A24, P1d)
 }
 
 var (
@@ -111,7 +111,7 @@ func MaxCycles() int { return maxCycles }
 
 // FrameHash returns the hex SHA-256 of machine id's framebuffer.
 func FrameHash(id string) string {
-	return mustBox(id).M.FrameHash()
+	return mustBox(id).machine().FrameHash()
 }
 
 // RomByHash returns the id of the ROM whose bytes hash to h (hex SHA-256), or "".
@@ -195,4 +195,42 @@ func key(id string) string {
 		return id
 	}
 	return "000000000000"[len(id):] + id
+}
+
+// machine restores the box's machine from its snapshot.
+func (b *Box) machine() *chip8.Machine {
+	m := new(chip8.Machine)
+	if err := m.Restore(b.Snap); err != nil {
+		panic("crowdpad: machine " + b.ID + ": " + err.Error())
+	}
+	return m
+}
+
+// save stores m back into the box.
+func (b *Box) save(m *chip8.Machine) { b.Snap = m.Snapshot() }
+
+// packFB packs a framebuffer into 256 big-endian bytes.
+func packFB(fb [chip8.Height]uint64) []byte {
+	out := make([]byte, 0, chip8.Height*8)
+	for _, row := range fb {
+		out = append(out, byte(row>>56), byte(row>>48), byte(row>>40), byte(row>>32),
+			byte(row>>24), byte(row>>16), byte(row>>8), byte(row))
+	}
+	return out
+}
+
+// prevFB unpacks Prev; a missing Prev is a blank screen.
+func (b *Box) prevFB() [chip8.Height]uint64 {
+	var fb [chip8.Height]uint64
+	if len(b.Prev) != chip8.Height*8 {
+		return fb
+	}
+	for r := 0; r < chip8.Height; r++ {
+		var row uint64
+		for i := 0; i < 8; i++ {
+			row = row<<8 | uint64(b.Prev[r*8+i])
+		}
+		fb[r] = row
+	}
+	return fb
 }

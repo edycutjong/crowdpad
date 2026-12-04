@@ -50,11 +50,13 @@ func Press(cur realm, id string, key, cycles int) {
 		panic("crowdpad: key must be 0-15 (hex keypad 0-F), got " + strconv.Itoa(key))
 	}
 	checkCycles(cycles)
-	if stopped(b) {
+	m := b.machine()
+	if stopped(m) {
 		return
 	}
-	b.Prev = b.M.FB
-	used, st := b.M.Press(uint8(key), int64(cycles))
+	b.Prev = packFB(m.FB)
+	used, st := m.Press(uint8(key), int64(cycles))
+	b.save(m)
 	touch(b, who, used, st)
 }
 
@@ -65,11 +67,13 @@ func Run(cur realm, id string, cycles int) {
 	b := mustBox(id)
 	mustOwn(b, who)
 	checkCycles(cycles)
-	if stopped(b) {
+	m := b.machine()
+	if stopped(m) {
 		return
 	}
-	b.Prev = b.M.FB
-	used, st := b.M.Run(int64(cycles))
+	b.Prev = packFB(m.FB)
+	used, st := m.Run(int64(cycles))
+	b.save(m)
 	touch(b, who, used, st)
 }
 
@@ -124,8 +128,9 @@ func Fork(cur realm, id, into string) string {
 		mustOwn(dst, who)
 	}
 	dst.RomID = src.RomID
-	dst.M = src.M.Fork()
-	dst.Prev = src.Prev
+	f := src.machine().Fork()
+	dst.save(&f)
+	dst.Prev = append([]byte(nil), src.Prev...)
 	dst.Created = height()
 	dst.LastTx = height()
 	dst.LastBy = who
@@ -146,12 +151,14 @@ func boot(b *Box, r *Rom, who address) {
 	if err != nil {
 		panic("crowdpad: " + err.Error())
 	}
-	if err := b.M.Load(r.Bytes, q, 0); err != nil {
+	m := new(chip8.Machine)
+	if err := m.Load(r.Bytes, q, 0); err != nil {
 		panic("crowdpad: " + err.Error())
 	}
 	b.RomID = r.ID
-	b.Prev = [chip8.Height]uint64{}
-	used, st := b.M.Run(defaultCycles)
+	b.Prev = nil
+	used, st := m.Run(defaultCycles)
+	b.save(m)
 	b.LastTx = height()
 	b.LastBy = who
 	b.LastUsed = used
@@ -166,8 +173,8 @@ func checkCycles(n int) {
 }
 
 // stopped reports a Halted or Trapped machine: Press and Run leave it as is.
-func stopped(b *Box) bool {
-	return b.M.State == chip8.Halted || b.M.State == chip8.Trapped
+func stopped(m *chip8.Machine) bool {
+	return m.State == chip8.Halted || m.State == chip8.Trapped
 }
 
 func touch(b *Box, who address, used int64, st chip8.Status) {

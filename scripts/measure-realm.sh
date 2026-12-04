@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Gas and storage receipts for the deployed realm (P1c). Every number the
+# realm prints (DefaultCycles, MaxCycles, deposit, press gas) comes from here.
+#   scripts/measure-realm.sh <net> <channel>   -> evidence/realm/<net>/<channel>/{*.txt,receipts.tsv}
+# Calls (deployer key unless noted):
+#   New(maze) · 6 Press on maze (FX0A-waiting turn-based ROM) · New(title) · 4 Press on title
+#   Run(title, 340) · Fork(maze machine) by player2 · Press(cycles=1)
+#   worst case: Upload "drawwall" (octo profile, so no display wait: I=font 0, then 700 x D01F, a
+#   15-row draw wrapping at the edges, then a jump back to the first draw), New, Run n = 10, 100, 340,
+#   700: every cycle after the first is a full wrapping draw, the costliest fuel unit (P1a ladder).
+set -euo pipefail
+NET=${1:?net}; CH=${2:?channel}
+root="$(cd "$(dirname "$0")/.." && pwd)"
+GNOKEY=${GNOKEY:-gnokey}; GNOHOME=${GNOHOME:-$HOME/.config/gno/crowdpad}
+case "$NET" in
+  gnodev) RPC=127.0.0.1:26657; CHAIN=dev ;;
+  onyx)   RPC=https://rpc.onyx.testnets.gno.land:443; CHAIN=onyx-1 ;;
+  *) exit 2 ;;
+esac
+case "$CH" in final) RPATH=gno.land/r/nym-crowdpad001/crowdpad/v1 ;; *) RPATH=gno.land/r/nym-crowdpad001/$CH/crowdpad/v1 ;; esac
+out="$root/evidence/realm/$NET/$CH"; mkdir -p "$out"
+tsv="$out/receipts.tsv"
+[ -f "$tsv" ] || echo -e "label\tkey\tfunc\targs\tgas_used\tstorage_delta_bytes\tstorage_fee_ugnot\theight\tresult" > "$tsv"
+n=0
+call() { # call <label> <key> <func> <args...>  -> echoes the return value
+  local label=$1 key=$2 fn=$3; shift 3
+  local a=() x; for x in "$@"; do a+=(-args "$x"); done
+  n=$((n+1)); local f="$out/$(printf %02d $n)-$label.txt"
+  { echo "# $(date -u +%FT%TZ) $fn $* (key $key)"
+    "$GNOKEY" maketx call -pkgpath "$RPATH" -func "$fn" ${a[@]+"${a[@]}"} -gas-fee 1000000ugnot -gas-wanted 1000000000 \
+      -max-deposit 5000000ugnot -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin \
+      -home "$GNOHOME" "$key" < "$GNOHOME/.password" 2>&1 | grep -v rthc_; } > "$f"
+  local gas sd sf h res
+  gas=$(grep -o 'GAS USED: *[0-9]*' "$f" | grep -o '[0-9]*$' || echo ERR)
+  sd=$(grep -o 'STORAGE DELTA: *-\?[0-9]*' "$f" | grep -o '\-\?[0-9]*$' || echo 0)
+  sf=$(grep -o 'STORAGE FEE: *[0-9]*' "$f" | grep -o '[0-9]*$' || echo 0)
+  h=$(grep -o 'HEIGHT: *[0-9]*' "$f" | grep -o '[0-9]*$' || echo -)
+  res=$(grep -m1 -o '^("[^"]*" string)' "$f" | grep -o '"[^"]*"' | tr -d '"' || true)
+  echo -e "$label\t$key\t$fn\t$*\t$gas\t$sd\t$sf\t$h\t${res:--}" >> "$tsv"
+  [ "$gas" = ERR ] && { echo "FAILED: $label (see $f)" >&2; grep -m3 'Data:\|log:' "$f" >&2; }
+  echo "$res"
+}
+P2=crowdpad-player2; D=crowdpad-deployer; C=$("$GNOKEY" query vm/qeval -data "$RPATH.DefaultCycles()" -remote "$RPC" 2>&1 | grep -o '([0-9]* int)' | grep -o '[0-9]*')
+maze=$(call new-maze $D New 2)
+for k in 6 8 8 6 2 4; do call press-maze-$k $D Press "$maze" $k "$C" >/dev/null; done
+title=$(call new-title $D New 1)
+for k in 5 6 7 C; do call press-title-$k $D Press "$title" $((16#$k)) "$C" >/dev/null; done
+call run-title $D Run "$title" "$C" >/dev/null
+call press-cycles-1 $D Press "$maze" 6 1 >/dev/null
+call fork-maze-by-p2 $P2 Fork "$maze" "" >/dev/null
+# worst case: draw wall (A050, 700 x D01F, 1202), octo profile
+wall="a050$(printf 'd01f%.0s' $(seq 1 700))1202"
+dl=$("$GNOKEY" query vm/qeval -data "$RPATH.RomByHash(\"$(printf '%s' "$wall" | xxd -r -p | shasum -a 256 | cut -d' ' -f1)\")" -remote "$RPC" 2>&1 | grep -o '"[0-9]\+"' | tr -d '"' || true)
+[ -n "$dl" ] || dl=$(call upload-drawwall $D Upload "drawwall (gas probe)" "the Crowdpad authors" "CC0-1.0" octo "" "$wall")
+w=$(call new-drawwall $D New "$dl")
+for c in 10 100 340 700; do call run-drawwall-$c $D Run "$w" $c >/dev/null; done
+column -t -s $'\t' "$tsv" | tail -n +1

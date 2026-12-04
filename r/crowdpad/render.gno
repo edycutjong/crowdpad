@@ -49,8 +49,9 @@ func renderHome(query string) string {
 	if v := machines.Get(key(latest)); latest != "" && v != nil {
 		bx := v.(*Box)
 		r := romOf(bx)
-		b.WriteString(screen(bx, "machine "+bx.ID) + "\n\n")
-		b.WriteString(statusLine(bx) + "\n\n")
+		m := bx.machine()
+		b.WriteString(screen(bx, m, "machine "+bx.ID) + "\n\n")
+		b.WriteString(statusLine(bx, m) + "\n\n")
 		b.WriteString("Machine [" + bx.ID + "](" + link("m/"+bx.ID) + ") · " + romName(r) + " · " +
 			plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + "\n\n")
 		b.WriteString(`<gno-button href="` + link("m/"+bx.ID) + `" label="Open machine ` + bx.ID + `" variant="outline" /> ` +
@@ -150,11 +151,11 @@ func renderMachine(id string) string {
 	}
 	bx := v.(*Box)
 	r := romOf(bx)
-	m := &bx.M
+	m := bx.machine()
 	var b strings.Builder
 	b.WriteString("# Crowdpad · machine " + bx.ID + " · " + romName(r) + "\n\n")
-	b.WriteString(screen(bx, "machine "+bx.ID) + "\n\n")
-	b.WriteString(statusLine(bx) + "\n\n")
+	b.WriteString(screen(bx, m, "machine "+bx.ID) + "\n\n")
+	b.WriteString(statusLine(bx, m) + "\n\n")
 	b.WriteString("Frame `" + m.FrameHash()[:16] + "` · bright = drawn by the last tx, amber = unchanged, hollow = erased by it.\n\n")
 
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
@@ -162,8 +163,8 @@ func renderMachine(id string) string {
 
 	b.WriteString("<gno-frame>\n\n### Owner controls\n\n")
 	b.WriteString("Only " + short(bx.Owner) + " can press this machine. Other wallets: fork it first.\n\n")
-	if stopped(bx) {
-		b.WriteString("This machine is **" + stateWord(bx) + "**. Keys do nothing until it is reset.\n\n")
+	if stopped(m) {
+		b.WriteString("This machine is **" + stateWord(bx, m) + "**. Keys do nothing until it is reset.\n\n")
 	}
 	writeKeypad(&b, bx, r)
 	b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs " +
@@ -351,7 +352,7 @@ func renderOwner(addr string) string {
 	b.WriteString("| Machine | ROM | Status | Moves |\n|---|---|---|--:|\n")
 	for _, id := range ids {
 		bx := mustBox(id)
-		b.WriteString("| [" + id + "](" + link("m/"+id) + ") | " + romName(romOf(bx)) + " | " + stateWord(bx) + " | " + strconv.Itoa(bx.Moves) + " |\n")
+		b.WriteString("| [" + id + "](" + link("m/"+id) + ") | " + romName(romOf(bx)) + " | " + stateWord(bx, bx.machine()) + " | " + strconv.Itoa(bx.Moves) + " |\n")
 	}
 	b.WriteString("\n" + strconv.Itoa(len(ids)) + " of " + strconv.Itoa(MaxMachinesPerAddress) + " machines. [Home](" + link("") + ")\n")
 	return b.String()
@@ -361,17 +362,17 @@ func renderOwner(addr string) string {
 
 // screen is the framebuffer as a base64 SVG data URI with the afterglow
 // diff against Prev (bright = drawn by the last tx, hollow = erased by it).
-func screen(bx *Box, alt string) string {
-	svg := chip8.SVG(bx.M.FB, bx.Prev)
+func screen(bx *Box, m *chip8.Machine, alt string) string {
+	svg := chip8.SVG(m.FB, bx.prevFB())
 	return "![" + alt + " screen](data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte(svg)) + ")"
 }
 
-func stateWord(bx *Box) string {
-	switch bx.M.State {
+func stateWord(bx *Box, m *chip8.Machine) string {
+	switch m.State {
 	case chip8.Halted:
 		return "HALTED"
 	case chip8.Trapped:
-		return "TRAPPED: " + bx.M.Fault.String() + " at " + hex3(bx.M.FaultPC)
+		return "TRAPPED: " + m.Fault.String() + " at " + hex3(m.FaultPC)
 	}
 	switch bx.LastStatus {
 	case chip8.WaitingKey:
@@ -382,11 +383,11 @@ func stateWord(bx *Box) string {
 	return "RUNNING"
 }
 
-func statusLine(bx *Box) string {
-	s := stateWord(bx) + " · cycle " + strconv.FormatUint(bx.M.Cycle, 10) + " · last tx @ height " +
+func statusLine(bx *Box, m *chip8.Machine) string {
+	s := stateWord(bx, m) + " · cycle " + strconv.FormatUint(m.Cycle, 10) + " · last tx @ height " +
 		strconv.FormatInt(bx.LastTx, 10) + " · " + strconv.FormatInt(bx.LastUsed, 10) + " cycles"
-	if k := bx.M.LastKey; k >= 0 {
-		if bx.M.KeyRead {
+	if k := m.LastKey; k >= 0 {
+		if m.KeyRead {
 			s += " · key " + hexDigit(int(k)) + " read"
 		} else {
 			s += " · key " + hexDigit(int(k)) + " not read (ROM busy), press again"
@@ -427,12 +428,13 @@ func costLine() string {
 }
 
 func depositNote() string {
-	return "Storage deposit per machine: about " + machineDepositGNOT + " GNOT (locked, not burned)."
+	return "Storage deposit: about " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT +
+		" GNOT for Fork (measured; set `-max-deposit " + machineMaxDeposit + "ugnot`)."
 }
 
 func gasNote(id string) string {
 	return "A keypad link opens gnoweb's call page; its gnokey command asks for `-gas-wanted 1_000_000_000` (up to 1 GNOT of fees) unless you edit it. " +
-		"A press needs far less: use `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " + pressMaxDeposit + "ugnot`. " +
+		"A press needs far less (the seed ROMs used " + typicalPressGas + " gas; any ROM stays under 50M at the default batch): use `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " + pressMaxDeposit + "ugnot`. " +
 		"No new frame after a confirmed tx? Check the tx result: an out-of-gas tx reverts and the fee is still charged.\n\n" +
 		"```\ngnokey maketx call -pkgpath " + self + " -func Press -args " + id + " -args 5 -args " +
 		strconv.Itoa(defaultCycles) + " -gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " +

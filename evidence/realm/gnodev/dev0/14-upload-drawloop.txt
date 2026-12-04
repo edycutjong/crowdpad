@@ -1,0 +1,15 @@
+# 2026-12-04T23:32:30Z Upload drawloop (gas probe) the Crowdpad authors CC0-1.0 octo  a050d01f1202 (key crowdpad-deployer)
+Enter password.
+("3" string)
+
+
+OK!
+GAS WANTED: 1000000000
+GAS USED:   8966766
+HEIGHT:     43
+STORAGE DELTA:  6042 bytes
+STORAGE FEE:    604200ugnot
+TOTAL TX COST:  1604200ugnot
+EVENTS:     [{"bytes_delta":6042,"fee_delta":{"denom":"ugnot","amount":604200},"pkg_path":"gno.land/r/nym-crowdpad001/dev0/crowdpad/v1"}]
+INFO:       
+TX HASH:    gyX+jj9/D3TYbHqhh9AXRmSEJoBdyZSruTl84jCACec=

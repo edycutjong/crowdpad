@@ -14,22 +14,40 @@ const (
 	disasmPageRows  = 64 // instructions per rom/<id> page
 )
 
-// Gas-derived constants. MEASURED_BY scripts/measure.sh — see params comment
-// block below for the receipts each value comes from.
+// Gas bound (spec A12), from receipts, not chosen by hand:
+// evidence/realm/gnodev/dev1/{receipts.tsv,constants.txt}, produced by
+// scripts/measure-realm.sh on gnodev built from the Onyx commit (same gas
+// parameters as onyx-1).
+//
+//	maxGasPerFuel = 134,432 gas: one cycle of a ROM that does nothing but
+//	                15-row wrapping DXYN draws (the costliest fuel unit)
+//	intercept     = 9,392,229 gas: tx base + loading the machine + storing it
+//
+// A DefaultCycles batch therefore costs at most 9,392,229 + 300 * 134,432 =
+// about 49.72M gas (<= the 50M design budget) whatever the ROM does.
 const (
-	// defaultCycles: min(600, (50M - intercept) / maxGasPerFuel), rounded
-	// down to a multiple of CyclesPerFrame.
-	defaultCycles = 340
-	// maxCycles: (1.5B - intercept) / maxGasPerFuel, rounded down to a
-	// multiple of CyclesPerFrame (the 3B block MaxGas, 2x margin).
-	maxCycles = 11370
+	// defaultCycles = min(600, (50M - intercept) / maxGasPerFuel), rounded
+	// down to a multiple of CyclesPerFrame: 300 cycles = half a virtual second.
+	defaultCycles = 300
+	// maxCycles = (1.5B - intercept) / maxGasPerFuel, rounded down: the 3B
+	// block MaxGas (which also caps one tx) with a 2x margin.
+	maxCycles = 11080
 )
 
-// Cost figures printed on the pages. MEASURED in P1c (gnodev at the Onyx
-// commit, identical gas params); receipts in evidence/realm/.
+// Cost figures printed on the pages, from the same receipts.
 const (
-	machineDepositGNOT = "1"         // storage deposit of New / Fork
-	pressGasWanted     = "30000000"  // -gas-wanted for a default press
-	pressGasFee        = "30000"     // ugnot at 1 ugnot / 1,000 gas
-	pressMaxDeposit    = "200000"    // ugnot cap on a press's storage delta
+	// Storage deposit at 100 ugnot/byte: New 8,392-8,836 bytes, Fork 11,334
+	// bytes (the fork's first machine for a new address).
+	newDepositGNOT  = "0.9"
+	forkDepositGNOT = "1.2"
+	// -max-deposit for New and Fork: the 1.2 GNOT gate (spec A11).
+	machineMaxDeposit = "1200000"
+	// A worst-case DefaultCycles press needs <= 49.8M gas; 60M leaves margin.
+	// The fee is what -gas-fee says, at Onyx's 1 ugnot per 1,000 gas.
+	pressGasWanted = "60000000"
+	pressGasFee    = "60000"
+	// Press storage deltas measured 0-66 bytes; cap at 2,000 bytes.
+	pressMaxDeposit = "200000"
+	// Seed-ROM presses measured 9.5-14.0M gas.
+	typicalPressGas = "9.5-14M"
 )

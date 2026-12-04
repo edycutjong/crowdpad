@@ -1,0 +1,15 @@
+# 2026-12-04T23:34:50Z Fork 1  (key crowdpad-player2)
+Enter password.
+("3" string)
+
+
+OK!
+GAS WANTED: 1000000000
+GAS USED:   10412879
+HEIGHT:     93
+STORAGE DELTA:  11334 bytes
+STORAGE FEE:    1133400ugnot
+TOTAL TX COST:  2133400ugnot
+EVENTS:     [{"bytes_delta":11334,"fee_delta":{"denom":"ugnot","amount":1133400},"pkg_path":"gno.land/r/nym-crowdpad001/dev1/crowdpad/v1"}]
+INFO:       
+TX HASH:    LNVRZquyscaqQe/uGtxHYP3lzC5Zqia7pX9tb9W+u5c=
