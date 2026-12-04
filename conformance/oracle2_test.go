@@ -185,8 +185,8 @@ func theirs(t *testing.T, romPath string, q chip8.Quirks, seed uint64, poke byte
 
 // line is one parsed trace line.
 type line struct {
-	pc, op, i uint16
-	v         [16]uint8
+	pc, op, i  uint16
+	v          [16]uint8
 	sp, dt, st int
 }
 
