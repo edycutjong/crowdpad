@@ -49,8 +49,11 @@ largest residual is 296,948 gas.
 - Fees are charged on gas *wanted*, not gas used. gnoweb's generated command
   asks for 1,000,000,000 gas (1 GNOT per call), so the quickstart must give a
   tight `-gas-wanted`. `receipts/gnodev-tight/` repeats every call with
-  `6,000,000 + 30,000 × n`. All calls succeeded, and gas used matched run 1
-  within 4,047 gas: a constant offset from the longer package path.
+  `6,000,000 + 30,000 × n` against `day0b`. All 12 calls succeeded. Every
+  `Run`/`Press` used 4,037–4,085 more gas than in run 1 (the longer package
+  path), and the second-key `New` used 4,874 more. The first `New` differs by
+  759,927 because on `day0b` it replaced an existing machine (storage −35
+  bytes), which is a different operation.
 
 ## Storage deposit (`receipts/gnodev/new-*.txt`)
 
@@ -96,7 +99,7 @@ covers `uint8` add/sub with carry and borrow, shifts with the shifted-out bit,
 
 | runner | result | wall time |
 |---|---|---:|
-| `gno test -v` | 2/2 tests pass (50 table cases) | 0.71 s |
+| `gno test -v` | 2/2 tests pass (50 table cases) | 0.62 s |
 | `go test -v` (same files renamed `.go`) | 2/2 pass | 2.87 s incl. compile |
 | mutation (one expected carry flipped) | `gno test` fails, exit 1 | |
 
