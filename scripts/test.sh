@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run the p/chip8 test suite under both runners: gno test, then go test on
-# the byte-identical mirror. Needs `gno` on PATH and GNOROOT pointing at a
+# the mirror (same files, plus a 2-line generated header). Needs `gno` on PATH and GNOROOT pointing at a
 # gnolang/gno checkout (Onyx runs commit 296f29ac3).
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"

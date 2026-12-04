@@ -119,7 +119,7 @@ type Machine struct {
 	Wait    int8             // NoKey, or the register FX0A is waiting to fill
 	WaitKey int8             // key latched by FX0A (pressed while waiting); NoKey until then
 	Cycle   uint64           // cycles since load: executed instructions plus display-wait idle
-	Idle    uint32           // display-wait cycles still owed after a fuel-limited Step (A6)
+	Idle    uint32           // display-wait cycles still owed after a fuel-limited Step
 	Seed    uint64           // xorshift64 state for CXNN
 	LastKey int8             // key of the last Press, NoKey after Load/Run
 	KeyRead bool             // the program read LastKey while it was down (EX9E/EXA1/FX0A)
@@ -260,10 +260,7 @@ func (m *Machine) Press(k uint8, n int64) (int64, Status) {
 	if hold > n {
 		hold = n
 	}
-	m.Keys = 0
-	if m.Wait >= 0 {
-		m.WaitKey = NoKey
-	}
+	m.dropKeys()
 	m.SetKey(k, true)
 	used, st := m.Step(hold)
 	m.SetKey(k, false)
@@ -278,11 +275,18 @@ func (m *Machine) Press(k uint8, n int64) (int64, Status) {
 func (m *Machine) Run(n int64) (int64, Status) {
 	m.LastKey = NoKey
 	m.KeyRead = false
+	m.dropKeys()
+	return m.Step(n)
+}
+
+// dropKeys releases every key without completing FX0A and forgets a key
+// that FX0A latched but never saw released (possible only through direct
+// SetKey calls), so no key is carried into the next batch.
+func (m *Machine) dropKeys() {
 	m.Keys = 0
 	if m.Wait >= 0 {
 		m.WaitKey = NoKey
 	}
-	return m.Step(n)
 }
 
 // Fork returns a copy of m for a new owner: the same memory, registers,
@@ -292,10 +296,7 @@ func (m *Machine) Fork() Machine {
 	c := *m
 	c.LastKey = NoKey
 	c.KeyRead = false
-	c.Keys = 0
-	if c.Wait >= 0 {
-		c.WaitKey = NoKey
-	}
+	c.dropKeys()
 	return c
 }
 

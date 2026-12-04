@@ -2,7 +2,10 @@
 """Generate gas_test.gno: one ROM per opcode class, each measured at two
 batch sizes (N1, N2). Gas per fuel = (gas(N2) - gas(N1)) / (N2 - N1); the
 setup cost (New, ROM copy) is identical in both and cancels out.
-Run: python3 bench/gas/gen.py && gno test -v ./bench/gas"""
+Run: python3 bench/gas/gen.py && gno test -v ./bench/gas
+
+Not measured alone: 00EE (only meaningful after a call; measured as the
+2NNN_00EE pair) and FX0A (it waits for a key instead of looping)."""
 N1, N2 = 500, 5500
 REP = 50
 
@@ -16,12 +19,18 @@ classes = [
     ("1NNN", "vip", "", [], None),                 # chain of jumps to the next word
     ("2NNN_00EE", "vip", "", [], None),            # CALL 0x300 / RET pairs
     ("3XNN", "vip", "", [], rep(0x3A99)),          # VA = 0: never skips
+    ("4XNN", "vip", "", [], rep(0x4A00)),          # VA = 0: never skips
+    ("5XY0", "vip", "", [0x6B01], rep(0x5AB0)),    # VA != VB: never skips
     ("6XNN", "vip", "", [], rep(0x6A05)),
     ("7XNN", "vip", "", [], rep(0x7A01)),
+    ("8XY0", "vip", "", [], rep(0x8AB0)),
     ("8XY1", "vip", "", [], rep(0x8AB1)),
+    ("8XY2", "vip", "", [], rep(0x8AB2)),
+    ("8XY3", "vip", "", [], rep(0x8AB3)),
     ("8XY4", "vip", "", [], rep(0x8AB4)),
     ("8XY5", "vip", "", [], rep(0x8AB5)),
     ("8XY6", "vip", "", [], rep(0x8AB6)),
+    ("8XY7", "vip", "", [], rep(0x8AB7)),
     ("8XYE", "vip", "", [], rep(0x8ABE)),
     ("9XY0", "vip", "", [], rep(0x9AA0)),          # VA == VA: never skips
     ("ANNN", "vip", "", [], rep(0xA123)),

@@ -19,7 +19,17 @@ CAUGHT   8XY6 flag bit
 CAUGHT   FX33 tens digit
 CAUGHT   FX29 font stride
 CAUGHT   KeyRead on latch
+CAUGHT   Press drops stale keys
+CAUGHT   Fork drops stale keys
+CAUGHT   dropKeys releases keys
+CAUGHT   dropKeys forgets the latch
+CAUGHT   Pixel negative wrap
+CAUGHT   Restore latch check
+CAUGHT   Restore idle check
+CAUGHT   Restore fault/state check
+CAUGHT   Restore FaultPC check
+CAUGHT   Restore seed check
 CAUGHT   vip VFReset value
 CAUGHT   snapshot field
 CAUGHT   SVG drawn colour
-mutants caught: 24/24
+mutants caught: 34/34

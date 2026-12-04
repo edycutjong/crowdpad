@@ -1,4 +1,4 @@
-# gno test -v ./p/chip8  (gno @ 296f29ac3, Onyx v1.8.1-rc.1)  2026-12-04T22:04:07Z
+# gno test -v ./p/chip8  (gno @ 296f29ac3, Onyx v1.8.1-rc.1)  2026-12-04T22:10:14Z
 === RUN   TestProfiles
 --- PASS: TestProfiles (0.00s)
 --- GAS:  743399
@@ -22,25 +22,28 @@
 --- GAS:  33848324
 === RUN   TestPressFX0A
 --- PASS: TestPressFX0A (0.00s)
---- GAS:  2894302
+--- GAS:  2902907
 === RUN   TestSetKeyLatch
 --- PASS: TestSetKeyLatch (0.00s)
 --- GAS:  550477
 === RUN   TestHoldWindow
 --- PASS: TestHoldWindow (0.00s)
---- GAS:  16946220
+--- GAS:  16953104
 === RUN   TestFork
 --- PASS: TestFork (0.00s)
---- GAS:  14565151
+--- GAS:  14572241
+=== RUN   TestStaleLatchCleared
+--- PASS: TestStaleLatchCleared (0.00s)
+--- GAS:  836251
 === RUN   TestStickyStops
 --- PASS: TestStickyStops (0.00s)
---- GAS:  533375
+--- GAS:  535096
 === RUN   TestUnknownOpcodesTrap
 --- PASS: TestUnknownOpcodesTrap (0.00s)
 --- GAS:  2391143
 === RUN   TestFrameHash
 --- PASS: TestFrameHash (0.00s)
---- GAS:  1912559
+--- GAS:  1925414
 === RUN   TestSVG
 --- PASS: TestSVG (0.02s)
 --- GAS:  81205894
@@ -48,13 +51,13 @@
 --- PASS: TestDisasm (0.00s)
 --- GAS:  1945261
 === RUN   TestSnapshotRoundTrip
---- PASS: TestSnapshotRoundTrip (0.23s)
---- GAS:  750977977
+--- PASS: TestSnapshotRoundTrip (0.21s)
+--- GAS:  751439231
 === RUN   TestRestoreRejects
 --- PASS: TestRestoreRejects (0.00s)
---- GAS:  21192807
+--- GAS:  31886472
 === RUN   TestGoldenWorkload
---- PASS: TestGoldenWorkload (0.08s)
+--- PASS: TestGoldenWorkload (0.07s)
 --- GAS:  241165857
 === RUN   TestOpcodeTable
 --- PASS: TestOpcodeTable (0.00s)
@@ -63,4 +66,4 @@
 opcode table: 97 cases over 35 opcodes, min 2 per opcode
 --- PASS: TestOpcodeCoverage (0.00s)
 --- GAS:  1378138
-ok      ./p/chip8 	1.22s
+ok      ./p/chip8 	1.08s

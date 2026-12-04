@@ -1,4 +1,4 @@
-# go test -v (mirror of p/chip8, one-line generated header added)  go version go1.25.6 darwin/arm64  2026-12-04T22:04:09Z
+# go test -v (mirror of p/chip8: same files plus a 2-line generated header)  go version go1.25.6 darwin/arm64  2026-12-04T22:10:15Z
 === RUN   TestProfiles
 --- PASS: TestProfiles (0.00s)
 === RUN   TestLoad
@@ -21,6 +21,8 @@
 --- PASS: TestHoldWindow (0.00s)
 === RUN   TestFork
 --- PASS: TestFork (0.00s)
+=== RUN   TestStaleLatchCleared
+--- PASS: TestStaleLatchCleared (0.00s)
 === RUN   TestStickyStops
 --- PASS: TestStickyStops (0.00s)
 === RUN   TestUnknownOpcodesTrap
@@ -43,4 +45,4 @@
     opcodes_test.go:538: opcode table: 97 cases over 35 opcodes, min 2 per opcode
 --- PASS: TestOpcodeCoverage (0.00s)
 PASS
-ok  	crowdpad.local/chip8	0.011s
+ok  	crowdpad.local/chip8	0.008s

@@ -301,6 +301,34 @@ func TestFork(t *testing.T) {
 	}
 }
 
+// TestStaleLatchCleared: a machine left waiting in FX0A with a latched key
+// still down (only possible through direct SetKey calls) must not carry that
+// key into Press, Run or Fork.
+func TestStaleLatchCleared(t *testing.T) {
+	stale := func() *Machine {
+		m := boot(prog(0xF10A, 0x1202), mustProfile("vip"))
+		m.Step(1)
+		m.SetKey(2, true) // latched, never released (below the keys pressed next)
+		if m.WaitKey != 2 || m.Wait != 1 {
+			t.Fatalf("setup: WaitKey %d Wait %d", m.WaitKey, m.Wait)
+		}
+		return m
+	}
+	p := stale()
+	p.Press(4, 100)
+	if p.V[1] != 4 || p.Keys != 0 {
+		t.Errorf("Press delivered V1 = %d (want 4, the pressed key), Keys %x", p.V[1], p.Keys)
+	}
+	r := stale()
+	if _, st := r.Run(100); st != WaitingKey || r.WaitKey != NoKey || r.Keys != 0 {
+		t.Errorf("Run kept the stale latch: %s WaitKey %d Keys %x", st.String(), r.WaitKey, r.Keys)
+	}
+	f := stale().Fork()
+	if f.WaitKey != NoKey || f.Keys != 0 || f.Wait != 1 {
+		t.Errorf("Fork kept the stale latch: WaitKey %d Keys %x Wait %d", f.WaitKey, f.Keys, f.Wait)
+	}
+}
+
 func TestStickyStops(t *testing.T) {
 	h := boot(prog(0x1200), mustProfile("vip"))
 	h.Step(5)
@@ -352,6 +380,10 @@ func TestFrameHash(t *testing.T) {
 	}
 	if !m.Pixel(0, 0) || m.Pixel(1, 0) || !m.Pixel(64, 32) || !m.Pixel(-64, -32) {
 		t.Error("Pixel lookup or wrap wrong")
+	}
+	m.FB[31] = 1 // (63, 31)
+	if !m.Pixel(-1, -1) || m.Pixel(-2, -1) {
+		t.Error("Pixel(-1, -1) must wrap to (63, 31)")
 	}
 }
 
@@ -536,7 +568,9 @@ func TestRestoreRejects(t *testing.T) {
 	}
 	spOff := 1 + MemSize + 16 + 4 + StackDepth*2
 	pcOff := 1 + MemSize + 16 + 2
-	seedOff := spOff + 3 + Height*8 + 2 + 2 + 8 + 4
+	waitOff := spOff + 3 + Height*8 + 2 // Wait, then WaitKey
+	idleOff := waitOff + 2 + 8          // 4 bytes, big-endian
+	seedOff := idleOff + 4
 	tail := SnapshotSize - 1 - 2 // flags byte offset
 	cases := map[string][]byte{
 		"short":            good[:len(good)-1],
@@ -548,6 +582,10 @@ func TestRestoreRejects(t *testing.T) {
 		"PC 0x1200":        mutate(pcOff, 0x12),
 		"stack 0xF000":     mutate(pcOff+2, 0xF0),
 		"seed 0":           zeroSeed(good, seedOff),
+		"latch, no wait":   mutate(waitOff+1, 3),
+		"idle >= frame":    mutate(idleOff+3, 10),
+		"fault, running":   mutate(SnapshotSize-6, byte(FaultStackOverflow)),
+		"FaultPC 0xF000":   mutate(SnapshotSize-5, 0xF0),
 	}
 	for name, b := range cases {
 		target := boot(prog(0x6107), mustProfile("octo"))
