@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # Mutation check: apply one deliberate bug at a time to the Go mirror of
-# p/chip8 and confirm `go test` fails. Source files are never touched.
+# p/chip8 and confirm the tests fail. Source files are never touched.
+#   scripts/mutate.sh              -> p/chip8's own tests (go test in the mirror)
+#   scripts/mutate.sh conformance  -> the third-party oracles only
+#                                     (conformance/, go test -short: oracle 1,
+#                                     oracle 2 named ROMs + 100 random programs)
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
+target="${1:-unit}"
 caught=0; total=0
 mutants=(
   "chip8.go|m.V[0xF] = boolByte(vx >= vy)|m.V[0xF] = boolByte(vx > vy)|8XY5 borrow off by one"
@@ -39,6 +44,7 @@ mutants=(
   "quirks.go|			VFReset:        true,|			VFReset:        false,|vip VFReset value"
   "snapshot.go|	b = put64(b, m.Seed)|	b = put64(b, m.Cycle)|snapshot field"
   "svg.go|	writePath(\&b, drawn, ColorDrawn)|	writePath(\&b, drawn, ColorPersisted)|SVG drawn colour"
+  "chip8.go|					m.advance(uint64(fuel - used))|					m.advance(0)|FX0A wait keeps the clock running"
 )
 for spec in "${mutants[@]}"; do
   IFS='|' read -r file from to label <<<"$spec"
@@ -48,7 +54,12 @@ for spec in "${mutants[@]}"; do
   total=$((total+1))
   if ! grep -qF -- "$from_lit" "$out/$file"; then echo "MISSING  $label (pattern not found)"; continue; fi
   FROM="$from_lit" TO="$to_lit" perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$out/$file"
-  if (cd "$out" && go test -count=1 ./... >/dev/null 2>&1); then
+  if [ "$target" = conformance ]; then
+    run() { (cd "$root/conformance" && go test -short -count=1 ./... >/dev/null 2>&1); }
+  else
+    run() { (cd "$out" && go test -count=1 ./... >/dev/null 2>&1); }
+  fi
+  if run; then
     echo "SURVIVED $label"
   else
     echo "CAUGHT   $label"; caught=$((caught+1))

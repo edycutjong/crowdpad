@@ -42,7 +42,7 @@ type romCase struct {
 }
 
 const (
-	timendus = "Timendus chip8-test-suite v4.2 @ 29996e2 · GPL-3.0 · github.com/Timendus/chip8-test-suite"
+	timendus = "Timendus chip8-test-suite v4.3 @ 29996e2 · GPL-3.0 · github.com/Timendus/chip8-test-suite"
 	corax    = "corax89 chip8-test-rom @ 6a2cc38 · MIT · github.com/corax89/chip8-test-rom"
 )
 
