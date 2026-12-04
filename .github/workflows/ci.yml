@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   test:
-    name: gno test + go test (p/chip8)
+    name: gno test + go test (p/chip8), realm filetests (r/crowdpad)
     runs-on: ubuntu-latest
     env:
       # The gno commit the Onyx testnet runs (v1.8.1-rc.1).
