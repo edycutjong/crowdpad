@@ -1,0 +1,198 @@
+// Package crowdpad is a CHIP-8 computer that lives inside a Gno realm.
+//
+// The interpreter is the pure package p/.../chip8. This realm keeps a ROM
+// registry and a set of machines. Every machine is a plain chip8.Machine
+// value persisted in the realm's state, so a keypress is a transaction:
+// validators run a batch of CHIP-8 cycles and the framebuffer moves forward.
+// Render draws the screen, the registers and a keypad of transaction links.
+//
+// There is no server. gnoweb renders Render(path); wallets sign the calls.
+//
+// Crossing functions (every panic message starts with "crowdpad: "):
+//
+//	Upload(name, author, licence, profile, keyMap, romHex) string  anyone, <= 10 per address
+//	Hide(romID, hidden)                                             admin
+//	New(romID) string                                               anyone, <= 4 machines per address
+//	Press(id, key, cycles)                                          owner
+//	Run(id, cycles)                                                 owner
+//	Reset(id, romID)                                                owner
+//	Fork(id, into) string                                           anyone
+package crowdpad
+
+import (
+	"chain/runtime"
+	"chain/runtime/unsafe"
+	"crypto/sha256"
+	"encoding/hex"
+	"strconv"
+
+	"gno.land/p/nt/avl/v0"
+
+	chip8 "gno.land/p/nym-crowdpad001/chip8/v0"
+)
+
+// Rom is one registered program. Bytes load at 0x200.
+type Rom struct {
+	ID       string
+	Name     string
+	Author   string
+	Licence  string
+	Profile  string // quirk profile: "vip" or "octo"
+	KeyMap   string // optional role hints, e.g. "2:^ 4:< 6:> 8:v"
+	Bytes    []byte
+	Hash     string // hex SHA-256 of Bytes; one registration per program
+	Uploader address
+	Height   int64
+	Reviewed bool // listed in the gallery with a thumbnail
+	Hidden   bool // delisted by the admin; existing machines keep running
+	Plays    int  // machines created from it with New
+}
+
+// Box is one machine and what the realm knows about its history.
+type Box struct {
+	ID         string
+	Owner      address
+	RomID      string
+	M          chip8.Machine
+	Prev       [chip8.Height]uint64 // framebuffer at the start of the last Press/Run tx (afterglow)
+	Created    int64                // block height of New / Fork
+	LastTx     int64                // block height of the last tx that touched the machine
+	LastBy     address              // who sent it
+	LastUsed   int64                // cycles that tx ran
+	LastStatus chip8.Status         // what the last Step reported (WaitingKey, OutOfFuel, ...)
+	Moves      int                  // Press + Run txs across the fork lineage
+	Forks      int                  // times this machine was forked
+	ForkedFrom string               // source machine id, "" for New
+	Scored     bool                 // this machine's one score record is written (A24, P1d)
+}
+
+var (
+	admin address
+
+	roms      avl.Tree // rom id -> *Rom
+	romByHash avl.Tree // hex SHA-256 -> rom id
+	uploadsBy avl.Tree // address -> int
+	machines  avl.Tree // machine id -> *Box
+	byOwner   avl.Tree // address -> []string machine ids
+
+	nextRom     uint64
+	nextMachine uint64
+
+	latest string // id of the machine touched last (New, Fork, Press, Run, Reset)
+	self   string // this realm's package path, from init (links and printed commands)
+)
+
+// deployer is the key that deploys Crowdpad. It is the admin only if init
+// sees no origin caller (gno test loads imported realms before it sets one);
+// on chain the origin caller of the enabling tx is the package creator.
+const deployer address = "g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg"
+
+// init runs when the package is enabled. On Onyx the gpao oracle enables
+// inert packages and makes the package creator the OriginCaller, so the
+// deployer becomes admin. No seeding here: ROMs go up with Upload calls.
+func init(cur realm) {
+	self = cur.PkgPath()
+	admin = unsafe.OriginCaller()
+	if admin == "" {
+		admin = deployer
+	}
+}
+
+// --- read-only API (vm/qeval and importers) ---
+
+// Admin returns the registry admin.
+func Admin() address { return admin }
+
+// DefaultCycles is the batch size the keypad links send per press.
+func DefaultCycles() int { return defaultCycles }
+
+// MaxCycles is the largest batch one Press or Run accepts.
+func MaxCycles() int { return maxCycles }
+
+// FrameHash returns the hex SHA-256 of machine id's framebuffer.
+func FrameHash(id string) string {
+	return mustBox(id).M.FrameHash()
+}
+
+// RomByHash returns the id of the ROM whose bytes hash to h (hex SHA-256), or "".
+func RomByHash(h string) string {
+	v := romByHash.Get(h)
+	ok := v != nil
+	if !ok {
+		return ""
+	}
+	return v.(string)
+}
+
+// RomInfo returns a ROM's public metadata.
+func RomInfo(id string) (name, licence, profile string, size int) {
+	r := mustRom(id)
+	return r.Name, r.Licence, r.Profile, len(r.Bytes)
+}
+
+// MachinesOf returns the ids of addr's machines.
+func MachinesOf(addr address) []string {
+	return ownerIDs(addr)
+}
+
+// --- helpers ---
+
+func caller(cur realm) address {
+	return cur.Previous().Address()
+}
+
+func mustRom(id string) *Rom {
+	v := roms.Get(key(id))
+	ok := v != nil
+	if !ok {
+		panic("crowdpad: no ROM with id " + strconv.Quote(clip(id, 20)))
+	}
+	return v.(*Rom)
+}
+
+func mustBox(id string) *Box {
+	v := machines.Get(key(id))
+	ok := v != nil
+	if !ok {
+		panic("crowdpad: no machine with id " + strconv.Quote(clip(id, 20)))
+	}
+	return v.(*Box)
+}
+
+func mustOwn(b *Box, who address) {
+	if b.Owner != who {
+		panic("crowdpad: machine " + b.ID + " belongs to " + b.Owner.String() + "; fork it to play your own copy")
+	}
+}
+
+func ownerIDs(addr address) []string {
+	v := byOwner.Get(addr.String())
+	ok := v != nil
+	if !ok {
+		return nil
+	}
+	return v.([]string)
+}
+
+func romHash(b []byte) string {
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
+
+func clip(s string, n int) string {
+	if len(s) > n {
+		return s[:n]
+	}
+	return s
+}
+
+func height() int64 { return runtime.ChainHeight() }
+
+// key is the tree key of a decimal id: zero-padded so the trees iterate in
+// numeric order ("2" before "10").
+func key(id string) string {
+	if len(id) >= 12 {
+		return id
+	}
+	return "000000000000"[len(id):] + id
+}

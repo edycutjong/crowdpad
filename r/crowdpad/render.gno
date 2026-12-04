@@ -1,0 +1,524 @@
+package crowdpad
+
+import (
+	"chain/runtime"
+	"encoding/base64"
+	"strconv"
+	"strings"
+
+	"gno.land/p/moul/txlink/v0"
+	"gno.land/p/nt/markdown/sanitize/v0"
+
+	chip8 "gno.land/p/nym-crowdpad001/chip8/v0"
+)
+
+const faucetURL = "https://faucet.gno.land"
+
+// keypadRows is the COSMAC VIP hex keypad layout.
+var keypadRows = [4][4]int{{1, 2, 3, 0xC}, {4, 5, 6, 0xD}, {7, 8, 9, 0xE}, {0xA, 0, 0xB, 0xF}}
+
+// Render serves the realm's pages:
+//
+//	""                 home: latest move, start a machine, ROM gallery
+//	"m/<id>"           a machine: screen, status, fork, keypad, registers
+//	"rom/<id>[?page=]" a ROM: metadata, disassembly, hexdump
+//	"owner?addr=g1..." an address's machines
+func Render(path string) string {
+	route, query, _ := strings.Cut(path, "?")
+	switch {
+	case route == "":
+		return renderHome(query)
+	case strings.HasPrefix(route, "m/"):
+		return renderMachine(strings.TrimPrefix(route, "m/"))
+	case strings.HasPrefix(route, "rom/"):
+		return renderRom(strings.TrimPrefix(route, "rom/"), query)
+	case route == "owner":
+		return renderOwner(queryValue(query, "addr"))
+	}
+	return "# Not found\n\nNo page " + sanitize.InlineCode(clip(path, 60)) + ". [Home](" + link("") + ")\n"
+}
+
+// --- home ---
+
+func renderHome(query string) string {
+	var b strings.Builder
+	b.WriteString("# Crowdpad\n\n")
+	b.WriteString("A CHIP-8 computer inside a Gno realm. Every keypress is a transaction: validators run a batch of CHIP-8 cycles and the screen moves forward. Fork anyone's game and keep playing from where they stopped. **Validators computed every frame; there is no server.**\n\n")
+
+	b.WriteString("## Latest move\n\n")
+	if v := machines.Get(key(latest)); latest != "" && v != nil {
+		bx := v.(*Box)
+		r := romOf(bx)
+		b.WriteString(screen(bx, "machine "+bx.ID) + "\n\n")
+		b.WriteString(statusLine(bx) + "\n\n")
+		b.WriteString("Machine [" + bx.ID + "](" + link("m/"+bx.ID) + ") · " + romName(r) + " · " +
+			plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + "\n\n")
+		b.WriteString(`<gno-button href="` + link("m/"+bx.ID) + `" label="Open machine ` + bx.ID + `" variant="outline" /> ` +
+			`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" />` + "\n\n")
+	} else {
+		b.WriteString("No machine yet. Start the first one below.\n\n")
+	}
+
+	b.WriteString("## Start your own machine\n\n")
+	b.WriteString("Pick a ROM. `New` creates a machine you own and boots it to its first frame. " + costLine() + "\n\n")
+	n := 0
+	roms.Iterate("", "", func(_ string, v any) bool {
+		r := v.(*Rom)
+		if r.Reviewed && !r.Hidden {
+			b.WriteString(`<gno-button href="` + tx("New", "romID", r.ID) + `" label="New · ` + buttonText(r.Name) + `" /> `)
+			n++
+		}
+		return n >= 8
+	})
+	if n == 0 {
+		b.WriteString("No reviewed ROM yet.")
+	}
+	b.WriteString("\n\n")
+
+	b.WriteString("### Find my machines\n\n")
+	b.WriteString("<gno-form path=\"owner\">\n  <gno-input name=\"addr\" placeholder=\"g1... (your address)\" />\n</gno-form>\n\n")
+
+	renderGallery(&b, query)
+	b.WriteString("---\n\n" + footer())
+	return b.String()
+}
+
+func renderGallery(b *strings.Builder, query string) {
+	page := queryInt(query, "page", 1)
+	var listed, unreviewed []*Rom
+	roms.Iterate("", "", func(_ string, v any) bool {
+		r := v.(*Rom)
+		switch {
+		case r.Hidden:
+		case r.Reviewed:
+			listed = append(listed, r)
+		default:
+			unreviewed = append(unreviewed, r)
+		}
+		return false
+	})
+	pages := (len(listed) + galleryPageSize - 1) / galleryPageSize
+	if pages < 1 {
+		pages = 1
+	}
+	if page > pages {
+		page = pages
+	}
+	b.WriteString("## ROM gallery\n\n")
+	if len(listed) == 0 {
+		b.WriteString("Empty.\n\n")
+	} else {
+		b.WriteString("| ROM | Author | Licence | Profile | Size | Plays |\n|---|---|---|---|--:|--:|\n")
+		for _, r := range listed[(page-1)*galleryPageSize : imin(page*galleryPageSize, len(listed))] {
+			b.WriteString("| [" + sanitize.TableCell(r.Name) + "](" + link("rom/"+r.ID) + ") | " +
+				sanitize.TableCell(r.Author) + " | " + sanitize.TableCell(r.Licence) + " | " + r.Profile + " | " +
+				strconv.Itoa(len(r.Bytes)) + " B | " + strconv.Itoa(r.Plays) + " |\n")
+		}
+		b.WriteString("\n")
+		if pages > 1 {
+			b.WriteString("Page " + strconv.Itoa(page) + " of " + strconv.Itoa(pages))
+			if page > 1 {
+				b.WriteString(" · [previous](" + link("?page="+strconv.Itoa(page-1)) + ")")
+			}
+			if page < pages {
+				b.WriteString(" · [next](" + link("?page="+strconv.Itoa(page+1)) + ")")
+			}
+			b.WriteString("\n\n")
+		}
+	}
+	if len(unreviewed) > 0 {
+		b.WriteString("### Unreviewed uploads\n\nText only until the admin reviews them. Not checked by anyone: run at your own risk.\n\n")
+		for i, r := range unreviewed {
+			if i == 20 {
+				b.WriteString("- and " + strconv.Itoa(len(unreviewed)-20) + " more\n")
+				break
+			}
+			b.WriteString("- [ROM " + r.ID + "](" + link("rom/"+r.ID) + "): " + sanitize.InlineText(r.Name) +
+				" by " + sanitize.InlineText(r.Author) + " (" + sanitize.InlineText(r.Licence) + ")\n")
+		}
+		b.WriteString("\n")
+	}
+}
+
+// --- machine ---
+
+func renderMachine(id string) string {
+	v := machines.Get(key(id))
+	ok := v != nil
+	if !ok {
+		return "# Not found\n\nNo machine " + sanitize.InlineCode(clip(id, 20)) + ". [Home](" + link("") + ")\n"
+	}
+	bx := v.(*Box)
+	r := romOf(bx)
+	m := &bx.M
+	var b strings.Builder
+	b.WriteString("# Crowdpad · machine " + bx.ID + " · " + romName(r) + "\n\n")
+	b.WriteString(screen(bx, "machine "+bx.ID) + "\n\n")
+	b.WriteString(statusLine(bx) + "\n\n")
+	b.WriteString("Frame `" + m.FrameHash()[:16] + "` · bright = drawn by the last tx, amber = unchanged, hollow = erased by it.\n\n")
+
+	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
+		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n")
+
+	b.WriteString("<gno-frame>\n\n### Owner controls\n\n")
+	b.WriteString("Only " + short(bx.Owner) + " can press this machine. Other wallets: fork it first.\n\n")
+	if stopped(bx) {
+		b.WriteString("This machine is **" + stateWord(bx) + "**. Keys do nothing until it is reset.\n\n")
+	}
+	writeKeypad(&b, bx, r)
+	b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs " +
+		strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
+	b.WriteString(`<gno-button href="` + tx("Run", "id", bx.ID, "cycles", strconv.Itoa(defaultCycles)) + `" label="Run ▸" variant="outline" /> ` +
+		`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
+	b.WriteString("<gno-form exec=\"Press\">\n")
+	b.WriteString("  <gno-input name=\"id\" value=\"" + bx.ID + "\" readonly=\"true\" />\n")
+	for k := 0; k < 16; k++ {
+		desc := ""
+		if k == 0 {
+			desc = ` description="Key (hex)"`
+		}
+		checked := ""
+		if k == 5 {
+			checked = ` checked="true"`
+		}
+		b.WriteString("  <gno-input name=\"key\" type=\"radio\" value=\"" + strconv.Itoa(k) + "\"" + desc + checked + " />\n")
+	}
+	b.WriteString("  <gno-input name=\"cycles\" value=\"" + strconv.Itoa(defaultCycles) + "\" description=\"Cycles in this batch (1-" + strconv.Itoa(maxCycles) + ")\" />\n")
+	b.WriteString("</gno-form>\n\n")
+	b.WriteString(gasNote(bx.ID))
+	b.WriteString("</gno-frame>\n\n")
+
+	writeRegisters(&b, m)
+	writeNext(&b, m)
+
+	b.WriteString("Owner " + short(bx.Owner) + " · " + plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork"))
+	if bx.ForkedFrom != "" {
+		b.WriteString(" · forked from [machine " + bx.ForkedFrom + "](" + link("m/"+bx.ForkedFrom) + ")")
+	}
+	if r != nil {
+		b.WriteString(" · ROM [" + sanitize.InlineText(r.Name) + "](" + link("rom/"+r.ID) + "), " + sanitize.InlineText(r.Licence))
+	}
+	b.WriteString("\n\n---\n\n" + footer())
+	return b.String()
+}
+
+func writeKeypad(b *strings.Builder, bx *Box, r *Rom) {
+	for i, row := range keypadRows {
+		b.WriteString("|")
+		for _, k := range row {
+			label := strings.ToUpper(strconv.FormatInt(int64(k), 16))
+			if h := keyLabel(r, k); h != "" {
+				label += " " + h
+			}
+			b.WriteString(` <gno-button href="` + tx("Press", "id", bx.ID, "key", strconv.Itoa(k), "cycles", strconv.Itoa(defaultCycles)) +
+				`" label="` + buttonText(label) + `" /> |`)
+		}
+		b.WriteString("\n")
+		if i == 0 {
+			b.WriteString("|:-:|:-:|:-:|:-:|\n")
+		}
+	}
+	b.WriteString("\n")
+}
+
+func writeRegisters(b *strings.Builder, m *chip8.Machine) {
+	b.WriteString("<gno-frame>\n\n### Registers\n\n")
+	for half := 0; half < 2; half++ {
+		head, sep, vals := "|", "|", "|"
+		for i := half * 8; i < half*8+8; i++ {
+			head += " V" + hexDigit(i) + " |"
+			sep += ":-:|"
+			vals += " " + hex2(m.V[i]) + " |"
+		}
+		b.WriteString(head + "\n" + sep + "\n" + vals + "\n\n")
+	}
+	b.WriteString("`I=" + hex3(m.I) + "` `PC=" + hex3(m.PC) + "` `SP=" + strconv.Itoa(int(m.SP)) +
+		"` `DT=" + hex2(m.DT) + "` `ST=" + hex2(m.ST) + "` `cycle " + strconv.FormatUint(m.Cycle, 10) + "`")
+	if m.ST > 0 {
+		b.WriteString(" · beep")
+	}
+	b.WriteString("\n\nStack: ")
+	if m.SP == 0 {
+		b.WriteString("empty")
+	}
+	for i := 0; i < int(m.SP) && i < chip8.StackDepth; i++ {
+		b.WriteString("`" + hex3(m.Stack[i]) + "` ")
+	}
+	b.WriteString("\n\n</gno-frame>\n\n")
+}
+
+func writeNext(b *strings.Builder, m *chip8.Machine) {
+	b.WriteString("<gno-frame>\n\n### Next instructions\n\n```\n")
+	pc := m.PC
+	for i := 0; i < 4; i++ {
+		a := (pc + uint16(2*i)) & 0x0FFF
+		op := m.OpAt(a)
+		line := hex3(a) + "  " + chip8.Hex4(op) + "  " + chip8.Disasm(op)
+		if i == 0 {
+			line = padRight(line, 28) + "<- PC"
+		}
+		b.WriteString(line + "\n")
+	}
+	b.WriteString("```\n\n</gno-frame>\n\n")
+}
+
+// --- ROM ---
+
+func renderRom(id, query string) string {
+	v := roms.Get(key(id))
+	ok := v != nil
+	if !ok {
+		return "# Not found\n\nNo ROM " + sanitize.InlineCode(clip(id, 20)) + ". [Home](" + link("") + ")\n"
+	}
+	r := v.(*Rom)
+	var b strings.Builder
+	b.WriteString("# Crowdpad · ROM " + r.ID + " · " + romName(r) + "\n\n")
+	state := "reviewed"
+	switch {
+	case r.Hidden:
+		state = "hidden by the admin"
+	case !r.Reviewed:
+		state = "unreviewed (not checked by anyone)"
+	}
+	b.WriteString("| | |\n|---|---|\n")
+	b.WriteString("| Author | " + sanitize.TableCell(r.Author) + " |\n")
+	b.WriteString("| Licence | " + sanitize.TableCell(r.Licence) + " |\n")
+	b.WriteString("| Quirk profile | " + r.Profile + " |\n")
+	if r.KeyMap != "" {
+		b.WriteString("| Key map | " + sanitize.TableCell(r.KeyMap) + " |\n")
+	}
+	b.WriteString("| Size | " + strconv.Itoa(len(r.Bytes)) + " bytes |\n")
+	b.WriteString("| SHA-256 | `" + r.Hash + "` |\n")
+	b.WriteString("| Uploaded | by " + short(r.Uploader) + " at height " + strconv.FormatInt(r.Height, 10) + " |\n")
+	b.WriteString("| Plays | " + strconv.Itoa(r.Plays) + " |\n")
+	b.WriteString("| Status | " + state + " |\n\n")
+	if !r.Hidden {
+		b.WriteString(`<gno-button href="` + tx("New", "romID", r.ID) + `" label="New machine from this ROM" /> ` + depositNote() + "\n\n")
+	}
+
+	rows := (len(r.Bytes) + 1) / 2
+	pages := (rows + disasmPageRows - 1) / disasmPageRows
+	page := queryInt(query, "page", 1)
+	if page > pages {
+		page = pages
+	}
+	b.WriteString("## Disassembly\n\nPage " + strconv.Itoa(page) + " of " + strconv.Itoa(pages) +
+		". Data bytes disassemble too: CHIP-8 has no code/data split.\n\n```\n")
+	for i := (page - 1) * disasmPageRows; i < rows && i < page*disasmPageRows; i++ {
+		a := 2 * i
+		op := uint16(r.Bytes[a]) << 8
+		if a+1 < len(r.Bytes) {
+			op |= uint16(r.Bytes[a+1])
+		}
+		b.WriteString(hex3(uint16(chip8.RomAddr+a)) + "  " + chip8.Hex4(op) + "  " + chip8.Disasm(op) + "\n")
+	}
+	b.WriteString("```\n\n")
+	if pages > 1 {
+		if page > 1 {
+			b.WriteString("[previous page](" + link("rom/"+r.ID+"?page="+strconv.Itoa(page-1)) + ") ")
+		}
+		if page < pages {
+			b.WriteString("[next page](" + link("rom/"+r.ID+"?page="+strconv.Itoa(page+1)) + ")")
+		}
+		b.WriteString("\n\n")
+	}
+	b.WriteString("## Hexdump\n\n```\n")
+	for a := 0; a < len(r.Bytes); a += 16 {
+		b.WriteString(hex3(uint16(chip8.RomAddr + a)))
+		for j := a; j < a+16 && j < len(r.Bytes); j++ {
+			b.WriteString(" " + hex2(r.Bytes[j]))
+		}
+		b.WriteString("\n")
+	}
+	b.WriteString("```\n\n---\n\n" + footer())
+	return b.String()
+}
+
+// --- owner ---
+
+func renderOwner(addr string) string {
+	a := address(strings.TrimSpace(addr))
+	if !a.IsValid() {
+		return "# Find my machines\n\nThat is not a valid address. [Home](" + link("") + ")\n"
+	}
+	ids := ownerIDs(a)
+	var b strings.Builder
+	b.WriteString("# Machines of " + short(a) + "\n\n")
+	if len(ids) == 0 {
+		b.WriteString("None yet. [Start one](" + link("") + ").\n")
+		return b.String()
+	}
+	b.WriteString("| Machine | ROM | Status | Moves |\n|---|---|---|--:|\n")
+	for _, id := range ids {
+		bx := mustBox(id)
+		b.WriteString("| [" + id + "](" + link("m/"+id) + ") | " + romName(romOf(bx)) + " | " + stateWord(bx) + " | " + strconv.Itoa(bx.Moves) + " |\n")
+	}
+	b.WriteString("\n" + strconv.Itoa(len(ids)) + " of " + strconv.Itoa(MaxMachinesPerAddress) + " machines. [Home](" + link("") + ")\n")
+	return b.String()
+}
+
+// --- pieces ---
+
+// screen is the framebuffer as a base64 SVG data URI with the afterglow
+// diff against Prev (bright = drawn by the last tx, hollow = erased by it).
+func screen(bx *Box, alt string) string {
+	svg := chip8.SVG(bx.M.FB, bx.Prev)
+	return "![" + alt + " screen](data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte(svg)) + ")"
+}
+
+func stateWord(bx *Box) string {
+	switch bx.M.State {
+	case chip8.Halted:
+		return "HALTED"
+	case chip8.Trapped:
+		return "TRAPPED: " + bx.M.Fault.String() + " at " + hex3(bx.M.FaultPC)
+	}
+	switch bx.LastStatus {
+	case chip8.WaitingKey:
+		return "WAITING KEY"
+	case chip8.OutOfFuel:
+		return "OUT OF FUEL (resume with Run)"
+	}
+	return "RUNNING"
+}
+
+func statusLine(bx *Box) string {
+	s := stateWord(bx) + " · cycle " + strconv.FormatUint(bx.M.Cycle, 10) + " · last tx @ height " +
+		strconv.FormatInt(bx.LastTx, 10) + " · " + strconv.FormatInt(bx.LastUsed, 10) + " cycles"
+	if k := bx.M.LastKey; k >= 0 {
+		if bx.M.KeyRead {
+			s += " · key " + hexDigit(int(k)) + " read"
+		} else {
+			s += " · key " + hexDigit(int(k)) + " not read (ROM busy), press again"
+		}
+	}
+	return sanitize.InlineCode(s)
+}
+
+func romOf(bx *Box) *Rom {
+	v := roms.Get(key(bx.RomID))
+	ok := v != nil
+	if !ok {
+		return nil
+	}
+	return v.(*Rom)
+}
+
+func romName(r *Rom) string {
+	if r == nil {
+		return "(no ROM)"
+	}
+	return "“" + sanitize.InlineText(r.Name) + "”"
+}
+
+// buttonText makes s safe inside a gno-button label="..." attribute.
+func buttonText(s string) string {
+	return strings.Map(func(c rune) rune {
+		switch c {
+		case '"', '<', '>', '&', '\'', '`', '|':
+			return -1
+		}
+		return c
+	}, s)
+}
+
+func costLine() string {
+	return depositNote() + " No funds? Get testnet GNOT at the [faucet](" + faucetURL + ")."
+}
+
+func depositNote() string {
+	return "Storage deposit per machine: about " + machineDepositGNOT + " GNOT (locked, not burned)."
+}
+
+func gasNote(id string) string {
+	return "A keypad link opens gnoweb's call page; its gnokey command asks for `-gas-wanted 1_000_000_000` (up to 1 GNOT of fees) unless you edit it. " +
+		"A press needs far less: use `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " + pressMaxDeposit + "ugnot`. " +
+		"No new frame after a confirmed tx? Check the tx result: an out-of-gas tx reverts and the fee is still charged.\n\n" +
+		"```\ngnokey maketx call -pkgpath " + self + " -func Press -args " + id + " -args 5 -args " +
+		strconv.Itoa(defaultCycles) + " -gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " +
+		pressMaxDeposit + "ugnot -broadcast -chainid " + runtime.ChainID() + " -remote " + rpcHint() + " YOURKEY\n```\n\n"
+}
+
+func footer() string {
+	return "Crowdpad · CHIP-8 in a Gno realm · [source](" + link("") + "$source) · interpreter `p/chip8` (pure, importable)\n"
+}
+
+// link returns an absolute gnoweb path into this realm: "" = home,
+// "m/3" = a render route, "?page=2" = home with a query.
+func link(route string) string {
+	base := strings.TrimPrefix(self, "gno.land")
+	if route == "" || route[0] == '?' || route[0] == '$' {
+		return base + route
+	}
+	return base + ":" + route
+}
+
+func short(a address) string {
+	s := a.String()
+	if len(s) > 14 {
+		return "`" + s[:8] + "…" + s[len(s)-4:] + "`"
+	}
+	return "`" + s + "`"
+}
+
+func plural(n int, word string) string {
+	if n == 1 {
+		return "1 " + word
+	}
+	return strconv.Itoa(n) + " " + word + "s"
+}
+
+func queryValue(query, key string) string {
+	for _, kv := range strings.Split(query, "&") {
+		k, v, _ := strings.Cut(kv, "=")
+		if k == key {
+			return v
+		}
+	}
+	return ""
+}
+
+func queryInt(query, key string, def int) int {
+	n, err := strconv.Atoi(queryValue(query, key))
+	if err != nil || n < 1 {
+		return def
+	}
+	return n
+}
+
+func padRight(s string, n int) string {
+	for len(s) < n {
+		s += " "
+	}
+	return s
+}
+
+const hexChars = "0123456789ABCDEF"
+
+func hexDigit(i int) string { return string(hexChars[i&0xF]) }
+
+func hex2(v uint8) string { return string([]byte{hexChars[v>>4], hexChars[v&0xF]}) }
+
+func hex3(v uint16) string {
+	return "0x" + string([]byte{hexChars[(v>>8)&0xF], hexChars[(v>>4)&0xF], hexChars[v&0xF]})
+}
+
+func imin(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+// rpcHint is the RPC the printed gnokey command points at.
+func rpcHint() string {
+	if runtime.ChainID() == "onyx-1" {
+		return "https://rpc.onyx.testnets.gno.land:443"
+	}
+	return "tcp://127.0.0.1:26657"
+}
+
+// tx is a gnoweb transaction link ($help page prefilled) to fn in this realm.
+func tx(fn string, args ...string) string {
+	return txlink.Realm(self).Call(fn, args...)
+}

@@ -1,0 +1,180 @@
+package crowdpad
+
+import (
+	"strconv"
+
+	chip8 "gno.land/p/nym-crowdpad001/chip8/v0"
+)
+
+// New creates a private machine running ROM romID, owned by the caller, and
+// boots it: it runs up to DefaultCycles cycles, stopping early if the ROM
+// waits for a key or halts, so the new machine already shows its first
+// frame. Returns the machine id. Each address owns at most 4 machines (New
+// and Fork alike); Reset reuses a machine without a new deposit.
+func New(cur realm, romID string) string {
+	who := caller(cur)
+	r := mustRom(romID)
+	if r.Hidden {
+		panic("crowdpad: ROM " + r.ID + " is hidden by the admin")
+	}
+	ids := ownerIDs(who)
+	if len(ids) >= MaxMachinesPerAddress {
+		panic("crowdpad: " + who.String() + " already owns " + strconv.Itoa(len(ids)) +
+			" machines (the cap); Reset one to load another ROM")
+	}
+	nextMachine++
+	b := &Box{
+		ID:      strconv.FormatUint(nextMachine, 10),
+		Owner:   who,
+		Created: height(),
+	}
+	boot(b, r, who)
+	r.Plays++
+	machines.Set(key(b.ID), b)
+	byOwner.Set(who.String(), append(ids, b.ID))
+	latest = b.ID
+	return b.ID
+}
+
+// Press holds key (0-15) down on machine id for a hold window of
+// min(cycles, 6 frames), releases it, and runs the rest of the batch:
+// cycles CHIP-8 cycles in one transaction (1 to MaxCycles). Owner only.
+// A key the program reaches FX0A for completes on release; a key pressed
+// while the program is busy stays visible to EX9E/EXA1 polls for the whole
+// hold. On a Halted or Trapped machine nothing changes: Reset it first.
+func Press(cur realm, id string, key, cycles int) {
+	who := caller(cur)
+	b := mustBox(id)
+	mustOwn(b, who)
+	if key < 0 || key > 15 {
+		panic("crowdpad: key must be 0-15 (hex keypad 0-F), got " + strconv.Itoa(key))
+	}
+	checkCycles(cycles)
+	if stopped(b) {
+		return
+	}
+	b.Prev = b.M.FB
+	used, st := b.M.Press(uint8(key), int64(cycles))
+	touch(b, who, used, st)
+}
+
+// Run advances machine id by up to cycles cycles with no key held (1 to
+// MaxCycles). Owner only. Use it to resume after OUT OF FUEL.
+func Run(cur realm, id string, cycles int) {
+	who := caller(cur)
+	b := mustBox(id)
+	mustOwn(b, who)
+	checkCycles(cycles)
+	if stopped(b) {
+		return
+	}
+	b.Prev = b.M.FB
+	used, st := b.M.Run(int64(cycles))
+	touch(b, who, used, st)
+}
+
+// Reset reloads machine id in place: the same ROM when romID is "", or ROM
+// romID. It zeroes the afterglow, the move count, the fork lineage and the
+// key echo, reseeds CXNN from the ROM it loads, and boots like New. Owner
+// only; no new deposit.
+func Reset(cur realm, id, romID string) {
+	who := caller(cur)
+	b := mustBox(id)
+	mustOwn(b, who)
+	if romID == "" {
+		romID = b.RomID
+	}
+	r := mustRom(romID)
+	if r.Hidden && romID != b.RomID {
+		panic("crowdpad: ROM " + r.ID + " is hidden by the admin")
+	}
+	b.Moves = 0
+	b.Forks = 0
+	b.ForkedFrom = ""
+	b.Scored = false
+	boot(b, r, who)
+	latest = b.ID
+}
+
+// Fork copies machine id, exactly as it stands (memory, registers, screen,
+// timers, CXNN state, afterglow and move count), into a machine the caller
+// owns: a new one when into is "" (counts toward the cap of 4), or over one
+// of the caller's own machines when into is its id (no new deposit). Anyone
+// may fork any machine. The fork's frame hash equals the source's. Returns
+// the id of the fork.
+func Fork(cur realm, id, into string) string {
+	who := caller(cur)
+	src := mustBox(id)
+	var dst *Box
+	if into == "" {
+		ids := ownerIDs(who)
+		if len(ids) >= MaxMachinesPerAddress {
+			panic("crowdpad: " + who.String() + " already owns " + strconv.Itoa(len(ids)) +
+				" machines (the cap); fork over one of them with into=<its id>")
+		}
+		nextMachine++
+		dst = &Box{ID: strconv.FormatUint(nextMachine, 10), Owner: who}
+		machines.Set(key(dst.ID), dst)
+		byOwner.Set(who.String(), append(ids, dst.ID))
+	} else {
+		if into == id {
+			panic("crowdpad: cannot fork machine " + id + " over itself")
+		}
+		dst = mustBox(into)
+		mustOwn(dst, who)
+	}
+	dst.RomID = src.RomID
+	dst.M = src.M.Fork()
+	dst.Prev = src.Prev
+	dst.Created = height()
+	dst.LastTx = height()
+	dst.LastBy = who
+	dst.LastUsed = 0
+	dst.LastStatus = src.LastStatus
+	dst.Moves = src.Moves
+	dst.Forks = 0
+	dst.ForkedFrom = src.ID
+	dst.Scored = false
+	src.Forks++
+	latest = dst.ID
+	return dst.ID
+}
+
+// boot loads r into b, clears its history and runs the first batch.
+func boot(b *Box, r *Rom, who address) {
+	q, err := chip8.Profile(r.Profile)
+	if err != nil {
+		panic("crowdpad: " + err.Error())
+	}
+	if err := b.M.Load(r.Bytes, q, 0); err != nil {
+		panic("crowdpad: " + err.Error())
+	}
+	b.RomID = r.ID
+	b.Prev = [chip8.Height]uint64{}
+	used, st := b.M.Run(defaultCycles)
+	b.LastTx = height()
+	b.LastBy = who
+	b.LastUsed = used
+	b.LastStatus = st
+}
+
+func checkCycles(n int) {
+	if n < 1 || n > maxCycles {
+		panic("crowdpad: cycles must be 1-" + strconv.Itoa(maxCycles) + " (default " +
+			strconv.Itoa(defaultCycles) + "), got " + strconv.Itoa(n))
+	}
+}
+
+// stopped reports a Halted or Trapped machine: Press and Run leave it as is.
+func stopped(b *Box) bool {
+	return b.M.State == chip8.Halted || b.M.State == chip8.Trapped
+}
+
+func touch(b *Box, who address, used int64, st chip8.Status) {
+	b.LastTx = height()
+	b.LastBy = who
+	b.LastUsed = used
+	b.LastStatus = st
+	b.Moves++
+	latest = b.ID
+}
