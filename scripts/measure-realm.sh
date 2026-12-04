@@ -8,7 +8,8 @@
 #   Run(title, 340) · Fork(maze machine) by player2 · Press(cycles=1)
 #   worst case: Upload "drawwall" (octo profile, so no display wait: I=font 0, then 700 x D01F, a
 #   15-row draw wrapping at the edges, then a jump back to the first draw), New, Run n = 10, 100, 340,
-#   700: every cycle after the first is a full wrapping draw, the costliest fuel unit (P1a ladder).
+#   300, 700: every cycle after the first is a full wrapping draw, the costliest fuel unit (P1a ladder);
+#   then Hide the probe ROM so it never appears in the gallery.
 set -euo pipefail
 NET=${1:?net}; CH=${2:?channel}
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -57,5 +58,7 @@ wall="a050$(printf 'd01f%.0s' $(seq 1 700))1202"
 dl=$("$GNOKEY" query vm/qeval -data "$RPATH.RomByHash(\"$(printf '%s' "$wall" | xxd -r -p | shasum -a 256 | cut -d' ' -f1)\")" -remote "$RPC" 2>&1 | grep -o '"[0-9]\+"' | tr -d '"' || true)
 [ -n "$dl" ] || dl=$(call upload-drawwall $D Upload "drawwall (gas probe)" "the Crowdpad authors" "CC0-1.0" octo "" "$wall")
 w=$(call new-drawwall $D New "$dl")
-for c in 10 100 340 700; do call run-drawwall-$c $D Run "$w" $c >/dev/null; done
+for c in 10 100 300 340 700; do call run-drawwall-$c $D Run "$w" $c >/dev/null; done
+# The probe is admin-uploaded (so reviewed); delist it so it never shows on the judged pages.
+call hide-drawwall $D Hide "$dl" true >/dev/null
 cut -f1,3,5,6 "$tsv" | column -t

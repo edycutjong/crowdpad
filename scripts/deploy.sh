@@ -44,7 +44,7 @@ printf 'module = "%s"\ngno = "0.9"\n' "$PPATH" > "$stage/p/gnomod.toml"
 printf 'module = "%s"\ngno = "0.9"\n' "$RPATH" > "$stage/r/gnomod.toml"
 sed -i.bak "s#\"$SRCP\"#\"$PPATH\"#" "$stage"/r/*.gno && rm -f "$stage"/r/*.bak
 grep -q "\"$PPATH\"" "$stage"/r/*.gno || { echo "import rewrite failed" >&2; exit 1; }
-{ echo "# commit $(git -C "$root" rev-parse HEAD)$(git -C "$root" diff --quiet -- p/chip8 r/crowdpad || echo ' +uncommitted changes')"
+{ echo "# commit $(git -C "$root" rev-parse HEAD)$([ -z "$(git -C "$root" status --porcelain -- p/chip8 r/crowdpad)" ] || echo ' +uncommitted changes')"
   echo "# source (repo) hashes:"; (cd "$root" && shasum -a 256 p/chip8/*.gno r/crowdpad/*.gno | grep -v _test.gno)
   echo "# staged hashes (the chip8 import path rewritten to $PPATH):"; (cd "$stage" && shasum -a 256 p/*.gno r/*.gno)
 } > "$out/staged-sha256.txt"
@@ -54,7 +54,7 @@ tx() { # tx <label> <gnokey maketx args...>
   echo "# $(date -u +%FT%TZ) gnokey maketx $*" > "$out/$label.txt"
   "$GNOKEY" maketx "$@" -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin \
     -home "$GNOHOME" "$KEY" < "$GNOHOME/.password" 2>&1 | grep -v rthc_ >> "$out/$label.txt" || true
-  grep -E 'GAS USED|STORAGE|HEIGHT|TX HASH|EVENTS|Error|error' "$out/$label.txt" | head -8 | sed "s/^/  $label: /"
+  grep -E 'GAS USED|STORAGE|HEIGHT|TX HASH|EVENTS|Error|error' "$out/$label.txt" | head -8 | sed "s/^/  $label: /" || true
   if grep -q 'Error =--' "$out/$label.txt" || ! grep -q '^OK!' "$out/$label.txt"; then
     echo "FAILED: $label (see $out/$label.txt)" >&2; exit 1
   fi

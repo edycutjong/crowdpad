@@ -108,11 +108,17 @@ func Reset(cur realm, id, romID string) {
 // timers, CXNN state, afterglow and move count), into a machine the caller
 // owns: a new one when into is "" (counts toward the cap of 4), or over one
 // of the caller's own machines when into is its id (no new deposit). Anyone
-// may fork any machine. The fork's frame hash equals the source's. Returns
+// may fork any machine running a reviewed ROM (an unreviewed ROM's machines
+// only by its uploader). The fork's frame hash equals the source's. Returns
 // the id of the fork.
 func Fork(cur realm, id, into string) string {
 	who := caller(cur)
 	src := mustBox(id)
+	r := mustRom(src.RomID)
+	if r.Hidden {
+		panic("crowdpad: ROM " + r.ID + " is hidden by the admin; its machines cannot be forked")
+	}
+	mustRunnable(r, who)
 	var dst *Box
 	if into == "" {
 		ids := ownerIDs(who)

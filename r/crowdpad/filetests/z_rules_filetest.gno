@@ -54,6 +54,7 @@ func main(cur realm) {
 	own := crowdpad.New(cross(cur), inj)
 	testing.SetRealm(testing.NewUserRealm(bob))
 	println(fails(func() { crowdpad.New(cross(cur), inj) }))
+	println(fails(func() { crowdpad.Fork(cross(cur), own, "") }))
 	println(fails(func() { crowdpad.Upload(cross(cur), "a\u202Eb", "me", "MIT", "", "", "6001") }))
 	println(fails(func() { crowdpad.Upload(cross(cur), "ok", "me", "MIT", "", "2:\u200Bx", "6001") }))
 
@@ -87,11 +88,20 @@ func main(cur realm) {
 	crowdpad.Fork(cross(cur), m, f)
 	crowdpad.Fork(cross(cur), m, f)
 	println(strings.Contains(crowdpad.Render("m/"+m), "2 forks"))
+
+	// A hidden ROM's machines keep running for their owner but cannot be forked.
+	testing.SetRealm(testing.NewUserRealm(adm))
+	crowdpad.Hide(cross(cur), maze, true)
+	testing.SetRealm(testing.NewUserRealm(alice))
+	crowdpad.Press(cross(cur), m, 8, 300)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	println(fails(func() { crowdpad.Fork(cross(cur), m, "") }))
 	_ = title
 }
 
 // Output:
 // true false
+// crowdpad: ROM 3 is unreviewed: only its uploader can run it until the admin reviews it
 // crowdpad: ROM 3 is unreviewed: only its uploader can run it until the admin reviews it
 // crowdpad: name has an invisible or direction-changing character
 // crowdpad: keyMap label has an invisible or direction-changing character
@@ -101,3 +111,4 @@ func main(cur realm) {
 // false
 // false false true
 // true
+// crowdpad: ROM 2 is hidden by the admin; its machines cannot be forked
