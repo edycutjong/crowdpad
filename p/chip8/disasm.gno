@@ -1,7 +1,5 @@
 package chip8
 
-// Opcodes lists the 35 CHIP-8 opcode patterns this package executes, in
-// the conventional order. 0NNN is decoded and refused (FaultMachineCode).
 var opcodes = [35]string{
 	"0NNN", "00E0", "00EE", "1NNN", "2NNN", "3XNN", "4XNN", "5XY0", "6XNN", "7XNN",
 	"8XY0", "8XY1", "8XY2", "8XY3", "8XY4", "8XY5", "8XY6", "8XY7", "8XYE", "9XY0",
@@ -9,7 +7,9 @@ var opcodes = [35]string{
 	"FX1E", "FX29", "FX33", "FX55", "FX65",
 }
 
-// Opcodes returns the 35 opcode patterns (a fresh copy).
+// Opcodes returns the 35 CHIP-8 opcode patterns this package decodes, in
+// the conventional order (a fresh copy). 0NNN is decoded and refused with
+// FaultMachineCode, as Octo does; the other 34 execute.
 func Opcodes() []string {
 	out := make([]string, len(opcodes))
 	copy(out, opcodes[:])

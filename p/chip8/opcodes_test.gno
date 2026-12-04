@@ -6,9 +6,11 @@ import (
 )
 
 // The opcode table. Every case loads prog at 0x200, runs setup, then
-// Step(n) (n = 0 means 1), and checks the machine. The first instruction of
-// prog (at 0x200) must belong to the opcode pattern in `op`; TestOpcodeCoverage checks
-// that with Class() and that every one of the 35 patterns has >= 2 cases.
+// Step(n) (n = 0 means 1), and checks the machine. runCase refuses a case
+// whose instruction at 0x200 is not of the pattern in `op` (via Class), and
+// TestOpcodeCoverage checks that every one of the 35 patterns has >= 2
+// cases. One FX0A case starts in the wait state with PC already past the
+// FX0A at 0x200, to test how Step resumes it.
 
 type opCase struct {
 	op    string               // pattern under test, e.g. "8XY4"
@@ -299,15 +301,31 @@ var opTable = []opCase{
 		m.Mem[0x300] = 0xFF
 		m.V[0] = 60
 	},
-		want: func(m *Machine, u int64, st Status) string { return eq("row0", int(m.FB[0]&0xFFFFFFFF), 0x0000000F) }},
+		want: func(m *Machine, u int64, st Status) string { return rowIs(m, 0, 0x000000000000000F) }},
+	{op: "DXYN", name: "x = 56 fits exactly, nothing clipped or wrapped", prog: prog(0xD011), setup: func(m *Machine) {
+		m.I = 0x300
+		m.Mem[0x300] = 0xFF
+		m.V[0] = 56
+	},
+		want: func(m *Machine, u int64, st Status) string { return rowIs(m, 0, 0x00000000000000FF) }},
+	{op: "DXYN", name: "vip at x = 63 keeps one pixel", prog: prog(0xD011), setup: func(m *Machine) {
+		m.I = 0x300
+		m.Mem[0x300] = 0xFF
+		m.V[0] = 63
+	},
+		want: func(m *Machine, u int64, st Status) string { return rowIs(m, 0, 0x0000000000000001) }},
+	{op: "DXYN", name: "octo at x = 63 wraps seven pixels", prog: prog(0xD011), prof: "octo", setup: func(m *Machine) {
+		m.I = 0x300
+		m.Mem[0x300] = 0xFF
+		m.V[0] = 63
+	},
+		want: func(m *Machine, u int64, st Status) string { return rowIs(m, 0, -0x01FFFFFFFFFFFFFF) }},
 	{op: "DXYN", name: "octo wraps at the right edge", prog: prog(0xD011), prof: "octo", setup: func(m *Machine) {
 		m.I = 0x300
 		m.Mem[0x300] = 0xFF
 		m.V[0] = 60
 	},
-		want: func(m *Machine, u int64, st Status) string {
-			return first(eq("row0 low", int(m.FB[0]&0xFF), 0x0F), eq("row0 high", int(m.FB[0]>>56), 0xF0))
-		}},
+		want: func(m *Machine, u int64, st Status) string { return rowIs(m, 0, -0x0FFFFFFFFFFFFFF1) }},
 	{op: "DXYN", name: "vip clips at the bottom", prog: prog(0xD015), setup: func(m *Machine) {
 		m.I = FontAddr
 		m.V[1] = 30
@@ -422,6 +440,16 @@ var opTable = []opCase{
 		}},
 }
 
+// rowIs compares a whole framebuffer row. want is the row's bits as an
+// int64 (negative when column 0 is lit), so cases can be written as literals.
+func rowIs(m *Machine, r int, want int64) string {
+	if m.FB[r] == uint64(want) {
+		return ""
+	}
+	return "row " + strconv.Itoa(r) + " = " + Hex4(uint16(m.FB[r]>>48)) + Hex4(uint16(m.FB[r]>>32)) + Hex4(uint16(m.FB[r]>>16)) + Hex4(uint16(m.FB[r])) +
+		", want " + Hex4(uint16(uint64(want)>>48)) + Hex4(uint16(uint64(want)>>32)) + Hex4(uint16(uint64(want)>>16)) + Hex4(uint16(uint64(want)))
+}
+
 func chkPix(m *Machine, x, y int, lit bool) string {
 	if m.Pixel(x, y) == lit {
 		return ""
@@ -473,8 +501,10 @@ func TestOpcodeTable(t *testing.T) {
 	}
 }
 
-// TestOpcodeCoverage proves the count: each of the 35 patterns has >= 2
-// table cases, and no case is filed under a pattern it does not execute.
+// TestOpcodeCoverage proves the count: the pattern list has exactly 35
+// distinct entries, each has >= 2 table cases, and no case names a pattern
+// outside the list. (runCase separately rejects a case whose instruction at
+// 0x200 does not match its pattern.)
 func TestOpcodeCoverage(t *testing.T) {
 	ops := Opcodes()
 	if len(ops) != 35 {

@@ -6,8 +6,8 @@ commands below (gno built from commit `296f29ac3`, the version Onyx runs;
 
 | File | Command | What it shows |
 |---|---|---|
-| `gno-test.log` | `gno test -v ./p/chip8` | 20/20 tests pass under GnoVM, incl. the opcode table (94 cases, every one of the 35 opcodes has at least 2) |
-| `go-test.log` | `scripts/gomirror.sh`, then `go test -v` in the mirror | the same 20 tests pass under Go on byte-identical source |
+| `gno-test.log` | `gno test -v ./p/chip8` | 21/21 tests pass under GnoVM, incl. the opcode table (97 cases; each of the 35 opcode patterns has at least 2; 0NNN is decoded and refused, as in Octo, so its cases test the trap) |
+| `go-test.log` | `scripts/gomirror.sh`, then `go test -v` in the mirror | the same 21 tests pass under Go, on source identical apart from a one-line generated header |
 | `mutation.log` | `scripts/mutate.sh` | 24 deliberate bugs (carry, borrow, shifts, clipping, wrap, collision, RNG, timers, display wait, key latch, snapshot, SVG), each one applied alone: all 24 make the suite fail |
 | `gas-vm-raw.log`, `gas-vm.tsv` | `gno test -v ./bench/gas`, then `bench/gas/ladder.py` | GnoVM gas per fuel unit for 27 opcode classes, after optimisation |
 | `gas-vm-before-opt*.{log,tsv}` | same, with the `p/chip8` code of commit `b09c4b9` | the same ladder before the hot-loop and `draw` optimisation |

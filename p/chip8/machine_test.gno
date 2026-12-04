@@ -83,9 +83,10 @@ func TestRomSeed(t *testing.T) {
 	if m.Seed != 1 {
 		t.Errorf("seed not taken from New: %x", m.Seed)
 	}
-	z, _ := New(prog(0xC1FF), mustProfile("vip"), 0)
-	if z.Seed == 0 {
-		t.Error("seed 0 kept: xorshift would draw 0 forever")
+	// seed 0 means "derive it from the ROM", so every New of a ROM matches.
+	z, _ := New(prog(0x1200), mustProfile("vip"), 0)
+	if z.Seed != 0x08da7c45cb204377 {
+		t.Errorf("seed 0 did not derive RomSeed: %x", z.Seed)
 	}
 }
 
@@ -276,6 +277,27 @@ func TestHoldWindow(t *testing.T) {
 	m.Run(10)
 	if m.LastKey != NoKey || m.KeyRead || m.Keys != 0 {
 		t.Errorf("Run kept the key echo: LastKey %d KeyRead %v", m.LastKey, m.KeyRead)
+	}
+}
+
+func TestFork(t *testing.T) {
+	code := prog(0xC10F, 0xF129, 0xD015, 0xE19E, 0x1200)
+	m, _ := New(code, mustProfile("vip"), 0)
+	m.V[1] = 0
+	m.Press(5, 37)
+	m.Keys = 1 << 5 // simulate a key still down
+	f := m.Fork()
+	if f.LastKey != NoKey || f.KeyRead || f.Keys != 0 {
+		t.Errorf("fork inherited the key echo: LastKey %d KeyRead %v Keys %x", f.LastKey, f.KeyRead, f.Keys)
+	}
+	if f.FrameHash() != m.FrameHash() || f.Seed != m.Seed || f.Cycle != m.Cycle || f.Mem != m.Mem {
+		t.Error("fork does not match its source")
+	}
+	m.Keys = 0
+	m.Run(300)
+	f.Run(300)
+	if string(f.Snapshot()) != string(m.Snapshot()) {
+		t.Error("fork and source diverged on the same input")
 	}
 }
 
@@ -513,6 +535,8 @@ func TestRestoreRejects(t *testing.T) {
 		return b
 	}
 	spOff := 1 + MemSize + 16 + 4 + StackDepth*2
+	pcOff := 1 + MemSize + 16 + 2
+	seedOff := spOff + 3 + Height*8 + 2 + 2 + 8 + 4
 	tail := SnapshotSize - 1 - 2 // flags byte offset
 	cases := map[string][]byte{
 		"short":            good[:len(good)-1],
@@ -521,6 +545,9 @@ func TestRestoreRejects(t *testing.T) {
 		"flags":            mutate(tail, 0x40),
 		"CyclesPerFrame 0": append(append([]byte{}, good[:SnapshotSize-2]...), 0, 0),
 		"state 7":          mutate(SnapshotSize-3-2-1-1, 7),
+		"PC 0x1200":        mutate(pcOff, 0x12),
+		"stack 0xF000":     mutate(pcOff+2, 0xF0),
+		"seed 0":           zeroSeed(good, seedOff),
 	}
 	for name, b := range cases {
 		target := boot(prog(0x6107), mustProfile("octo"))
@@ -532,6 +559,15 @@ func TestRestoreRejects(t *testing.T) {
 			t.Errorf("%s: machine changed on a rejected restore", name)
 		}
 	}
+}
+
+func zeroSeed(good []byte, off int) []byte {
+	b := make([]byte, len(good))
+	copy(b, good)
+	for i := 0; i < 8; i++ {
+		b[off+i] = 0
+	}
+	return b
 }
 
 // TestGoldenWorkload pins the exact end state of a fixed program under both

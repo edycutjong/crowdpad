@@ -1,43 +1,46 @@
-# gno test -v ./p/chip8  (gno @ 296f29ac3, Onyx v1.8.1-rc.1)  2026-12-04T21:58:04Z
+# gno test -v ./p/chip8  (gno @ 296f29ac3, Onyx v1.8.1-rc.1)  2026-12-04T22:04:07Z
 === RUN   TestProfiles
 --- PASS: TestProfiles (0.00s)
 --- GAS:  743399
 === RUN   TestLoad
 --- PASS: TestLoad (0.00s)
---- GAS:  815399
+--- GAS:  817268
 === RUN   TestRomSeed
 --- PASS: TestRomSeed (0.00s)
---- GAS:  490923
+--- GAS:  512861
 === RUN   TestCXNNDeterministic
 --- PASS: TestCXNNDeterministic (0.00s)
---- GAS:  789634
+--- GAS:  791503
 === RUN   TestTimers
 --- PASS: TestTimers (0.00s)
---- GAS:  22741776
+--- GAS:  22743022
 === RUN   TestDisplayWait
 --- PASS: TestDisplayWait (0.00s)
---- GAS:  4401978
+--- GAS:  4405093
 === RUN   TestFuelNeverOvershot
 --- PASS: TestFuelNeverOvershot (0.01s)
---- GAS:  33843340
+--- GAS:  33848324
 === RUN   TestPressFX0A
 --- PASS: TestPressFX0A (0.00s)
---- GAS:  2887392
+--- GAS:  2894302
 === RUN   TestSetKeyLatch
 --- PASS: TestSetKeyLatch (0.00s)
---- GAS:  549854
+--- GAS:  550477
 === RUN   TestHoldWindow
 --- PASS: TestHoldWindow (0.00s)
---- GAS:  16941996
+--- GAS:  16946220
+=== RUN   TestFork
+--- PASS: TestFork (0.00s)
+--- GAS:  14565151
 === RUN   TestStickyStops
 --- PASS: TestStickyStops (0.00s)
---- GAS:  532129
+--- GAS:  533375
 === RUN   TestUnknownOpcodesTrap
 --- PASS: TestUnknownOpcodesTrap (0.00s)
---- GAS:  2378060
+--- GAS:  2391143
 === RUN   TestFrameHash
 --- PASS: TestFrameHash (0.00s)
---- GAS:  1911936
+--- GAS:  1912559
 === RUN   TestSVG
 --- PASS: TestSVG (0.02s)
 --- GAS:  81205894
@@ -45,19 +48,19 @@
 --- PASS: TestDisasm (0.00s)
 --- GAS:  1945261
 === RUN   TestSnapshotRoundTrip
---- PASS: TestSnapshotRoundTrip (0.22s)
---- GAS:  750474743
+--- PASS: TestSnapshotRoundTrip (0.23s)
+--- GAS:  750977977
 === RUN   TestRestoreRejects
 --- PASS: TestRestoreRejects (0.00s)
---- GAS:  14129453
+--- GAS:  21192807
 === RUN   TestGoldenWorkload
---- PASS: TestGoldenWorkload (0.07s)
---- GAS:  241164611
+--- PASS: TestGoldenWorkload (0.08s)
+--- GAS:  241165857
 === RUN   TestOpcodeTable
 --- PASS: TestOpcodeTable (0.00s)
---- GAS:  14863999
+--- GAS:  15271922
 === RUN   TestOpcodeCoverage
-opcode table: 94 cases over 35 opcodes, min 2 per opcode
+opcode table: 97 cases over 35 opcodes, min 2 per opcode
 --- PASS: TestOpcodeCoverage (0.00s)
---- GAS:  1367308
-ok      ./p/chip8 	1.14s
+--- GAS:  1378138
+ok      ./p/chip8 	1.22s

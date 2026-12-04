@@ -1,164 +1,164 @@
-# gno test -v ./bench/gas  (gno @ 296f29ac3, Onyx v1.8.1-rc.1)  2026-12-04T21:57:56Z
+# gno test -v ./bench/gas  (gno @ 296f29ac3, Onyx v1.8.1-rc.1)  2026-12-04T22:04:15Z
 === RUN   TestGas_00E0_500
 --- PASS: TestGas_00E0_500 (0.00s)
---- GAS:  8955356
+--- GAS:  8955979
 === RUN   TestGas_00E0_5500
 --- PASS: TestGas_00E0_5500 (0.03s)
---- GAS:  94515684
+--- GAS:  94516307
 === RUN   TestGas_1NNN_500
 --- PASS: TestGas_1NNN_500 (0.00s)
---- GAS:  9936374
+--- GAS:  9936997
 === RUN   TestGas_1NNN_5500
 --- PASS: TestGas_1NNN_5500 (0.03s)
---- GAS:  105290898
+--- GAS:  105291521
 === RUN   TestGas_2NNN_00EE_500
 --- PASS: TestGas_2NNN_00EE_500 (0.00s)
---- GAS:  9707630
+--- GAS:  9708253
 === RUN   TestGas_2NNN_00EE_5500
 --- PASS: TestGas_2NNN_00EE_5500 (0.03s)
---- GAS:  102715854
+--- GAS:  102716477
 === RUN   TestGas_3XNN_500
 --- PASS: TestGas_3XNN_500 (0.00s)
---- GAS:  9128188
+--- GAS:  9128811
 === RUN   TestGas_3XNN_5500
 --- PASS: TestGas_3XNN_5500 (0.02s)
---- GAS:  96414020
+--- GAS:  96414643
 === RUN   TestGas_6XNN_500
 --- PASS: TestGas_6XNN_500 (0.00s)
---- GAS:  9339809
+--- GAS:  9340432
 === RUN   TestGas_6XNN_5500
 --- PASS: TestGas_6XNN_5500 (0.03s)
---- GAS:  98738403
+--- GAS:  98739026
 === RUN   TestGas_7XNN_500
 --- PASS: TestGas_7XNN_500 (0.00s)
---- GAS:  9438009
+--- GAS:  9438632
 === RUN   TestGas_7XNN_5500
 --- PASS: TestGas_7XNN_5500 (0.03s)
---- GAS:  99817003
+--- GAS:  99817626
 === RUN   TestGas_8XY1_500
 --- PASS: TestGas_8XY1_500 (0.00s)
---- GAS:  13087612
+--- GAS:  13088235
 === RUN   TestGas_8XY1_5500
---- PASS: TestGas_8XY1_5500 (0.04s)
---- GAS:  139903172
+--- PASS: TestGas_8XY1_5500 (0.05s)
+--- GAS:  139903795
 === RUN   TestGas_8XY4_500
 --- PASS: TestGas_8XY4_500 (0.00s)
---- GAS:  14157010
+--- GAS:  14157633
 === RUN   TestGas_8XY4_5500
---- PASS: TestGas_8XY4_5500 (0.05s)
---- GAS:  151649126
+--- PASS: TestGas_8XY4_5500 (0.04s)
+--- GAS:  151649749
 === RUN   TestGas_8XY5_500
 --- PASS: TestGas_8XY5_500 (0.00s)
---- GAS:  14133442
+--- GAS:  14134065
 === RUN   TestGas_8XY5_5500
 --- PASS: TestGas_8XY5_5500 (0.04s)
---- GAS:  151390262
+--- GAS:  151390885
 === RUN   TestGas_8XY6_500
 --- PASS: TestGas_8XY6_500 (0.00s)
---- GAS:  14226241
+--- GAS:  14226864
 === RUN   TestGas_8XY6_5500
 --- PASS: TestGas_8XY6_5500 (0.04s)
---- GAS:  152409539
+--- GAS:  152410162
 === RUN   TestGas_8XYE_500
 --- PASS: TestGas_8XYE_500 (0.00s)
---- GAS:  14503656
+--- GAS:  14504279
 === RUN   TestGas_8XYE_5500
 --- PASS: TestGas_8XYE_5500 (0.04s)
---- GAS:  155456584
+--- GAS:  155457207
 === RUN   TestGas_9XY0_500
 --- PASS: TestGas_9XY0_500 (0.00s)
---- GAS:  10588913
+--- GAS:  10589536
 === RUN   TestGas_9XY0_5500
 --- PASS: TestGas_9XY0_5500 (0.03s)
---- GAS:  112458195
+--- GAS:  112458818
 === RUN   TestGas_ANNN_500
 --- PASS: TestGas_ANNN_500 (0.00s)
---- GAS:  9751758
+--- GAS:  9752381
 === RUN   TestGas_ANNN_5500
 --- PASS: TestGas_ANNN_5500 (0.03s)
---- GAS:  103263130
+--- GAS:  103263753
 === RUN   TestGas_BNNN_500
 --- PASS: TestGas_BNNN_500 (0.00s)
---- GAS:  12243092
+--- GAS:  12243715
 === RUN   TestGas_BNNN_5500
 --- PASS: TestGas_BNNN_5500 (0.04s)
---- GAS:  130627212
+--- GAS:  130627835
 === RUN   TestGas_CXNN_500
 --- PASS: TestGas_CXNN_500 (0.00s)
---- GAS:  11784007
+--- GAS:  11784630
 === RUN   TestGas_CXNN_5500
 --- PASS: TestGas_CXNN_5500 (0.04s)
---- GAS:  125584757
+--- GAS:  125585380
 === RUN   TestGas_DXYN_15_vip_500
 --- PASS: TestGas_DXYN_15_vip_500 (0.00s)
---- GAS:  5520041
+--- GAS:  5520664
 === RUN   TestGas_DXYN_15_vip_5500
 --- PASS: TestGas_DXYN_15_vip_5500 (0.01s)
---- GAS:  56357115
+--- GAS:  56357738
 === RUN   TestGas_DXYN_15_octo_wrap_500
---- PASS: TestGas_DXYN_15_octo_wrap_500 (0.02s)
---- GAS:  65928007
+--- PASS: TestGas_DXYN_15_octo_wrap_500 (0.01s)
+--- GAS:  65928630
 === RUN   TestGas_DXYN_15_octo_wrap_5500
---- PASS: TestGas_DXYN_15_octo_wrap_5500 (0.22s)
---- GAS:  723743391
+--- PASS: TestGas_DXYN_15_octo_wrap_5500 (0.23s)
+--- GAS:  723744014
 === RUN   TestGas_EX9E_500
 --- PASS: TestGas_EX9E_500 (0.00s)
---- GAS:  12202339
+--- GAS:  12202962
 === RUN   TestGas_EX9E_5500
---- PASS: TestGas_EX9E_5500 (0.04s)
---- GAS:  130179593
+--- PASS: TestGas_EX9E_5500 (0.03s)
+--- GAS:  130180216
 === RUN   TestGas_EXA1_500
 --- PASS: TestGas_EXA1_500 (0.00s)
---- GAS:  12923239
+--- GAS:  12923862
 === RUN   TestGas_EXA1_5500
 --- PASS: TestGas_EXA1_5500 (0.04s)
---- GAS:  138207563
+--- GAS:  138208186
 === RUN   TestGas_FX07_500
 --- PASS: TestGas_FX07_500 (0.00s)
---- GAS:  12063386
+--- GAS:  12064009
 === RUN   TestGas_FX07_5500
 --- PASS: TestGas_FX07_5500 (0.03s)
---- GAS:  128653374
+--- GAS:  128653997
 === RUN   TestGas_FX15_500
 --- PASS: TestGas_FX15_500 (0.00s)
---- GAS:  12338837
+--- GAS:  12339460
 === RUN   TestGas_FX15_5500
 --- PASS: TestGas_FX15_5500 (0.04s)
---- GAS:  131678847
+--- GAS:  131679470
 === RUN   TestGas_FX18_500
 --- PASS: TestGas_FX18_500 (0.00s)
---- GAS:  12475335
+--- GAS:  12475958
 === RUN   TestGas_FX18_5500
 --- PASS: TestGas_FX18_5500 (0.04s)
---- GAS:  133178101
+--- GAS:  133178724
 === RUN   TestGas_FX1E_500
 --- PASS: TestGas_FX1E_500 (0.00s)
---- GAS:  12763552
+--- GAS:  12764175
 === RUN   TestGas_FX1E_5500
 --- PASS: TestGas_FX1E_5500 (0.04s)
---- GAS:  136343792
+--- GAS:  136344415
 === RUN   TestGas_FX29_500
 --- PASS: TestGas_FX29_500 (0.00s)
---- GAS:  13289413
+--- GAS:  13290036
 === RUN   TestGas_FX29_5500
 --- PASS: TestGas_FX29_5500 (0.04s)
---- GAS:  142119695
+--- GAS:  142120318
 === RUN   TestGas_FX33_500
 --- PASS: TestGas_FX33_500 (0.00s)
---- GAS:  15318238
+--- GAS:  15318861
 === RUN   TestGas_FX33_5500
 --- PASS: TestGas_FX33_5500 (0.05s)
---- GAS:  164516330
+--- GAS:  164516953
 === RUN   TestGas_FX55_X15_500
 --- PASS: TestGas_FX55_X15_500 (0.01s)
---- GAS:  35233400
+--- GAS:  35234023
 === RUN   TestGas_FX55_X15_5500
---- PASS: TestGas_FX55_X15_5500 (0.12s)
---- GAS:  383634544
+--- PASS: TestGas_FX55_X15_5500 (0.11s)
+--- GAS:  383635167
 === RUN   TestGas_FX65_X15_500
 --- PASS: TestGas_FX65_X15_500 (0.01s)
---- GAS:  35369620
+--- GAS:  35370243
 === RUN   TestGas_FX65_X15_5500
 --- PASS: TestGas_FX65_X15_5500 (0.11s)
---- GAS:  385133520
-ok      ./bench/gas 	2.27s
+--- GAS:  385134143
+ok      ./bench/gas 	2.24s

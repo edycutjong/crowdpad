@@ -41,7 +41,9 @@ const (
 	Running Status = iota
 	// WaitingKey: FX0A is waiting for a key press and release. No cycles burn while waiting.
 	WaitingKey
-	// Halted: the program jumped to its own address (the CHIP-8 "stop" idiom). Sticky.
+	// Halted: a jump (1NNN, or BNNN after adding the register) landed on its own
+	// address, the CHIP-8 "stop" idiom: nothing but the timers could ever change
+	// again. Sticky.
 	Halted
 	// Trapped: the program hit an instruction this machine refuses to run. Sticky; see Fault.
 	Trapped
@@ -73,7 +75,9 @@ const (
 	// FaultMachineCode: 0NNN asks the COSMAC VIP to run native 1802 code, which no
 	// interpreter can do. Octo refuses it the same way ("machine code is not supported").
 	FaultMachineCode
-	// FaultUnknownOpcode: not one of the 35 CHIP-8 opcodes (SCHIP and XO-CHIP opcodes land here).
+	// FaultUnknownOpcode: not one of the 35 CHIP-8 opcodes. SCHIP and XO-CHIP
+	// opcodes land here, except their 00xx ones, which decode as 0NNN and trap
+	// with FaultMachineCode.
 	FaultUnknownOpcode
 	// FaultStackOverflow: 2NNN with all StackDepth slots in use.
 	FaultStackOverflow
@@ -159,7 +163,8 @@ func RomSeed(rom []byte) uint64 {
 	return s
 }
 
-// New returns a machine with rom loaded, ready to Step.
+// New returns a machine with rom loaded, ready to Step. seed is the CXNN
+// generator state; pass 0 to use RomSeed(rom), the per-ROM default.
 func New(rom []byte, q Quirks, seed uint64) (*Machine, error) {
 	m := &Machine{}
 	if err := m.Load(rom, q, seed); err != nil {
@@ -169,7 +174,8 @@ func New(rom []byte, q Quirks, seed uint64) (*Machine, error) {
 }
 
 // Load resets m in place: memory cleared, font and rom loaded, registers,
-// timers, screen, keys and stop state zeroed, PC at RomAddr.
+// timers, screen, keys and stop state zeroed, PC at RomAddr. seed 0 means
+// RomSeed(rom).
 func (m *Machine) Load(rom []byte, q Quirks, seed uint64) error {
 	if len(rom) == 0 {
 		return errors.New("chip8: empty ROM")
@@ -188,7 +194,10 @@ func (m *Machine) Load(rom []byte, q Quirks, seed uint64) error {
 	m.WaitKey = NoKey
 	m.LastKey = NoKey
 	if seed == 0 {
-		seed = seedFallback
+		seed = RomSeed(rom)
+	}
+	if seed == 0 {
+		seed = seedFallback // xorshift64 must not start at 0
 	}
 	m.Seed = seed
 	m.Q = q
@@ -252,6 +261,9 @@ func (m *Machine) Press(k uint8, n int64) (int64, Status) {
 		hold = n
 	}
 	m.Keys = 0
+	if m.Wait >= 0 {
+		m.WaitKey = NoKey
+	}
 	m.SetKey(k, true)
 	used, st := m.Step(hold)
 	m.SetKey(k, false)
@@ -271,6 +283,20 @@ func (m *Machine) Run(n int64) (int64, Status) {
 		m.WaitKey = NoKey
 	}
 	return m.Step(n)
+}
+
+// Fork returns a copy of m for a new owner: the same memory, registers,
+// screen, clock and CXNN state, so the fork's next frames match what m would
+// draw, but without m's key echo (LastKey, KeyRead) or held keys.
+func (m *Machine) Fork() Machine {
+	c := *m
+	c.LastKey = NoKey
+	c.KeyRead = false
+	c.Keys = 0
+	if c.Wait >= 0 {
+		c.WaitKey = NoKey
+	}
+	return c
 }
 
 // advance moves the virtual clock forward n cycles and ticks the timers once

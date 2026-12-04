@@ -18,24 +18,27 @@ import "errors"
 //
 // vip = the original COSMAC VIP interpreter. Values: Octo's "chip8"
 // compatibility preset (github.com/JohnEarnest/Octo, commit 76f816c,
-// js/tool-options.js line 9). The six behaviours are the ones the quirks ROM
-// of Timendus chip8-test-suite checks for its CHIP-8 target (commit 29996e2,
-// README.md lines 353-384, which link the COSMAC VIP write-ups of Laurence
-// Scotford and Tobias V. Langhoff); that ROM is the independent check of this profile.
+// js/tool-options.js line 9). The six behaviours are described in the
+// Timendus chip8-test-suite README (commit 29996e2, lines 353-384), whose
+// quirks ROM tests them; running that ROM against this profile is the
+// independent conformance check (oracle run, not part of these unit tests).
 //
 // octo = Octo's default "octo" preset for CHIP-8 programs: every Octo quirk
 // flag off (js/tool-options.js line 11; js/emulator.js lines 214-220). Octo
 // names flags after the deviation, so its shiftQuirks=0 means ShiftVY=true,
 // loadStoreQuirks=0 means MemIncI=true, logicQuirks=0 means VFReset=false,
 // clipQuirks=0 means Clipping=false, vBlankQuirks=0 means DisplayWait=false,
-// jumpQuirks=0 means JumpVX=false.
+// jumpQuirks=0 means JumpVX=false. Octo's seventh flag, vfOrderQuirks, is
+// off in every preset; this package matches it with no flag: 8XY4-8XYE
+// always write VF after the result.
 //
 // CyclesPerFrame is a clock setting, not a compatibility flag, and is 10 in
 // both profiles so 600 cycles = 1 s of virtual time (Octo's own default
 // speed is 20 cycles per frame, js/emulator.js line 207).
 //
 // Both profiles run CHIP-8 opcodes only. SCHIP and XO-CHIP are different
-// instruction sets; their opcodes trap with FaultUnknownOpcode.
+// instruction sets; their opcodes trap (00xx ones as FaultMachineCode, the
+// rest as FaultUnknownOpcode).
 type Quirks struct {
 	VFReset        bool
 	MemIncI        bool

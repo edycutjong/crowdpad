@@ -61,6 +61,9 @@ func (m *Machine) Restore(b []byte) error {
 	n.PC, p = get16(b, p)
 	for i := 0; i < StackDepth; i++ {
 		n.Stack[i], p = get16(b, p)
+		if n.Stack[i] > 0x0FFF {
+			return errors.New("chip8: snapshot stack entry above 0xFFF")
+		}
 	}
 	n.SP, n.DT, n.ST = b[p], b[p+1], b[p+2]
 	p += 3
@@ -97,6 +100,10 @@ func (m *Machine) Restore(b []byte) error {
 		return errors.New("chip8: snapshot state out of range")
 	case n.Fault > FaultNotLoaded, (n.Fault != FaultNone) != (n.State == Trapped):
 		return errors.New("chip8: snapshot fault inconsistent with state")
+	case n.PC > 0x0FFF:
+		return errors.New("chip8: snapshot PC above 0xFFF")
+	case n.Seed == 0:
+		return errors.New("chip8: snapshot CXNN seed is 0")
 	case n.Q.CyclesPerFrame == 0:
 		return errors.New("chip8: snapshot CyclesPerFrame is 0")
 	case uint64(n.Idle) >= uint64(n.Q.CyclesPerFrame):
