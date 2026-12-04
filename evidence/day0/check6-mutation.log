@@ -1,0 +1,8 @@
+# mutation: Add8(255,1) carry expected 0 (wrong) — must FAIL
+--- FAIL: TestTable50 (0.00s)
+FAIL add 255+1
+failed: "TestTable50"
+FAIL    . 	0.59s
+FAIL
+FAIL: 0 build errors, 1 test errors
+exit=1

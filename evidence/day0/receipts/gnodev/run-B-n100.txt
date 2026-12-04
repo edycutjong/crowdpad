@@ -1,0 +1,17 @@
+# run-B-n100 · gnodev · 2026-12-04T20:30:07Z
+# gnokey maketx call -pkgpath gno.land/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0 -func Run -args 100 -gas-wanted 200000000 -gas-fee 200000ugnot -chainid dev -remote 127.0.0.1:26657 crowdpad-player2
+Enter password.
+
+
+
+OK!
+GAS WANTED: 200000000
+GAS USED:   7205563
+HEIGHT:     28
+STORAGE DELTA:  45 bytes
+STORAGE FEE:    4500ugnot
+TOTAL TX COST:  204500ugnot
+EVENTS:     [{"bytes_delta":45,"fee_delta":{"denom":"ugnot","amount":4500},"pkg_path":"gno.land/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0"}]
+INFO:       
+TX HASH:    rgNe8Kigvn6U8ExcgdBRrQBJyJehs3nNNaUpohfVqI0=
+# wall_ms 532

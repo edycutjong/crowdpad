@@ -1,0 +1,14 @@
+# press-A-5-100 · gnodev · 2026-12-04T20:30:06Z
+# gnokey maketx call -pkgpath gno.land/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0 -func Press -args 5 -args 100 -gas-wanted 200000000 -gas-fee 200000ugnot -chainid dev -remote 127.0.0.1:26657 crowdpad-deployer
+Enter password.
+
+
+
+OK!
+GAS WANTED: 200000000
+GAS USED:   6357759
+HEIGHT:     24
+EVENTS:     []
+INFO:       
+TX HASH:    8ujTAaSDjYWCaQ7uRrEgu5BsTuveaBGOAnboGXwYh5w=
+# wall_ms 528

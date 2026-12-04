@@ -1,0 +1,10 @@
+# go test -v go version go1.25.6 darwin/arm64 2026-12-04T20:28:42Z
+=== RUN   TestTable50
+--- PASS: TestTable50 (0.00s)
+=== RUN   TestUint8Wrap
+--- PASS: TestUint8Wrap (0.00s)
+PASS
+ok  	day0sanity	0.005s
+real 2.87
+user 9.86
+sys 2.68

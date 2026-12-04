@@ -1,0 +1,7 @@
+# input loop · gnodev · 2026-12-04T20:33:56Z · Press(5,100) via gnokey, then poll gnoweb until the cycle counter moves
+run	before	after	tx_ms	frame_visible_ms	total_ms
+1	300	400	1293	601	1894
+2	400	500	1346	516	1862
+3	500	600	1228	622	1850
+4	600	700	1301	507	1808
+5	700	800	1246	502	1748

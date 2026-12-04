@@ -1,0 +1,11 @@
+# gno test -v (gno @ 296f29ac3, v1.8.1-rc.1) 2026-12-04T20:28:41Z
+=== RUN   TestTable50
+--- PASS: TestTable50 (0.00s)
+--- GAS:  681701
+=== RUN   TestUint8Wrap
+--- PASS: TestUint8Wrap (0.00s)
+--- GAS:  353846
+ok      . 	0.58s
+real 0.62
+user 0.91
+sys 0.07

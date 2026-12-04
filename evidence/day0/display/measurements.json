@@ -1,0 +1,94 @@
+{
+ "pct-svg-desktop": {
+  "img": {
+   "src_prefix": "",
+   "natural": [
+    0,
+    0
+   ],
+   "box": [
+    816,
+    26
+   ]
+  },
+  "pre": null,
+  "docScrollW": 1280,
+  "vw": 1280
+ },
+ "b64-svg-desktop": {
+  "img": {
+   "src_prefix": "data:image/svg+xml;base64,PHN2ZyB4bWxucz",
+   "natural": [
+    640,
+    320
+   ],
+   "box": [
+    642,
+    322
+   ]
+  },
+  "pre": null,
+  "docScrollW": 1280,
+  "vw": 1280
+ },
+ "halfblock-desktop": {
+  "img": null,
+  "pre": {
+   "box": [
+    816,
+    416
+   ],
+   "scrollW": 816,
+   "clientW": 816,
+   "lines": 17
+  },
+  "docScrollW": 1280,
+  "vw": 1280
+ },
+ "pct-svg-390": {
+  "img": {
+   "src_prefix": "",
+   "natural": [
+    0,
+    0
+   ],
+   "box": [
+    358,
+    26
+   ]
+  },
+  "pre": null,
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "b64-svg-390": {
+  "img": {
+   "src_prefix": "data:image/svg+xml;base64,PHN2ZyB4bWxucz",
+   "natural": [
+    640,
+    320
+   ],
+   "box": [
+    358,
+    180
+   ]
+  },
+  "pre": null,
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "halfblock-390": {
+  "img": null,
+  "pre": {
+   "box": [
+    358,
+    416
+   ],
+   "scrollW": 648,
+   "clientW": 358,
+   "lines": 17
+  },
+  "docScrollW": 390,
+  "vw": 390
+ }
+}

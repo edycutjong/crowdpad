@@ -1,0 +1,28 @@
+# Onyx (onyx-1) vs gnodev (built from the same commit) chain params · 2026-12-04T20:38:17Z
+# onyx rpc: https://rpc.onyx.testnets.gno.land:443 · gno commit 296f29ac3a70e2110bdc84c0975aa43625b31132 (v1.8.1-rc.1, last row of misc/deployments/onyx.gno.land/UPGRADES.md on chain/mainnet)
+# key | onyx | gnodev
+vm:p:code_submission_policy | "inert" | "permissionless"
+vm:p:pkg_approvers | ["g1yaee4f2qt8yyzse54wq7r897ndupnvxcyl6adz","g1m0rgan0rla00ygmdmp55f5m0unvsvknluyg2a4","g1manfred47kzduec920z88wfr64ylksmdcedlf5","g1ecsuj0q572jr0dhu29q9njtnmw03hyu7tyyvv6","g19p3yzr3cuhzqa02j0ce6kzvyjqfzwemw3vam0x","g1xnv893735y5ef0we0e8w3empa55lnvkfcmn3qs","g1lnkytfqcjwllws63gvf0mv9yt04aswy4y9amhm"] | null
+vm:p:run_submitters | ["g1aeddlftlfk27ret5rf750d7w5dume3kcsm8r8m"] | null
+vm:p:storage_price | "100ugnot" | "100ugnot"
+vm:p:default_deposit | "100000000ugnot" | "100000000ugnot"
+vm:p:inert_submission_charge | "" | ""
+vm:p:preprocess_gas_per_byte | "1250" | "1250"
+vm:p:iter_next_cost_flat | "1000" | "1000"
+vm:p:min_get_read_depth_100 | "100" | "100"
+vm:p:min_set_read_depth_100 | "200" | "200"
+vm:p:min_write_depth_100 | "540" | "540"
+vm:p:fixed_get_read_depth_100 | "100" | "100"
+vm:p:fixed_set_read_depth_100 | "200" | "200"
+vm:p:fixed_write_depth_100 | "540" | "540"
+vm:p:syscla_pkgpath | "gno.land/r/sys/cla" | "gno.land/r/sys/cla"
+vm:p:sysnames_pkgpath | "gno.land/r/sys/names" | "gno.land/r/sys/names"
+auth:p:tx_size_cost_per_byte | "10" | "10"
+auth:p:sig_verify_cost_secp256k1 | "1000" | "1000"
+auth:p:initial_gasprice | {"gas":"1000","price":"1ugnot"} | {"gas":"1000","price":"1ugnot"}
+auth:p:target_gas_ratio | "70" | "70"
+auth:p:max_memo_bytes | "65536" | "65536"
+auth/gasprice (current) | {"gas":"1000","price":"1ugnot"}
+consensus Block | {"MaxTxBytes": "1000000", "MaxDataBytes": "2000000", "MaxBlockBytes": "0", "MaxGas": "3000000000", "TimeIotaMS": "100"}
+node version | onyx-1 v1.0.0-rc.0 height 1627285
+approval oracle balance (g1yaee4f…) | "998734206383ugnot"

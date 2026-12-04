@@ -1,0 +1,14 @@
+# run-A-n10000 · gnodev · 2026-12-04T20:30:04Z
+# gnokey maketx call -pkgpath gno.land/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0 -func Run -args 10000 -gas-wanted 3000000000 -gas-fee 3000000ugnot -chainid dev -remote 127.0.0.1:26657 crowdpad-deployer
+Enter password.
+
+
+
+OK!
+GAS WANTED: 3000000000
+GAS USED:   274134340
+HEIGHT:     20
+EVENTS:     []
+INFO:       
+TX HASH:    i6m1XRjBPxrz6pkOo/otoiivY0b5VNXrITCuI7jfqbc=
+# wall_ms 693

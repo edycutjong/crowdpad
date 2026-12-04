@@ -1,0 +1,17 @@
+# new-A · gnodev-tight · 2026-12-04T20:37:36Z
+# gnokey maketx call -pkgpath gno.land/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0b -func New  -gas-wanted 20000000 -gas-fee 20000ugnot -chainid dev -remote 127.0.0.1:26657 crowdpad-deployer
+Enter password.
+
+
+
+OK!
+GAS WANTED: 20000000
+GAS USED:   4633801
+HEIGHT:     46
+STORAGE DELTA:  -35 bytes
+STORAGE REFUND: 3500ugnot
+TOTAL TX COST:  16500ugnot
+EVENTS:     [{"bytes_delta":-35,"fee_refund":{"denom":"ugnot","amount":3500},"pkg_path":"gno.land/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0b","refund_withheld":false}]
+INFO:       
+TX HASH:    8QAwV2bEiXVituimsxhiOUS+criM9sKqlaLPWA0MgaA=
+# wall_ms 1244

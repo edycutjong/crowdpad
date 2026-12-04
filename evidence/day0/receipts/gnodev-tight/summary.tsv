@@ -1,0 +1,13 @@
+label	key	func	args	gas_wanted	gas_used	storage_delta_bytes	storage_fee_ugnot	total_cost_ugnot	height	wall_ms	tx_hash
+new-A	crowdpad-deployer	New		20000000	4633801	-35		16500	46	1244	8QAwV2bEiXVituimsxhiOUS+criM9sKqlaLPWA0MgaA=
+run-A-n100	crowdpad-deployer	Run	100	9000000	6993202	35	3500	12500	48	1258	ca8qx87cP9gVtK5k01qR8FBru2EmVuAUDzKjXXlyiW0=
+run-A-n200	crowdpad-deployer	Run	200	12000000	9223712				50	1217	7osFzh+o/WuDa+t9s+Uh9jOdUe8iY4sz9zh/KWCaQks=
+run-A-n500	crowdpad-deployer	Run	500	21000000	17633665				52	1309	DlFDt3fS14u/Y7muCrdNoafIqnDhtV8//j4IFjw+Tjg=
+run-A-n1000	crowdpad-deployer	Run	1000	36000000	30867848				54	1236	mGBtLFPSuIFMG1l4BgCtmTrQQAS0HA2AF6wyQAlPAYU=
+run-A-n2000	crowdpad-deployer	Run	2000	66000000	57876603				56	1274	VFCBBcdMm5HAJEi24Yq34X8PmNbk6brdALyYtCamw74=
+run-A-n5000	crowdpad-deployer	Run	5000	156000000	139112443				58	1307	l9uRsdAdljg62vDsA308syeCHWE5z5DCyh0nfkdUESM=
+run-A-n10000	crowdpad-deployer	Run	10000	306000000	274138407				60	1419	/m7LBIqe/qjalEHYlBXxlcB7HvZocfTygXIAscK4NzA=
+run-A-n20000	crowdpad-deployer	Run	20000	606000000	544333448				62	1562	yu0VdcFcWE6Uw+XC5f98QC2122MFbIqiC1NN+8M6Qvw=
+press-A-5-100	crowdpad-deployer	Press	5,100	20000000	6361796				64	1254	h4lSTAl+4+wHkHFyVUMm8LPHgUahCvvdfHg+VGxfmj0=
+new-B	crowdpad-player2	New		20000000	4122983	9475	947500	967500	66	1262	yYI5HfvSdqANWUsEu/Cvp4Aaw1fOVwdqlUrUNnyK/O0=
+run-B-n100	crowdpad-player2	Run	100	20000000	7209637	45	4500	24500	68	1243	IX6lIkEDNvB21WAII47PbYfx0rmoh5Cs7dr2rVIkXTE=

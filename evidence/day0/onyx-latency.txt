@@ -1,0 +1,11 @@
+# Onyx latency samples 2026-12-04T20:34:13Z (from Jakarta-area client)
+rpc_status 0.885115s
+gnoweb_page 1.294297s
+rpc_status 0.837630s
+gnoweb_page 0.084501s
+rpc_status 0.824885s
+gnoweb_page 0.335284s
+rpc_status 0.344502s
+gnoweb_page 0.074396s
+rpc_status 0.350260s
+gnoweb_page 0.075783s

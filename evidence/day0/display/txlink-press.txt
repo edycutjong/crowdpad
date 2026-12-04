@@ -1,0 +1,8 @@
+desktop http://127.0.0.1:8888/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0b$help&func=Press&cycles=100&key=5
+ inputs: [['q', '/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0b'], ['searchbar-server-popup-toggle', 'on'], ['devmode', 'on'], ['action-user-mode', 'secure'], ['action-user-address', ''], ['toc-expend', 'on'], ['func-Press-param-0', '5'], ['func-Press-param-1', '100'], ['action-eval-expression', '']]
+ buttons: []
+ cmd: gnokey query -remote "tcp://127.0.0.1:26657" auth/accounts/ADDRESS | gnokey maketx call -pkgpath "gno.land/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0b" -func "Press" -args $'5' -args $'100' -gas-fee 1000000ugnot -gas-wanted 1_000_000_000 -send "" -broadcast=false ADDRESS > call.tx | gnokey sign -tx-path call.tx -chainid "dev" -account-number ACCOUNTNUMBER -account-sequence SEQUENCENUMBER ADDRESS | 
+390 http://127.0.0.1:8888/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0b$help&func=Press&cycles=100&key=5
+ inputs: [['q', '/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0b'], ['searchbar-server-popup-toggle', 'on'], ['devmode', 'on'], ['action-user-mode', 'secure'], ['action-user-address', ''], ['toc-expend', 'on'], ['func-Press-param-0', '5'], ['func-Press-param-1', '100'], ['action-eval-expression', '']]
+ buttons: []
+ cmd: gnokey query -remote "tcp://127.0.0.1:26657" auth/accounts/ADDRESS | gnokey maketx call -pkgpath "gno.land/r/g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg/day0b" -func "Press" -args $'5' -args $'100' -gas-fee 1000000ugnot -gas-wanted 1_000_000_000 -send "" -broadcast=false ADDRESS > call.tx | gnokey sign -tx-path call.tx -chainid "dev" -account-number ACCOUNTNUMBER -account-sequence SEQUENCENUMBER ADDRESS | 
