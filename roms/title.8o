@@ -1,0 +1,157 @@
+# Crowdpad Title
+# Original ROM for Crowdpad. Licence: CC0-1.0 (public domain dedication).
+# Written in Octo; assembled with Octo's node CLI (John Earnest, MIT):
+#   node octo/octo roms/title.8o roms/title.ch8      (scripts/roms.sh)
+#
+# The title card. Every key press:
+#   - adds one member to the crowd (a gnome for even keys, a person for odd),
+#   - lights that key on the little keypad (the last key goes dark again),
+#   - counts the press (000-255, then wraps).
+# The crowd keeps the last ten presses: from the eleventh on, each new member
+# replaces the oldest one (which fades in Crowdpad's afterglow).
+# The program waits on FX0A between presses, so an idle machine costs no
+# instructions. Profile: vip (also runs unchanged on octo).
+
+:alias count v5   # presses so far
+:alias slot  v6   # next place in the crowd, 0-9 (then round again)
+:alias last  v7   # last key pressed, 0xFF = none yet
+:alias k     v8   # the key being handled
+:alias x     v9
+:alias y     vA
+
+:const CROWD-Y   26
+:const COUNT-X   4
+:const COUNT-Y   13
+
+: main
+  clear
+  # the title, one letter per frame on vip (display wait)
+  x := 4
+  y := 1
+  i := glyph-c  sprite x y 7  x += 7
+  i := glyph-r  sprite x y 7  x += 7
+  i := glyph-o  sprite x y 7  x += 7
+  i := glyph-w  sprite x y 7  x += 7
+  i := glyph-d  sprite x y 7  x += 7
+  i := glyph-p  sprite x y 7  x += 7
+  i := glyph-a  sprite x y 7  x += 7
+  i := glyph-d  sprite x y 7
+  # underline
+  i := underline
+  x := 4
+  y := 9
+  loop
+    sprite x y 1
+    x += 8
+    while x != 60
+  again
+  # the keypad: one dot per key, two tall sprites cover all 16
+  i := dot-column
+  x := 46
+  y := 13
+  sprite x y 13
+  x := 54
+  sprite x y 13
+  count := 0
+  slot := 0
+  last := 0xFF
+  draw-count
+  loop
+    k := key
+    press
+  again
+
+: press
+  # keypad: dim the last key, light this one
+  if last != 0xFF begin
+    v2 := last
+    toggle-cell
+  end
+  v2 := k
+  toggle-cell
+  last := k
+  # counter
+  draw-count
+  count += 1
+  draw-count
+  # crowd: the member already in this place (if any) leaves, the new one comes
+  i := kinds
+  i += slot
+  load v0
+  if v0 != 0xFF begin
+    v4 := v0
+    member-sprite
+    crowd-xy
+    sprite x y 5
+  end
+  v4 := k
+  member-sprite
+  crowd-xy
+  sprite x y 5
+  i := kinds
+  i += slot
+  v0 := k
+  save v0
+  slot += 1
+  if slot == 10 then slot := 0
+return
+
+: crowd-xy
+  x := slot
+  x <<= x
+  x <<= x
+  x += 4
+  y := CROWD-Y
+return
+
+# I := the crowd member for key v4: a gnome (even key) or a person (odd)
+: member-sprite
+  v1 := 1
+  v1 &= v4
+  i := gnome
+  if v1 == 1 then i := person
+return
+
+# XOR a ring around key v2's dot: lit = ring + dot, dark = dot alone
+: toggle-cell
+  i := keypos
+  i += v2
+  i += v2
+  load v1
+  i := ring
+  sprite v0 v1 3
+return
+
+# XOR the three decimal digits of count
+: draw-count
+  i := digits
+  bcd count
+  load v2
+  x := COUNT-X
+  y := COUNT-Y
+  i := hex v0  sprite x y 5  x += 5
+  i := hex v1  sprite x y 5  x += 5
+  i := hex v2  sprite x y 5
+return
+
+: glyph-c  0x70 0x88 0x80 0x80 0x80 0x88 0x70
+: glyph-r  0xF0 0x88 0x88 0xF0 0xA0 0x90 0x88
+: glyph-o  0x70 0x88 0x88 0x88 0x88 0x88 0x70
+: glyph-w  0x88 0x88 0x88 0xA8 0xA8 0xA8 0x50
+: glyph-d  0xF0 0x88 0x88 0x88 0x88 0x88 0xF0
+: glyph-p  0xF0 0x88 0x88 0xF0 0x80 0x80 0x80
+: glyph-a  0x70 0x88 0x88 0xF8 0x88 0x88 0x88
+: underline 0xFF
+# dots at x+1 and x+5 on rows 0, 4, 8, 12 (cell centres)
+: dot-column 0x44 0x00 0x00 0x00 0x44 0x00 0x00 0x00 0x44 0x00 0x00 0x00 0x44
+: ring     0xE0 0xA0 0xE0
+: gnome    0x40 0xE0 0x40 0xE0 0xA0
+: person   0x40 0xE0 0x40 0xA0 0xA0
+# cell (top-left x, y) per key, VIP layout:  1 2 3 C / 4 5 6 D / 7 8 9 E / A 0 B F
+: keypos
+  50 24   46 12   50 12   54 12
+  46 16   50 16   54 16   46 20
+  50 20   54 20   46 24   54 24
+  58 12   58 16   58 20   58 24
+: digits 0 0 0
+: kinds  0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF 0xFF   # key per place, 0xFF = empty

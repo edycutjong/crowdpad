@@ -1,0 +1,211 @@
+# Maze Walker
+# Original ROM for Crowdpad. Licence: CC0-1.0 (public domain dedication).
+# Written in Octo; assembled with Octo's node CLI (John Earnest, MIT):
+#   node octo/octo roms/maze.8o roms/maze.ch8        (scripts/roms.sh)
+#
+# A 16x8 maze of 4x4-pixel cells, hidden until you stand next to it.
+# Keys: 2 up, 4 left, 6 right, 8 down. One key press = one step.
+# Walk from the top-left corner to the lantern in the bottom-right corner.
+# Score = 99 minus the steps taken (bumping a wall is not a step; 0 at worst).
+#
+# Finish convention (the Crowdpad score board): on reaching the lantern the
+# screen shows the score, then v0 = 1, v1 = score, and the program jumps to
+# itself. The program waits on FX0A between steps, so an idle machine costs
+# no instructions. Profile: vip (also runs unchanged on octo).
+
+:alias px    v6   # player cell
+:alias py    v7
+:alias nx    v8   # target cell
+:alias ny    v9
+:alias steps vA   # 99 - steps taken
+:alias what  vB   # contents of the target cell
+:alias cx    vC   # cell being looked at
+:alias cy    vD
+:alias k     vE
+
+:const WALL 1
+:const EXIT 2
+:const SEEN 0x80
+
+: main
+  clear
+  i := lantern
+  v0 := 60
+  v1 := 28
+  sprite v0 v1 4
+  px := 0
+  py := 0
+  steps := 99
+  reveal
+  draw-player
+  loop
+    k := key
+    nx := px
+    ny := py
+    if k == 2 then ny += 255
+    if k == 8 then ny += 1
+    if k == 4 then nx += 255
+    if k == 6 then nx += 1
+    try-move
+  again
+
+: try-move
+  if nx > 15 then return
+  if ny > 7 then return
+  v0 := nx
+  v0 ^= px
+  v1 := ny
+  v1 ^= py
+  v0 |= v1
+  if v0 == 0 then return     # not a move key
+  cx := nx
+  cy := ny
+  cell-addr
+  load v0
+  v1 := 0x7F
+  v0 &= v1                   # drop the seen bit
+  if v0 == WALL then return  # bumped a wall: no step
+  what := v0
+  draw-player                # erase
+  px := nx
+  py := ny
+  draw-player
+  if steps != 0 then steps += 255
+  if what == EXIT then jump finish
+  reveal-front
+return
+
+# After a step only one new row or column of the 3x3 block can be unseen:
+# the one in the direction of travel (k says which).
+: reveal-front
+  v3 := 3
+  if k == 2 then jump front-row
+  if k == 8 then jump front-row
+  # left or right: the column beyond the player, rows py-1 .. py+1
+  cx := px
+  if k == 4 then cx += 255
+  if k == 6 then cx += 1
+  cy := py
+  cy += 255
+  loop
+    reveal-cell
+    cy += 1
+    v3 += 255
+    while v3 != 0
+  again
+return
+: front-row
+  cy := py
+  if k == 2 then cy += 255
+  if k == 8 then cy += 1
+  cx := px
+  cx += 255
+  loop
+    reveal-cell
+    cx += 1
+    v3 += 255
+    while v3 != 0
+  again
+return
+
+# Show the walls of the 3x3 block around the player, each one only once
+# (at the start; later steps call reveal-front).
+: reveal
+  cy := py
+  cy += 255
+  v2 := 3
+  loop
+    cx := px
+    cx += 255
+    v3 := 3
+    loop
+      reveal-cell
+      cx += 1
+      v3 += 255
+      while v3 != 0
+    again
+    cy += 1
+    v2 += 255
+    while v2 != 0
+  again
+return
+
+: reveal-cell
+  if cx > 15 then return     # 255 (left of 0) is out too
+  if cy > 7 then return
+  cell-addr
+  load v0
+  v1 := SEEN
+  v1 &= v0
+  if v1 != 0 then return
+  v1 := SEEN
+  v0 |= v1
+  cell-addr
+  save v0
+  if v0 != 0x81 then return  # SEEN | WALL
+  v0 := cx
+  v0 <<= v0
+  v0 <<= v0
+  v1 := cy
+  v1 <<= v1
+  v1 <<= v1
+  i := block
+  sprite v0 v1 4
+return
+
+# I := maze + cy * 16 + cx  (uses v1 only)
+: cell-addr
+  i := maze
+  v1 := cy
+  v1 <<= v1
+  v1 <<= v1
+  v1 <<= v1
+  v1 <<= v1
+  v1 += cx
+  i += v1
+return
+
+: draw-player
+  v0 := px
+  v0 <<= v0
+  v0 <<= v0
+  v0 += 1
+  v1 := py
+  v1 <<= v1
+  v1 <<= v1
+  v1 += 1
+  i := player
+  sprite v0 v1 2
+return
+
+: finish
+  clear
+  i := lantern
+  v0 := 30
+  v1 := 7
+  sprite v0 v1 4
+  i := digits
+  bcd steps
+  load v2
+  v3 := 27
+  v4 := 14
+  i := hex v1  sprite v3 v4 5  v3 += 5
+  i := hex v2  sprite v3 v4 5
+  v1 := steps
+  v0 := 1
+  loop again                 # finished: v0 = 1, v1 = score
+
+: lantern 0x60 0x90 0x90 0x60
+: player  0xC0 0xC0
+: block   0xF0 0xF0 0xF0 0xF0
+: digits  0 0 0
+# 0 open, 1 wall, 2 the lantern; the high bit marks a cell already shown
+: maze
+  0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0
+  1 1 0 1 0 1 1 1 0 1 0 1 1 1 1 0
+  0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+  0 1 1 1 1 1 0 1 1 1 1 1 1 0 1 0
+  0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0
+  1 1 1 1 1 1 0 1 0 1 1 0 1 1 1 0
+  0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+  0 1 1 1 0 0 0 1 0 0 0 1 1 0 1 2
