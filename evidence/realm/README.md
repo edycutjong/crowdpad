@@ -10,7 +10,7 @@ onyx-1, see `../day0/onyx-params.txt`). Onyx receipts land in `onyx/` when the d
 | `gnodev/dev0/` | first layout: the machine stored as a `chip8.Machine` struct | superseded: a New cost 14,732 bytes (1.47 GNOT) and a Fork 16,656 bytes (1.67 GNOT), over the 1.2 GNOT gate |
 | `gnodev/dev1/` | machine stored as its `chip8.Snapshot()` bytes, `Prev` packed to 256 bytes | `receipts.tsv` + one raw gnokey output per call; `constants.txt` derives DefaultCycles and MaxCycles |
 | `gnodev/dev2/` | same storage layout | `demo-presses.txt`: gas of the demo machines' presses |
-| `gnodev/dev3/` | same storage layout, final page layout | `shots/` (1280 px and 390 px, `measurements.json`), `onboard.tsv` (A17 timer) |
+| `gnodev/dev4/` | current bytes (commit + source hashes in `../deploy/gnodev/dev4/staged-sha256.txt`) | full rehearsal of `scripts/onyx-first-deploy.sh`'s steps: `receipts.tsv` (same bound as dev1: 134,432 gas/cycle), `onboard.tsv` (A17), `shots/` (1280 px and 390 px, `measurements.json`) |
 
 ## Storage deposit per machine (100 ugnot per byte)
 
@@ -32,19 +32,24 @@ The snapshot layout costs about 2.8 M more gas per transaction (restore + snapsh
   a worst-case default press costs ≈ 49.72 M gas. Both seed ROMs fit: Maze Walker needs ≤ 299 cycles per step
   (boot 292), the title ≤ 199 per press (P1b, `../conformance/`).
 - **MaxCycles = 11,080** = ⌊(1.5 B − intercept) / 134,432⌋ rounded down to a multiple of 10.
-- Typical presses on the seed ROMs: 9.5–14.7 M gas (dev1 `receipts.tsv`, dev2 `demo-presses.txt`).
+- Typical presses on the seed ROMs: 9.5–14.7 M gas (dev1 + dev4 `receipts.tsv`, dev2 `demo-presses.txt`).
+- New, Reset and Fork create or rewrite a machine: the worst measured is New of the pure-draw ROM, 56,692,164 gas
+  (dev1; 51,408,791 in dev4), so the pages print `-gas-wanted 70000000` for them and 60,000,000 for Press/Run.
 
-## A17: fresh key → own machine → first keypress (`gnodev/dev3/onboard.tsv`)
+## A17: fresh key → own machine → first keypress (`gnodev/dev4/onboard.tsv`)
 
 `onboard.sh` creates a brand-new key, funds it by a transfer from the deployer (the faucet stand-in on gnodev),
 calls `New(2)` and `Press(id, 6, 300)` with that key, then polls the gnoweb page until it shows `key 6 read`.
-Three runs: **2.31–2.43 s** end to end. This is machine time on a local chain with ~0.5 s per transaction. On Onyx
+Three runs: **2.31–2.69 s** end to end. This is machine time on a local chain with ~0.5 s per transaction. On Onyx
 each transaction waits for a block (median gap 3.38 s, Day-0), and the faucet's hCaptcha is a human step;
 the Onyx timing is pending the faucet drip.
 
-## Pages (`gnodev/dev3/shots/`)
+## Pages (`gnodev/dev4/shots/`)
 
-No horizontal scroll on any route at 390 px; the keypad stays a 4×4 grid at 1280 px and 390 px (16 buttons in 4 rows
-at both widths; at 390 px the three arrow-labelled keys wrap their label onto two lines inside the button). The
-screen is a base64 SVG `data:` URI, 974 bytes (maze) to 3,338 bytes (title) of `src`. `screen-390-grayscale.png`:
-drawn pixels read white, persisted grey, erased pixels as hollow outlines. gnoweb's rendered HTML is 58–77 KB per page.
+No horizontal scroll on any route at 390 px; the keypad is a 4×4 table at 1280 px and 390 px (`perRow` = 4,4,4,4 at
+both widths; at 390 px the four arrow-labelled keys of Maze Walker wrap their label onto two lines inside the button).
+The screen is a base64 SVG `data:` URI, 630 bytes (maze) to 3,154 bytes (title) of `src`. `screen-390-grayscale.png`:
+drawn pixels read white, persisted grey, erased pixels as hollow outlines. gnoweb's rendered HTML is 59–77 KB per page.
+A keypad link opens gnoweb's `$help` call page prefilled (`id`, `key`, `cycles=300`); the gnokey command gnoweb prints
+there uses `-gas-fee 1000000ugnot -gas-wanted 1_000_000_000` (`measurements.json` → `txlink-*`), which is why the
+machine page prints the tight figures beside the keypad.

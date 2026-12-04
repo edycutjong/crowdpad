@@ -382,7 +382,7 @@ func stateWord(bx *Box, m *chip8.Machine) string {
 
 func statusLine(bx *Box, m *chip8.Machine) string {
 	s := stateWord(bx, m) + " · cycle " + strconv.FormatUint(m.Cycle, 10) + " · last tx @ height " +
-		strconv.FormatInt(bx.LastTx, 10) + " · " + strconv.FormatInt(bx.LastUsed, 10) + " cycles"
+		strconv.FormatInt(bx.LastTx, 10) + " · " + plural(int(bx.LastUsed), "cycle")
 	if k := m.LastKey; k >= 0 {
 		if m.KeyRead {
 			s += " · key " + hexDigit(int(k)) + " read"

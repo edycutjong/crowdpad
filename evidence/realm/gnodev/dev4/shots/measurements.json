@@ -1,0 +1,338 @@
+{
+ "home-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    40,
+    286,
+    642,
+    322
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 678
+  },
+  "keypad": null,
+  "forms": 3,
+  "htmlBytes": 63084
+ },
+ "machine-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    40,
+    148,
+    642,
+    322
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 630
+  },
+  "keypad": {
+   "buttons": 16,
+   "rows": 4,
+   "perRow": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "table": [
+    40,
+    761,
+    816,
+    205
+   ],
+   "tableScrollW": 816,
+   "labels": [
+    "1",
+    "2\u25b2",
+    "3",
+    "C",
+    "4\u25c0",
+    "5",
+    "6\u25b6",
+    "D",
+    "7",
+    "8\u25bc",
+    "9",
+    "E",
+    "A",
+    "0",
+    "B",
+    "F"
+   ]
+  },
+  "forms": 3,
+  "htmlBytes": 74182
+ },
+ "txlink-desktop": {
+  "href": "/r/nym-crowdpad001/dev4/crowdpad/v1$help&func=Press&cycles=300&id=1&key=1",
+  "inputs": [
+   [
+    "func-Press-param-0",
+    "1"
+   ],
+   [
+    "func-Press-param-1",
+    "1"
+   ],
+   [
+    "func-Press-param-2",
+    "300"
+   ]
+  ],
+  "command": "gnokey maketx call -pkgpath \"gno.land/r/nym-crowdpad001/dev4/crowdpad/v1\" -func \"Press\" -args $'1' -args $'1' -args $'300' -gas-fee 1000000ugnot -gas-wanted 1_000_000_000 -send \"\" -chainid \"dev\" -remote \"tcp://127.0.0.1:26657\" ADDRESSgnokey query -remote \"tcp://127.0.0.1:26657\" auth/accounts/ADDRESS gnokey maketx call -pkgpath \"gno.land/r/nym-crowdpad001/dev4/crowdpad/v1\" -func \"Press\" -args $'1' ",
+  "hScroll": false
+ },
+ "machine-title-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    40,
+    148,
+    642,
+    322
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 3154
+  },
+  "keypad": {
+   "buttons": 16,
+   "rows": 4,
+   "perRow": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "table": [
+    40,
+    737,
+    816,
+    205
+   ],
+   "tableScrollW": 816,
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "C",
+    "4",
+    "5",
+    "6",
+    "D",
+    "7",
+    "8",
+    "9",
+    "E",
+    "A",
+    "0",
+    "B",
+    "F"
+   ]
+  },
+  "forms": 3,
+  "htmlBytes": 76678
+ },
+ "rom-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": null,
+  "keypad": null,
+  "forms": 2,
+  "htmlBytes": 62494
+ },
+ "owner-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screen": null,
+  "keypad": null,
+  "forms": 2,
+  "htmlBytes": 58850
+ },
+ "home-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    16,
+    519,
+    358,
+    180
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 678
+  },
+  "keypad": null,
+  "forms": 3,
+  "htmlBytes": 63084
+ },
+ "machine-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    16,
+    353,
+    358,
+    180
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 630
+  },
+  "keypad": {
+   "buttons": 16,
+   "rows": 4,
+   "perRow": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "table": [
+    16,
+    992,
+    358,
+    265
+   ],
+   "tableScrollW": 358,
+   "labels": [
+    "1",
+    "2\u25b2",
+    "3",
+    "C",
+    "4\u25c0",
+    "5",
+    "6\u25b6",
+    "D",
+    "7",
+    "8\u25bc",
+    "9",
+    "E",
+    "A",
+    "0",
+    "B",
+    "F"
+   ]
+  },
+  "forms": 3,
+  "htmlBytes": 74182
+ },
+ "txlink-390": {
+  "href": "/r/nym-crowdpad001/dev4/crowdpad/v1$help&func=Press&cycles=300&id=1&key=1",
+  "inputs": [
+   [
+    "func-Press-param-0",
+    "1"
+   ],
+   [
+    "func-Press-param-1",
+    "1"
+   ],
+   [
+    "func-Press-param-2",
+    "300"
+   ]
+  ],
+  "command": "gnokey maketx call -pkgpath \"gno.land/r/nym-crowdpad001/dev4/crowdpad/v1\" -func \"Press\" -args $'1' -args $'1' -args $'300' -gas-fee 1000000ugnot -gas-wanted 1_000_000_000 -send \"\" -chainid \"dev\" -remote \"tcp://127.0.0.1:26657\" ADDRESSgnokey query -remote \"tcp://127.0.0.1:26657\" auth/accounts/ADDRESS gnokey maketx call -pkgpath \"gno.land/r/nym-crowdpad001/dev4/crowdpad/v1\" -func \"Press\" -args $'1' ",
+  "hScroll": false
+ },
+ "machine-title-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": {
+   "box": [
+    16,
+    353,
+    358,
+    180
+   ],
+   "natural": [
+    640,
+    320
+   ],
+   "srcBytes": 3154
+  },
+  "keypad": {
+   "buttons": 16,
+   "rows": 4,
+   "perRow": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "table": [
+    16,
+    968,
+    358,
+    205
+   ],
+   "tableScrollW": 358,
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "C",
+    "4",
+    "5",
+    "6",
+    "D",
+    "7",
+    "8",
+    "9",
+    "E",
+    "A",
+    "0",
+    "B",
+    "F"
+   ]
+  },
+  "forms": 3,
+  "htmlBytes": 76678
+ },
+ "rom-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": null,
+  "keypad": null,
+  "forms": 2,
+  "htmlBytes": 62494
+ },
+ "owner-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screen": null,
+  "keypad": null,
+  "forms": 2,
+  "htmlBytes": 58850
+ }
+}

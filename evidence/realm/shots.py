@@ -63,7 +63,7 @@ with sync_playwright() as p:
                 pg.goto(base + href if href.startswith("/") else href, wait_until="networkidle")
                 res[f"txlink-{tag}"] = {"href": href, **pg.evaluate("""() => ({
                     inputs: [...document.querySelectorAll('input')].filter(i => i.value && /func-Press/.test(i.name || i.id)).map(i => [i.name || i.id, i.value]),
-                    command: ([...document.querySelectorAll('pre, code, .command')].map(e => e.textContent).find(t => /gnokey maketx call/.test(t)) || '').slice(0, 500) || null,
+                    command: (() => { const t = document.body.textContent; const i = t.indexOf('gnokey maketx call'); return i < 0 ? null : t.slice(i, i + 400).replace(/\s+/g, ' '); })(),
                     hScroll: document.documentElement.scrollWidth > innerWidth })""")}
                 pg.screenshot(path=f"{out}/txlink-{tag}.png", full_page=False)
         ctx.close()

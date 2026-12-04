@@ -58,4 +58,4 @@ dl=$("$GNOKEY" query vm/qeval -data "$RPATH.RomByHash(\"$(printf '%s' "$wall" | 
 [ -n "$dl" ] || dl=$(call upload-drawwall $D Upload "drawwall (gas probe)" "the Crowdpad authors" "CC0-1.0" octo "" "$wall")
 w=$(call new-drawwall $D New "$dl")
 for c in 10 100 340 700; do call run-drawwall-$c $D Run "$w" $c >/dev/null; done
-column -t -s $'\t' "$tsv" | tail -n +1
+cut -f1,3,5,6 "$tsv" | column -t
