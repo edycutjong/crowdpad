@@ -380,9 +380,13 @@ var opTable = []opCase{
 		}},
 
 	// FX0A: wait for a key press and release.
-	{op: "FX0A", name: "waits without burning fuel", prog: prog(0xF10A), n: 100,
+	{op: "FX0A", name: "waits; the clock keeps running", prog: prog(0xF10A), n: 100,
 		want: func(m *Machine, u int64, st Status) string {
-			return first(stIs(st, WaitingKey), eq("used", int(u), 1), eq("Wait", int(m.Wait), 1), pcIs(m, 0x202), eq("Cycle", int(m.Cycle), 1))
+			return first(stIs(st, WaitingKey), eq("used", int(u), 100), eq("Wait", int(m.Wait), 1), pcIs(m, 0x202), eq("Cycle", int(m.Cycle), 100))
+		}},
+	{op: "FX0A", name: "DT and ST tick while it waits (Timendus keypad test 3)", prog: prog(0xF10A), n: 53, setup: func(m *Machine) { m.DT = 5; m.ST = 6 },
+		want: func(m *Machine, u int64, st Status) string {
+			return first(stIs(st, WaitingKey), eq("DT", int(m.DT), 0), eq("ST", int(m.ST), 1), eq("Cycle", int(m.Cycle), 53))
 		}},
 	{op: "FX0A", name: "a key already down latches", prog: prog(0xF10A), n: 100, setup: func(m *Machine) { m.Keys = 1<<9 | 1<<12 },
 		want: func(m *Machine, u int64, st Status) string {

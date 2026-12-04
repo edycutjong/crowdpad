@@ -242,7 +242,8 @@ func (m *Machine) latch() {
 // Press is one keypress inside one transaction: key k is held down for
 // hold = min(n, 6*CyclesPerFrame) cycles (phase 1), released, and the rest
 // of the n-cycle batch runs (phase 2). If the program reaches FX0A while
-// the key is down, FX0A latches it and phase 1 ends early; the release then
+// the key is down, FX0A latches it and the rest of the hold passes as idle
+// time with the key down (timers tick, as on the VIP); the release then
 // completes FX0A even when no fuel is left. Press sets LastKey = k and
 // KeyRead = false first; KeyRead turns true if the program reads k while it
 // is down. On a Halted or Trapped machine Press returns at once, 0 fuel used.
@@ -336,10 +337,12 @@ func (m *Machine) payIdle(budget int64) int64 {
 }
 
 // Step executes until fuel runs out, the program waits for a key, halts or
-// traps. Each instruction costs 1 fuel; with Quirks.DisplayWait each DXYN is
-// followed by idle cycles up to the next frame boundary, also 1 fuel each and
-// skipped in one O(1) jump. Idle cycles a short budget cannot cover are kept
-// in m.Idle and paid first on the next Step, so fuel is never overshot.
+// traps. Fuel is virtual time: each instruction costs 1 fuel; with
+// Quirks.DisplayWait each DXYN is followed by idle cycles up to the next frame
+// boundary, also 1 fuel each and skipped in one O(1) jump. Idle cycles a short
+// budget cannot cover are kept in m.Idle and paid first on the next Step, so
+// fuel is never overshot. While FX0A waits, the rest of the fuel passes as
+// idle time too (timers keep ticking) and Step returns WaitingKey.
 func (m *Machine) Step(fuel int64) (int64, Status) {
 	if m.State == Halted || m.State == Trapped {
 		return 0, m.State
@@ -364,7 +367,14 @@ func (m *Machine) Step(fuel int64) (int64, Status) {
 				m.Wait = NoKey
 				m.WaitKey = NoKey
 			} else {
+				// The clock keeps running while FX0A waits, as on the VIP and in
+				// Octo: the rest of the fuel passes as idle time (timers tick)
+				// in one O(1) jump. Found by Timendus 6-keypad test 3 (P1b).
 				m.latch()
+				if used < fuel {
+					m.advance(uint64(fuel - used))
+					used = fuel
+				}
 				return used, WaitingKey
 			}
 		}

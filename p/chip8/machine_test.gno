@@ -191,10 +191,12 @@ func TestFuelNeverOvershot(t *testing.T) {
 
 func TestPressFX0A(t *testing.T) {
 	vip := mustProfile("vip")
-	// FX0A reached while the key is down: latched in phase 1, completed on release.
+	// FX0A reached while the key is down: latched in phase 1, the rest of the
+	// 60-cycle hold passes with the key down, release completes FX0A, then
+	// the jump-to-self: 1 + 59 + 1 cycles.
 	m := boot(prog(0xF10A, 0x1202), vip)
 	used, st := m.Press(5, 100)
-	if used != 2 || st != Halted || m.V[1] != 5 || !m.KeyRead || m.LastKey != 5 || m.Keys != 0 || m.Wait != NoKey {
+	if used != 61 || m.Cycle != 61 || st != Halted || m.V[1] != 5 || !m.KeyRead || m.LastKey != 5 || m.Keys != 0 || m.Wait != NoKey {
 		t.Errorf("press then halt: used %d %s V1 %d KeyRead %v Keys %x Wait %d", used, st.String(), m.V[1], m.KeyRead, m.Keys, m.Wait)
 	}
 	// Release completes FX0A even with no fuel left.
@@ -210,7 +212,8 @@ func TestPressFX0A(t *testing.T) {
 		t.Errorf("press with 0 cycles: used %d %s PC %x Keys %x", used, st.String(), m.PC, m.Keys)
 	}
 	// The ROM is busy for the whole hold window and reaches FX0A after the
-	// release: the press is not read; the next press delivers its key.
+	// release: the press is not read, and the wait idles out the batch (the
+	// clock keeps running); the next press delivers its key.
 	ops := make([]uint16, 0, 72)
 	for i := 0; i < 70; i++ {
 		ops = append(ops, 0x6000)
@@ -218,11 +221,11 @@ func TestPressFX0A(t *testing.T) {
 	ops = append(ops, 0xF10A, 0x128E) // FX0A at 0x28C, then jump to self
 	m = boot(prog(ops...), vip)
 	used, st = m.Press(5, 100)
-	if used != 71 || st != WaitingKey || m.KeyRead || m.LastKey != 5 || m.Keys != 0 || m.WaitKey != NoKey {
+	if used != 100 || m.Cycle != 100 || st != WaitingKey || m.KeyRead || m.LastKey != 5 || m.Keys != 0 || m.WaitKey != NoKey {
 		t.Errorf("busy ROM: used %d %s KeyRead %v Keys %x WaitKey %d", used, st.String(), m.KeyRead, m.Keys, m.WaitKey)
 	}
 	used, st = m.Press(7, 100)
-	if used != 1 || st != Halted || m.V[1] != 7 || !m.KeyRead || m.LastKey != 7 {
+	if used != 61 || st != Halted || m.V[1] != 7 || !m.KeyRead || m.LastKey != 7 {
 		t.Errorf("next press: used %d %s V1 %d KeyRead %v", used, st.String(), m.V[1], m.KeyRead)
 	}
 	// A halted machine ignores presses but records the key echo.
