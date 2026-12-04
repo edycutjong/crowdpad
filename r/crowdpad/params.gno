@@ -10,6 +10,10 @@ const (
 	maxLicenceLen = 40
 	maxKeyMapLen  = 96
 
+	maxScores       = 10 // entries kept per ROM board
+	defaultCooldown = 2  // blocks between one address's presses on the shared machine
+	maxCooldown     = 1000
+
 	galleryPageSize = 20 // ROMs per gallery page
 	disasmPageRows  = 64 // instructions per rom/<id> page
 )

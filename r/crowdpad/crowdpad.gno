@@ -17,6 +17,14 @@
 //	Run(id, cycles)                                                 owner
 //	Reset(id, romID)                                                owner
 //	Fork(id, into) string                                           anyone
+//	SetShared(romID) string                                         admin: create or re-point the shared arcade
+//	SetCooldown(blocks)                                             admin: per-address wait between shared presses
+//	SetExhibit(id)                                                  admin: the machine the home page opens on
+//
+// The shared arcade is one machine anyone can Press (cooldown per address,
+// at most DefaultCycles per press, no Run); its Reset opens once it is
+// Halted or Trapped. A ROM finishes by jumping to itself with V0 = 1; the
+// finishing tx records score V1 on the ROM's board (rom/<id>).
 package crowdpad
 
 import (
@@ -63,7 +71,16 @@ type Box struct {
 	Moves      int          // Press + Run txs across the fork lineage
 	Forks      int          // times this machine was forked
 	ForkedFrom string       // source machine id, "" for New
-	Scored     bool         // this machine's one score record is written (A24, P1d)
+	Scored     bool         // this machine's one score record is written (A24)
+}
+
+// Score is one finished run on a ROM's board.
+type Score struct {
+	Addr    address // who sent the finishing tx
+	Value   int     // V1 when the ROM jumped to itself with V0 = 1 (higher is better)
+	Moves   int     // Press + Run txs across the fork lineage (fewer breaks ties)
+	Machine string  // the machine that finished
+	Height  int64
 }
 
 var (
@@ -79,6 +96,13 @@ var (
 
 	nextRom     uint64
 	nextMachine uint64
+
+	scores     avl.Tree // rom id -> []*Score, best first, one per address, top maxScores
+	lastShared avl.Tree // address -> height of its last Press on the shared machine
+
+	shared   string // id of the shared arcade machine, "" = none (SetShared)
+	exhibit  string // id of the exhibit machine the home page opens on, "" = none (SetExhibit)
+	cooldown int64  = defaultCooldown // blocks between one address's presses on the shared machine
 
 	latest string // id of the machine touched last (New, Fork, Press, Run, Reset)
 	self   string // this realm's package path, from init (links and printed commands)
@@ -162,6 +186,9 @@ func mustBox(id string) *Box {
 }
 
 func mustOwn(b *Box, who address) {
+	if isShared(b) {
+		panic("crowdpad: machine " + b.ID + " is the shared arcade: anyone can press it, nobody owns it; fork it to play your own copy")
+	}
 	if b.Owner != who {
 		panic("crowdpad: machine " + b.ID + " belongs to " + b.Owner.String() + "; fork it to play your own copy")
 	}

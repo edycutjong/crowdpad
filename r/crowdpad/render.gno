@@ -24,6 +24,7 @@ var keypadRows = [4][4]int{{1, 2, 3, 0xC}, {4, 5, 6, 0xD}, {7, 8, 9, 0xE}, {0xA,
 //	"m/<id>"           a machine: screen, status, fork, keypad, registers
 //	"rom/<id>[?page=]" a ROM: metadata, disassembly, hexdump
 //	"owner?addr=g1..." an address's machines
+//	"gas"              measured gas: per opcode class, per tx, receipts
 func Render(path string) string {
 	route, query, _ := strings.Cut(path, "?")
 	switch {
@@ -35,6 +36,8 @@ func Render(path string) string {
 		return renderRom(strings.TrimPrefix(route, "rom/"), query)
 	case route == "owner":
 		return renderOwner(queryValue(query, "addr"))
+	case route == "gas":
+		return renderGas()
 	}
 	return "# Not found\n\nNo page " + sanitize.InlineCode(clip(path, 60)) + ". [Home](" + link("") + ")\n"
 }
@@ -46,8 +49,11 @@ func renderHome(query string) string {
 	b.WriteString("# Crowdpad\n\n")
 	b.WriteString("A CHIP-8 computer inside a Gno realm. Every keypress is a transaction: validators run a batch of CHIP-8 cycles and the screen moves forward. Fork anyone's game and keep playing from where they stopped. **Validators computed every frame; there is no server.**\n\n")
 
-	b.WriteString("## Latest move\n\n")
-	if v := machines.Get(key(latest)); latest != "" && v != nil {
+	writeExhibit(&b)
+	writeSharedBlock(&b)
+
+	if v := machines.Get(key(latest)); latest != "" && latest != exhibit && latest != shared && v != nil {
+		b.WriteString("## Latest move\n\n")
 		bx := v.(*Box)
 		r := romOf(bx)
 		m := bx.machine()
@@ -57,7 +63,7 @@ func renderHome(query string) string {
 			plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + "\n\n")
 		b.WriteString(`<gno-button href="` + link("m/"+bx.ID) + `" label="Open machine ` + bx.ID + `" variant="outline" /> ` +
 			`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" />` + "\n\n")
-	} else {
+	} else if latest == "" {
 		b.WriteString("No machine yet. Start the first one below.\n\n")
 	}
 
@@ -152,16 +158,35 @@ func renderMachine(id string) string {
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n")
 
-	b.WriteString("### Owner controls\n\n")
-	b.WriteString("Only " + short(bx.Owner) + " can press this machine. Other wallets: fork it first.\n\n")
+	sh := isShared(bx)
+	if sh {
+		b.WriteString("### Shared arcade: anyone can press\n\n")
+		b.WriteString(sharedRules() + "\n\n")
+	} else {
+		b.WriteString("### Owner controls\n\n")
+		b.WriteString("Only " + short(bx.Owner) + " can press this machine. Other wallets: fork it first.\n\n")
+	}
 	if stopped(m) {
-		b.WriteString("This machine is **" + stateWord(bx, m) + "**. Keys do nothing until it is reset.\n\n")
+		b.WriteString("This machine is **" + stateWord(bx, m) + "**. " + finishLine(bx, m))
+		if sh {
+			b.WriteString("Keys do nothing until someone resets it (anyone can).\n\n")
+		} else {
+			b.WriteString("Keys do nothing until it is reset.\n\n")
+		}
 	}
 	writeKeypad(&b, bx, r)
-	b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs " +
-		strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
-	b.WriteString(`<gno-button href="` + tx("Run", "id", bx.ID, "cycles", strconv.Itoa(defaultCycles)) + `" label="Run ▸" variant="outline" /> ` +
-		`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
+	if sh {
+		b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs up to " +
+			strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
+		if stopped(m) {
+			b.WriteString(`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset the arcade" variant="outline caution" />` + "\n\n")
+		}
+	} else {
+		b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs " +
+			strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
+		b.WriteString(`<gno-button href="` + tx("Run", "id", bx.ID, "cycles", strconv.Itoa(defaultCycles)) + `" label="Run ▸" variant="outline" /> ` +
+			`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
+	}
 	b.WriteString("<gno-frame>\n\n#### Custom press\n\n")
 	b.WriteString("<gno-form exec=\"Press\">\n")
 	b.WriteString("  <gno-input name=\"id\" value=\"" + bx.ID + "\" readonly=\"true\" />\n")
@@ -185,7 +210,11 @@ func renderMachine(id string) string {
 	writeRegisters(&b, m)
 	writeNext(&b, m)
 
-	b.WriteString("Owner " + short(bx.Owner) + " · " + plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork"))
+	if sh {
+		b.WriteString("Shared arcade (the realm owns it) · " + plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork"))
+	} else {
+		b.WriteString("Owner " + short(bx.Owner) + " · " + plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork"))
+	}
 	if bx.ForkedFrom != "" {
 		b.WriteString(" · forked from [machine " + bx.ForkedFrom + "](" + link("m/"+bx.ForkedFrom) + ")")
 	}
@@ -293,6 +322,8 @@ func renderRom(id, query string) string {
 	default:
 		b.WriteString("Unreviewed: only its uploader can start a machine from it until the admin reviews it.\n\n")
 	}
+
+	writeBoard(&b, r, 10)
 
 	rows := (len(r.Bytes) + 1) / 2
 	pages := (rows + disasmPageRows - 1) / disasmPageRows

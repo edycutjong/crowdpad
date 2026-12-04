@@ -1,0 +1,117 @@
+package crowdpad
+
+import (
+	"encoding/base64"
+	"strconv"
+	"strings"
+
+	"gno.land/p/nt/markdown/sanitize/v0"
+
+	chip8 "gno.land/p/nym-crowdpad001/chip8/v0"
+)
+
+// sharedRules is the one-paragraph contract of the shared arcade.
+func sharedRules() string {
+	return "Anyone can press this machine; nobody owns it. Each address waits " + plural(int(cooldown), "block") +
+		" between presses, a press runs at most " + strconv.Itoa(defaultCycles) +
+		" cycles, and there is no Run. When it is HALTED or TRAPPED, anyone can reset it to the ROM it runs."
+}
+
+// finishLine explains a Halted machine: a finish (V0 = 1, score V1) or a plain halt.
+func finishLine(bx *Box, m *chip8.Machine) string {
+	if m.State != chip8.Halted {
+		return ""
+	}
+	if m.V[0] == 1 {
+		s := "It finished: V0 = 1, score (V1) " + strconv.Itoa(int(m.V[1])) + ". "
+		if bx.Scored {
+			s += "That score is on the ROM's board. "
+		}
+		return s
+	}
+	return "The program jumped to itself with V0 = " + strconv.Itoa(int(m.V[0])) + ", which does not count as a finish (a finish needs V0 = 1). "
+}
+
+// writeExhibit is the first block of the home page: the exhibit machine
+// mid-game, the frame before and after its last move, its hash, the fork
+// button and the board of the ROM it runs.
+func writeExhibit(b *strings.Builder) {
+	if exhibit == "" {
+		return
+	}
+	v := machines.Get(key(exhibit))
+	if v == nil {
+		return
+	}
+	bx := v.(*Box)
+	r := romOf(bx)
+	m := bx.machine()
+	prev := bx.prevFB()
+	b.WriteString("## The exhibit: " + romName(r) + " mid-game\n\n")
+	b.WriteString("| Before the last move | After it (afterglow) |\n|:-:|:-:|\n")
+	b.WriteString("| " + svgImg(prev, prev, "machine "+bx.ID+" before the last move") + " | " + svgImg(m.FB, prev, "machine "+bx.ID+" after the last move") + " |\n\n")
+	b.WriteString(plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + " · tx height " + strconv.FormatInt(bx.LastTx, 10) +
+		" · " + stateWord(bx, m) + " · machine [" + bx.ID + "](" + link("m/"+bx.ID) + ")\n\n")
+	b.WriteString("Frame hash\n\n```\n" + m.FrameHash() + "\n```\n\n")
+	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
+		`<gno-button href="` + link("m/"+bx.ID) + `" label="Open the exhibit" variant="outline" />` + "\n\n")
+	b.WriteString("This position is fork-only: only the admin can press it. Fork it, press on your fork, and beat the board. The keypad below is the shared arcade. " + depositNote() + "\n\n")
+	if r != nil {
+		writeBoard(b, r, 3)
+	}
+}
+
+// writeSharedBlock is the shared arcade on the home page: screen, status, keypad.
+func writeSharedBlock(b *strings.Builder) {
+	if shared == "" {
+		return
+	}
+	v := machines.Get(key(shared))
+	if v == nil {
+		return
+	}
+	bx := v.(*Box)
+	r := romOf(bx)
+	m := bx.machine()
+	b.WriteString("## The shared arcade: press it yourself\n\n")
+	b.WriteString(screen(bx, m, "shared arcade") + "\n\n")
+	b.WriteString(statusLine(bx, m) + "\n\n")
+	b.WriteString(sharedRules() + " [Open it](" + link("m/"+bx.ID) + ").\n\n")
+	if stopped(m) {
+		b.WriteString("It is **" + stateWord(bx, m) + "**. " + finishLine(bx, m) +
+			`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset the arcade" variant="outline caution" />` + "\n\n")
+		return
+	}
+	writeKeypad(b, bx, r)
+}
+
+// writeBoard prints the top n scores of ROM r (best first). The admin's own
+// entries are labelled "team" and are not outside players.
+func writeBoard(b *strings.Builder, r *Rom, n int) {
+	list := topScores(r.ID)
+	b.WriteString("### Score board: " + romName(r) + "\n\n")
+	if len(list) == 0 {
+		b.WriteString("No finisher yet: fork a position and be the first. A run finishes when the ROM jumps to itself with V0 = 1; its score is V1.\n\n")
+		return
+	}
+	b.WriteString("| # | Player | Score | Moves | Machine |\n|--:|---|--:|--:|---|\n")
+	for i, s := range list {
+		if i >= n {
+			break
+		}
+		who := short(s.Addr)
+		if s.Addr == admin {
+			who += " (team)"
+		}
+		b.WriteString("| " + strconv.Itoa(i+1) + " | " + who + " | " + strconv.Itoa(s.Value) + " | " + strconv.Itoa(s.Moves) +
+			" | [" + s.Machine + "](" + link("m/"+s.Machine) + ") |\n")
+	}
+	b.WriteString("\nHigher score wins, ties by fewer moves; one entry per address. Entries by the team's own address are labelled and never count as outside players.\n\n")
+}
+
+// svgImg is a frame as a base64 SVG image (afterglow against prev).
+func svgImg(fb, prev [chip8.Height]uint64, alt string) string {
+	return "![" + sanitize.InlineText(alt) + "](data:image/svg+xml;base64," + b64(chip8.SVG(fb, prev)) + ")"
+}
+
+func b64(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }

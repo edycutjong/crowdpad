@@ -46,19 +46,25 @@ func New(cur realm, romID string) string {
 func Press(cur realm, id string, key, cycles int) {
 	who := caller(cur)
 	b := mustBox(id)
-	mustOwn(b, who)
+	sh := isShared(b)
+	if !sh {
+		mustOwn(b, who)
+	}
 	if key < 0 || key > 15 {
 		panic("crowdpad: key must be 0-15 (hex keypad 0-F), got " + strconv.Itoa(key))
 	}
 	checkCycles(cycles)
 	m := b.machine()
-	if stopped(m) {
+	if sh {
+		mustSharedPress(m, who, cycles)
+	} else if stopped(m) {
 		return
 	}
 	b.Prev = packFB(m.FB)
 	used, st := m.Press(uint8(key), int64(cycles))
 	b.save(m)
 	touch(b, who, used, st)
+	finish(b, m, who)
 }
 
 // Run advances machine id by up to cycles cycles with no key held (1 to
@@ -66,6 +72,9 @@ func Press(cur realm, id string, key, cycles int) {
 func Run(cur realm, id string, cycles int) {
 	who := caller(cur)
 	b := mustBox(id)
+	if isShared(b) {
+		panic("crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead")
+	}
 	mustOwn(b, who)
 	checkCycles(cycles)
 	m := b.machine()
@@ -76,16 +85,28 @@ func Run(cur realm, id string, cycles int) {
 	used, st := m.Run(int64(cycles))
 	b.save(m)
 	touch(b, who, used, st)
+	finish(b, m, who)
 }
 
 // Reset reloads machine id in place: the same ROM when romID is "", or ROM
 // romID. It zeroes the afterglow, the move count, the fork lineage and the
 // key echo, reseeds CXNN from the ROM it loads, and boots like New. Owner
-// only; no new deposit.
+// only; no new deposit. The shared arcade is the exception: anyone may reset
+// it once it is Halted or Trapped, but only to the ROM it already runs (the
+// admin re-points it with SetShared).
 func Reset(cur realm, id, romID string) {
 	who := caller(cur)
 	b := mustBox(id)
-	mustOwn(b, who)
+	if isShared(b) {
+		if !stopped(b.machine()) {
+			panic("crowdpad: the shared arcade is still running: Reset opens once it is HALTED or TRAPPED")
+		}
+		if romID != "" && romID != b.RomID {
+			panic("crowdpad: the shared arcade can only be reset to its current ROM " + b.RomID + "; the admin re-points it with SetShared")
+		}
+	} else {
+		mustOwn(b, who)
+	}
 	if romID == "" {
 		romID = b.RomID
 	}
