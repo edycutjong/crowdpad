@@ -83,7 +83,10 @@ func isShared(b *Box) bool { return shared != "" && b.ID == shared }
 // mustSharedPress is every rule of a Press on the shared arcade that is not
 // about the key: batch size, running state, per-address cooldown. It records
 // the press time, so a tx that panics later leaves no trace (it reverts).
-func mustSharedPress(m *chip8.Machine, who address, cycles int) {
+func mustSharedPress(b *Box, m *chip8.Machine, who address, cycles int) {
+	if r := romOf(b); r == nil || r.Hidden {
+		panic("crowdpad: the admin hid the shared arcade's ROM; it waits for a new SetShared")
+	}
 	if cycles > defaultCycles {
 		panic("crowdpad: the shared arcade takes at most " + strconv.Itoa(defaultCycles) + " cycles per press, got " + strconv.Itoa(cycles))
 	}

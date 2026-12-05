@@ -10,6 +10,8 @@ gno test -v ./p/chip8
 echo "== gno lint + gno test ./r/crowdpad (realm filetests)"
 gno lint ./r/crowdpad
 gno test -v ./r/crowdpad
+echo "== the /gas table matches its receipts"
+python3 scripts/measure.py --check
 echo "== go vet + go test (mirror of p/chip8)"
 out="$(scripts/gomirror.sh)"
 (cd "$out" && go vet ./... && go test -count=1 -v ./...)

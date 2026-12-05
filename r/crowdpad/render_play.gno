@@ -45,6 +45,9 @@ func writeExhibit(b *strings.Builder) {
 	}
 	bx := v.(*Box)
 	r := romOf(bx)
+	if r == nil || r.Hidden || !r.Reviewed {
+		return // the admin hid its ROM: the exhibit waits for a new SetExhibit
+	}
 	m := bx.machine()
 	prev := bx.prevFB()
 	b.WriteString("## The exhibit: " + romName(r) + " mid-game\n\n")
@@ -55,7 +58,11 @@ func writeExhibit(b *strings.Builder) {
 	b.WriteString("Frame hash\n\n```\n" + m.FrameHash() + "\n```\n\n")
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		`<gno-button href="` + link("m/"+bx.ID) + `" label="Open the exhibit" variant="outline" />` + "\n\n")
-	b.WriteString("This position is fork-only: only the admin can press it. Fork it, press on your fork, and beat the board. The keypad below is the shared arcade. " + depositNote() + "\n\n")
+	b.WriteString("This position is fork-only: only the admin can press it. Fork it, press on your fork, and beat the board. ")
+	if shared != "" {
+		b.WriteString("The keypad below is the shared arcade. ")
+	}
+	b.WriteString(depositNote() + "\n\n")
 	if r != nil {
 		writeBoard(b, r, 3)
 	}
@@ -91,7 +98,7 @@ func writeBoard(b *strings.Builder, r *Rom, n int) {
 	list := topScores(r.ID)
 	b.WriteString("### Score board: " + romName(r) + "\n\n")
 	if len(list) == 0 {
-		b.WriteString("No finisher yet: fork a position and be the first. A run finishes when the ROM jumps to itself with V0 = 1; its score is V1.\n\n")
+		b.WriteString("No finisher yet: fork this position and be the first. A run finishes when the ROM jumps to itself with V0 = 1; its score is V1.\n\n")
 		return
 	}
 	b.WriteString("| # | Player | Score | Moves | Machine |\n|--:|---|--:|--:|---|\n")

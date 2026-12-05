@@ -84,10 +84,11 @@ func main(cur realm) {
 	page = crowdpad.Render("m/" + f)
 	println(strings.Contains(page, "key 6"), strings.Contains(page, "forked from"), strings.Contains(page, "0 moves"))
 
-	// Forking the same source over the same machine again counts once.
+	// A machine's fork count is its distinct forkers: the same address forking it
+	// again (new machine, or over its own) counts once, and so does re-forking over the same machine.
 	crowdpad.Fork(cross(cur), m, f)
 	crowdpad.Fork(cross(cur), m, f)
-	println(strings.Contains(crowdpad.Render("m/"+m), "2 forks"))
+	println(strings.Contains(crowdpad.Render("m/"+m), "1 fork "), strings.Contains(crowdpad.Render("m/"+m), "2 forks"))
 
 	// A hidden ROM's machines keep running for their owner but cannot be forked.
 	testing.SetRealm(testing.NewUserRealm(adm))
@@ -110,5 +111,5 @@ func main(cur realm) {
 // true
 // false
 // false false true
-// true
+// true false
 // crowdpad: ROM 2 is hidden by the admin; its machines cannot be forked

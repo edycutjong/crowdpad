@@ -134,6 +134,88 @@ func main(cur realm) {
 	println(strings.Contains(m, "Shared arcade: anyone can press"), strings.Contains(m, "Run ▸"), strings.Contains(m, "owned by the realm") || strings.Contains(m, "the realm owns it"))
 	println(strings.Contains(crowdpad.Render("rom/"+rom), "Score board"))
 	println(strings.Contains(crowdpad.Render("m/"+team), "It finished: V0 = 1, score (V1) 1."))
+
+	// --- more rules ---
+	// Alice improves her own record by resetting her finished machine and finishing again:
+	// Reset clears the Scored flag, so the better run is recorded.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	crowdpad.Reset(cross(cur), f, "")
+	crowdpad.Press(cross(cur), f, 14, 100)
+	println("reset clears Scored:", strings.HasPrefix(crowdpad.Scoreboard(rom), "1 "+alice.String()+" 14 1 "))
+
+	// Ties break by fewer moves; the board keeps the top 10 only (an 11th address drops the lowest).
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	two := crowdpad.Upload(cross(cur), "Arcade 2", "test", "CC0-1.0", "vip", "", arcadeHex+"0000")
+	dave := testutils.TestAddress("dave")
+	erin := testutils.TestAddress("erin")
+	testing.SetRealm(testing.NewUserRealm(dave))
+	d := crowdpad.New(cross(cur), two)
+	crowdpad.Run(cross(cur), d, 100) // a wasted move
+	crowdpad.Press(cross(cur), d, 7, 100)
+	testing.SetRealm(testing.NewUserRealm(erin))
+	e := crowdpad.New(cross(cur), two)
+	crowdpad.Press(cross(cur), e, 7, 100)
+	b2 := crowdpad.Scoreboard(two)
+	println("tie: fewer moves first:", strings.HasPrefix(b2, "1 "+erin.String()+" 7 1 "), strings.Contains(b2, "\n2 "+dave.String()+" 7 2 "))
+	for i := 1; i <= 10; i++ {
+		testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("p" + string(rune('a'+i)))))
+		id := crowdpad.New(cross(cur), two)
+		crowdpad.Press(cross(cur), id, 5+i/2, 100) // scores 5..10; the 12 addresses so far
+	}
+	println("top 10 only:", len(strings.Split(strings.TrimSpace(crowdpad.Scoreboard(two)), "\n")))
+
+	// A hidden ROM's machine keeps running for its owner, but a finish records nothing.
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	three := crowdpad.Upload(cross(cur), "Arcade 3", "test", "CC0-1.0", "vip", "", arcadeHex+"00000000")
+	h := crowdpad.New(cross(cur), three)
+	crowdpad.Hide(cross(cur), three, true)
+	crowdpad.Press(cross(cur), h, 9, 100)
+	println("hidden finish records nothing:", crowdpad.Scoreboard(three) == "", strings.Contains(crowdpad.Render("m/"+h), "HALTED"))
+
+	// SetShared refuses hidden and unreviewed ROMs; a hidden shared ROM freezes the arcade.
+	testing.SetRealm(testing.NewUserRealm(bob))
+	mine := crowdpad.Upload(cross(cur), "Mine", "bob", "CC0-1.0", "vip", "", "f20a1200aaaa")
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	println(fails(func() { crowdpad.SetShared(cross(cur), mine) }))
+	println(fails(func() { crowdpad.SetShared(cross(cur), three) }))
+	crowdpad.SetShared(cross(cur), loop)
+	crowdpad.Hide(cross(cur), loop, true)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	testing.SkipHeights(5)
+	println(fails(func() { crowdpad.Press(cross(cur), sh, 1, 100) }))
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	crowdpad.Hide(cross(cur), loop, false)
+
+	// A Trapped shared arcade: pressing panics "reset first"; anyone can Reset it (it traps again at boot).
+	trap := crowdpad.Upload(cross(cur), "Trap", "test", "CC0-1.0", "vip", "", "0123")
+	crowdpad.SetShared(cross(cur), trap)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	testing.SkipHeights(5)
+	println(strings.Contains(fails(func() { crowdpad.Press(cross(cur), sh, 1, 100) }), "TRAPPED"))
+	crowdpad.Reset(cross(cur), sh, "")
+	println("trapped reset ok:", strings.Contains(crowdpad.Render("m/"+sh), "TRAPPED"))
+
+	// SetCooldown is enforced at the value set; 0 never blocks.
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	crowdpad.SetShared(cross(cur), loop)
+	crowdpad.SetCooldown(cross(cur), 3)
+	testing.SetRealm(testing.NewUserRealm(erin))
+	testing.SkipHeights(5)
+	crowdpad.Press(cross(cur), sh, 1, 100)
+	testing.SkipHeights(2)
+	println(strings.Contains(fails(func() { crowdpad.Press(cross(cur), sh, 1, 100) }), "1 more block"))
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	crowdpad.SetCooldown(cross(cur), 0)
+	testing.SetRealm(testing.NewUserRealm(erin))
+	crowdpad.Press(cross(cur), sh, 1, 100)
+	crowdpad.Press(cross(cur), sh, 1, 100)
+	println("cooldown 0 never blocks")
+
+	// The preview works on the shared arcade, and a hidden exhibit ROM drops the exhibit block.
+	println(strings.Contains(crowdpad.Render("m/"+sh+"?preview=3"), "If you press 3"))
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	crowdpad.Hide(cross(cur), rom, true)
+	println("hidden exhibit ROM:", !strings.Contains(crowdpad.Render(""), "The exhibit"), strings.Contains(crowdpad.Render(""), "The shared arcade"))
 }
 
 // Output:
@@ -168,3 +250,16 @@ func main(cur realm) {
 // true false true
 // true
 // true
+// reset clears Scored: true
+// tie: fewer moves first: true true
+// top 10 only: 10
+// hidden finish records nothing: true true
+// crowdpad: ROM 5 must be reviewed and not hidden to run as the shared arcade
+// crowdpad: ROM 4 must be reviewed and not hidden to run as the shared arcade
+// crowdpad: the admin hid the shared arcade's ROM; it waits for a new SetShared
+// true
+// trapped reset ok: true
+// true
+// cooldown 0 never blocks
+// true
+// hidden exhibit ROM: true true

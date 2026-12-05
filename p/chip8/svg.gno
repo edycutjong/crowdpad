@@ -23,7 +23,7 @@ const (
 // Persisted and drawn cells are filled; erased cells are drawn as outlines
 // only, so the afterglow still reads in grayscale and through video
 // compression (state by shape as well as colour).
-// Pure: strings and strconv only, deterministic byte for byte.
+// Pure: strings, strconv and math/bits only, deterministic byte for byte.
 func SVG(fb, prev [Height]uint64) string {
 	var both, drawn, erased [Height]uint64
 	for r := 0; r < Height; r++ {

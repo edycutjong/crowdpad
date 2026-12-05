@@ -57,8 +57,9 @@ const (
 	// The fee is what -gas-fee says, at Onyx's 1 ugnot per 1,000 gas.
 	pressGasWanted = "60000000"
 	pressGasFee    = "60000"
-	// Press/Run storage deltas measured 0-622 bytes (dev1, dev5); cap at 2,000 bytes.
-	pressMaxDeposit = "200000"
+	// Press/Run storage deltas measured 0-2,490 bytes: 0-622 on a private machine, a shared Press by a new address
+	// 1,644-2,049, the finishing Press that writes a score 2,490 (dev7 p1d receipts); cap at 4,000 bytes.
+	pressMaxDeposit = "400000"
 	// Seed-ROM presses measured 9.5-14.7M gas (dev1 + dev5 receipts.tsv, dev2 demo-presses.txt).
 	typicalPressGas = "9.5-15M"
 )

@@ -7,3 +7,6 @@ dist/
 coverage/
 .DS_Store
 .gomirror/
+
+# render-budget.sh scratch filetest
+r/crowdpad/filetests/z_budgettmp_filetest.gno

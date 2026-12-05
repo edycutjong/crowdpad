@@ -56,7 +56,7 @@ func Press(cur realm, id string, key, cycles int) {
 	checkCycles(cycles)
 	m := b.machine()
 	if sh {
-		mustSharedPress(m, who, cycles)
+		mustSharedPress(b, m, who, cycles)
 	} else if stopped(m) {
 		return
 	}
@@ -103,6 +103,9 @@ func Reset(cur realm, id, romID string) {
 		}
 		if romID != "" && romID != b.RomID {
 			panic("crowdpad: the shared arcade can only be reset to its current ROM " + b.RomID + "; the admin re-points it with SetShared")
+		}
+		if r := romOf(b); r == nil || r.Hidden {
+			panic("crowdpad: the admin hid the shared arcade's ROM; it waits for a new SetShared")
 		}
 	} else {
 		mustOwn(b, who)
@@ -158,8 +161,13 @@ func Fork(cur realm, id, into string) string {
 		dst = mustBox(into)
 		mustOwn(dst, who)
 	}
-	// Re-forking the same source over the same machine counts once.
-	counted := into == "" || dst.ForkedFrom != src.ID
+	// A machine's fork count is its distinct forkers: the same address forking it again (into a new machine
+	// or over its own) does not count again, so alternating sources cannot inflate it.
+	fk := src.ID + ":" + who.String()
+	counted := forkedBy.Get(fk) == nil
+	if counted {
+		forkedBy.Set(fk, true)
+	}
 	dst.RomID = src.RomID
 	f := src.machine().Fork()
 	dst.save(&f)

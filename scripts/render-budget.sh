@@ -22,6 +22,6 @@ printf 'route\tbytes\trender_gas\tgate_gas\tpass\tsetup_gas\tvm_seconds_over_set
 for w in home machine-dense machine-preview shared rom-max-p1 rom-max-p28 rom-board gas owner; do
   read -r g b t < <(run $w)
   d=$((g-base)); pass=yes; { [ "$d" -le 1000000000 ] && [ "$b" -le 400000 ]; } || pass=NO
-  printf '%s\t%s\t%s\t1000000000\t%s\t%s\t%s\n' "$w" "$b" "$d" "$pass" "$base" "$(python3 -c "print(round($t-$base_t,2))")" >> "$out"
+  printf '%s\t%s\t%s\t1000000000\t%s\t%s\t%s\n' "$w" "$b" "$d" "$pass" "$base" "$(python3 -c "print(max(0, round($t-$base_t,2)))")" >> "$out"
 done
 column -t -s$'\t' "$out"

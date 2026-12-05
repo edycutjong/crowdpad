@@ -101,6 +101,25 @@ func main(cur realm) {
 	s := crowdpad.New(cross(cur), stop)
 	sp := crowdpad.Render("m/" + s + "?preview=3")
 	println("stopped:", strings.Contains(sp, "HALTED"), strings.Contains(sp, "no key changes it"), !strings.Contains(sp, "If you press"))
+
+	// --- more rules ---
+	// An unreviewed ROM's machine (its uploader's) never reaches the wall; Run and Reset move a machine to the front.
+	testing.SetRealm(testing.NewUserRealm(bob))
+	um := crowdpad.New(cross(cur), u)
+	println("unreviewed machine off the wall:", !strings.Contains(wall(), um), wall())
+	testing.SetRealm(testing.NewUserRealm(alice))
+	crowdpad.Run(cross(cur), b, 50)
+	println("run moves b to the front:", wall())
+	crowdpad.Reset(cross(cur), d, "")
+	println("reset moves d to the front:", wall())
+
+	// Preview branches: a key the Maze Walker ignores at the start shows the same frame; a move key shows a new one;
+	// absurd numbers are refused.
+	pm := crowdpad.Render("m/" + a + "?preview=5")
+	pw := crowdpad.Render("m/" + a + "?preview=8")
+	println("preview same frame:", strings.Contains(pm, "Same frame") || strings.Contains(pw, "Same frame"),
+		"after-press frame:", strings.Contains(pm, "after the press") || strings.Contains(pw, "after the press"))
+	println("preview huge:", strings.Contains(crowdpad.Render("m/"+a+"?preview=99999999999"), "must be 0-15"))
 }
 
 // Output:
@@ -116,3 +135,8 @@ func main(cur realm) {
 // preview keypad: 16
 // no preview param: true
 // stopped: true true true
+// unreviewed machine off the wall: true 6 5 4
+// run moves b to the front: 2 6 5
+// reset moves d to the front: 4 2 6
+// preview same frame: true after-press frame: true
+// preview huge: true
