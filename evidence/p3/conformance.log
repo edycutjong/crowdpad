@@ -16,4 +16,4 @@ ok  	crowdpad.local/conformance	22.111s
 --- PASS: ./conformance/golden/maze_filetest.gno (elapsed: 0.09s, gas: 294565400)
 --- PASS: ./conformance/golden/title_filetest.gno (elapsed: 0.02s, gas: 44769263)
 ok      ./conformance/golden 	0.75s
-evidence: /Users/edycu/Hackathon/dorahacks/dorahacks-gnome-tavern/crowdpad/build/evidence/conformance/conformance.md
+evidence: evidence/conformance/conformance.md

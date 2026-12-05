@@ -15,4 +15,4 @@ grep -q '^ok' "$ev/go-test.log"
 echo "== gno test ./conformance/golden"
 (cd "$root" && gno test -v ./conformance/golden 2>&1) | tee "$ev/gno-test-golden.log" | grep -E '^(--- |ok|FAIL)'
 grep -q '^ok' "$ev/gno-test-golden.log"
-echo "evidence: $ev/conformance.md"
+echo "evidence: ${ev#"$root"/}/conformance.md"
