@@ -10,6 +10,10 @@ gno test -v ./p/chip8
 echo "== gno lint + gno test ./r/crowdpad (realm filetests)"
 gno lint ./r/crowdpad
 gno test -v ./r/crowdpad
+echo "== the exhibit path (scripts/exhibit-path.tsv) equals the replay filetest's expected output"
+diff <(awk -F'\t' '/^[0-9]/ {print $1, $3}' scripts/exhibit-path.tsv) \
+     <(sed -n '/^\/\/ Output:$/,$p' r/crowdpad/filetests/z_replay_filetest.gno | sed -n 's|^// \([0-9]* [0-9a-f]*\)$|\1|p') \
+  || { echo "exhibit-path.tsv and z_replay_filetest.gno disagree" >&2; exit 1; }
 echo "== the /gas table matches its receipts"
 python3 scripts/measure.py --check
 echo "== go vet + go test (mirror of p/chip8)"

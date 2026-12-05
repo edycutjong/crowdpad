@@ -3,7 +3,10 @@
 # what the product is (exhibit, shared keypad, wall, board) instead of a two-ROM gallery.
 #   scripts/open-final.sh <net> <channel>      after deploy.sh + seed.sh; receipts: evidence/deploy/<net>/<channel>/open-*.txt
 # Idempotent: SetShared only while SharedID() is empty; the exhibit machine is created once (its id is kept in
-# open-exhibit-id.txt), pressed once (key 6, DefaultCycles() read from the realm) and set with SetExhibit only while ExhibitID() is empty.
+# open-exhibit-id.txt), then walked along scripts/exhibit-path.tsv (Maze Walker's first 20 steps, DefaultCycles() read
+# from the realm): before every press the script reads FrameHash(id) from the chain, finds which step of the path the
+# machine is at and presses the next key, so a re-run never presses twice and an off-path machine stops the script.
+# SetExhibit only while ExhibitID() is empty and only once the machine shows step 20's frame.
 # Touches Maze Walker only: no synthetic ROM, no measurement machines (those stay on devN rehearsal channels).
 # Gas flags come from r/crowdpad/gas_table.gno (generated from receipts), never typed here.
 set -euo pipefail
@@ -11,7 +14,7 @@ NET=${1:?net}; CH=${2:?channel}
 root="$(cd "$(dirname "$0")/.." && pwd)"
 GNOKEY=${GNOKEY:-gnokey}; GNOHOME=${GNOHOME:-$HOME/.config/gno/crowdpad}; KEY=${KEY:-crowdpad-deployer}
 case "$NET" in
-  gnodev) RPC=127.0.0.1:26657; CHAIN=dev ;;
+  gnodev) RPC=${GNODEV_RPC:-127.0.0.1:26657}; CHAIN=dev ;;   # GNODEV_RPC: a second gnodev (reset rehearsal)
   onyx)   RPC=https://rpc.onyx.testnets.gno.land:443; CHAIN=onyx-1 ;;
   *) exit 2 ;;
 esac
@@ -69,8 +72,16 @@ else
     [ -s "$idf" ] || { echo "FAILED: no machine id in $newf" >&2; exit 1; }
   fi
   EX=$(cat "$idf")
-  [ -e "$out/open-exhibit-press.txt" ] && grep -q '^OK!' "$out/open-exhibit-press.txt" \
-    || call exhibit-press "$PRESS_W" "$PRESS_F" "$PRESS_D" Press "$EX" 6 "$CYC"
+  path="$root/scripts/exhibit-path.tsv"; last=$(awk -F'\t' '/^[0-9]/ {n=$1} END {print n}' "$path")
+  while :; do
+    fh=$(qstr "FrameHash(\"$EX\")"); fh=${fh:0:16}
+    at=$(awk -F'\t' -v h="$fh" '/^[0-9]/ && $3 == h {print $1}' "$path")
+    [ -n "$at" ] || { echo "FAILED: machine $EX shows frame $fh, which is on no step of $path" >&2; exit 1; }
+    [ "$at" -lt "$last" ] || break
+    nk=$(awk -F'\t' -v n=$((at + 1)) '/^[0-9]/ && $1 == n {print $2}' "$path")
+    call "exhibit-press-$(printf %02d $((at + 1)))" "$PRESS_W" "$PRESS_F" "$PRESS_D" Press "$EX" "$nk" "$CYC"
+  done
+  echo "  exhibit machine $EX is at step $last of the path (frame $fh)"
   call exhibit-set "$SEED_W" "$SEED_F" "$PRESS_D" SetExhibit "$EX"
   echo "  exhibit: machine $EX"
 fi
