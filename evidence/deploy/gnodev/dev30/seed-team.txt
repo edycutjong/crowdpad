@@ -1,0 +1,14 @@
+Enter password.
+
+
+
+OK!
+GAS WANTED: 30000000
+GAS USED:   6134250
+HEIGHT:     1939
+STORAGE DELTA:  1045 bytes
+STORAGE FEE:    104500ugnot
+TOTAL TX COST:  134500ugnot
+EVENTS:     [{"bytes_delta":1045,"fee_delta":{"denom":"ugnot","amount":104500},"pkg_path":"gno.land/r/nym-crowdpad001/dev30/crowdpad/v1"}]
+INFO:       
+TX HASH:    vMmx7tKE2wihBugWPVTZoFr9H7LZ00c/6oQUdoQY9Fc=

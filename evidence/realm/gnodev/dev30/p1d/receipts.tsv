@@ -1,0 +1,44 @@
+label	key	func	args	status	gas_used	storage_delta_bytes	height	result_or_panic
+set-shared	crowdpad-deployer	SetShared	2	OK	17431070	-574	1993	5
+shared-press-p2-1	crowdpad-player2	Press	5 6 300	OK	17168122	574	1995	-
+shared-press-p2-2-too-soon	crowdpad-player2	Press	5 6 300	FAIL	9164717	0	0	crowdpad: slow down: 1 more block(s) until g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn can press the shared arcade again
+shared-press-deployer	crowdpad-deployer	Press	5 6 300	OK	17771734	2049	1997	-
+shared-run-p2	crowdpad-player2	Run	5 100	FAIL	5368467	0	0	crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead
+shared-press-cycles-301	crowdpad-player2	Press	5 6 301	FAIL	8692206	0	0	crowdpad: the shared arcade takes at most 300 cycles per press, got 301
+new-exhibit	crowdpad-deployer	New	2	OK	19744698	8358	1999	6
+exhibit-press-0	crowdpad-deployer	Press	6 6 300	OK	16609545	634	2001	-
+exhibit-press-1	crowdpad-deployer	Press	6 6 300	OK	16920898	0	2003	-
+exhibit-press-2	crowdpad-deployer	Press	6 8 300	OK	17103146	0	2005	-
+exhibit-press-3	crowdpad-deployer	Press	6 8 300	OK	17892956	0	2007	-
+exhibit-press-4	crowdpad-deployer	Press	6 4 300	OK	16733034	0	2009	-
+exhibit-press-5	crowdpad-deployer	Press	6 4 300	OK	14824324	0	2011	-
+exhibit-press-6	crowdpad-deployer	Press	6 8 300	OK	16353027	0	2013	-
+exhibit-press-7	crowdpad-deployer	Press	6 8 300	OK	16879567	0	2015	-
+exhibit-press-8	crowdpad-deployer	Press	6 6 300	OK	17001474	0	2017	-
+exhibit-press-9	crowdpad-deployer	Press	6 6 300	OK	17001474	0	2019	-
+exhibit-press-10	crowdpad-deployer	Press	6 6 300	OK	17606391	0	2021	-
+exhibit-press-11	crowdpad-deployer	Press	6 6 300	OK	17606391	0	2023	-
+exhibit-press-12	crowdpad-deployer	Press	6 6 300	OK	17079851	0	2025	-
+exhibit-press-13	crowdpad-deployer	Press	6 6 300	OK	17869661	0	2027	-
+set-exhibit-not-admin	crowdpad-player2	SetExhibit	6	FAIL	3045312	0	0	crowdpad: only the admin can call SetExhibit
+set-exhibit	crowdpad-deployer	SetExhibit	6	OK	7075837	31	2029	-
+set-exhibit-shared	crowdpad-deployer	SetExhibit	5	FAIL	5296502	0	0	crowdpad: the exhibit must be a machine the admin owns (so only the admin can advance it); machine 5 is owned by g1n0alpmpwlck4dmpeh6eunccl8gyz77ye9wr3te
+shared-fork-into-p2	crowdpad-player2	Fork	6 5	FAIL	6697802	0	0	crowdpad: machine 5 is the shared arcade: anyone can press it, nobody owns it; fork it to play your own copy
+fork-exhibit	crowdpad-player2	Fork	6 	OK	14531637	8963	2031	7
+fork-press-14	crowdpad-player2	Press	7 8 300	OK	17685318	60	2033	-
+fork-press-15	crowdpad-player2	Press	7 8 300	OK	17377231	0	2035	-
+fork-press-16	crowdpad-player2	Press	7 6 300	OK	17090666	0	2037	-
+fork-press-17	crowdpad-player2	Press	7 6 300	OK	17617206	0	2039	-
+fork-press-18	crowdpad-player2	Press	7 2 300	OK	16737909	0	2041	-
+fork-press-19	crowdpad-player2	Press	7 2 300	OK	17264449	0	2043	-
+fork-press-20	crowdpad-player2	Press	7 6 300	OK	17617206	0	2045	-
+fork-press-21	crowdpad-player2	Press	7 6 300	OK	17353936	0	2047	-
+fork-press-22	crowdpad-player2	Press	7 6 300	OK	17617206	0	2049	-
+fork-press-23	crowdpad-player2	Press	7 6 300	OK	17353936	0	2051	-
+fork-press-24	crowdpad-player2	Press	7 6 300	OK	17617206	0	2053	-
+fork-press-25	crowdpad-player2	Press	7 6 300	OK	17090666	0	2055	-
+fork-press-26	crowdpad-player2	Press	7 6 300	OK	14840309	0	2057	-
+fork-press-27	crowdpad-player2	Press	7 8 300	OK	16627112	0	2059	-
+fork-press-28	crowdpad-player2	Press	7 8 300	OK	16627112	0	2061	-
+fork-press-29	crowdpad-player2	Press	7 8 300	OK	15502437	2493	2063	-
+fork-press-after-finish	crowdpad-player2	Press	7 6 300	FAIL	7926657	0	0	crowdpad: machine 7 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)

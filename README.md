@@ -1,20 +1,21 @@
 <div align="center">
   <img src="docs/assets/icon.svg" alt="Crowdpad icon" width="144">
   <h1>Crowdpad 🕹️</h1>
-  <p><em>A CHIP-8 computer that runs inside a Gno realm. Every keypress is a transaction, and the validators compute the next frame.</em></p>
+  <p><em>A CHIP-8 computer that runs inside a Gno realm. Every keypress is a transaction, the validators compute the next frame, and anyone can fork a game where it stands.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="Crowdpad — A signed keypress lands on the frame: erased pixels drop to hollow afterglow, drawn pixels burn white-hot." width="100%">
 
-  <p><strong>No server, no database, no off-chain emulator.</strong> The interpreter is a pure Gno package (<code>p/chip8</code>), the screen is a realm <code>Render()</code> page, and the keypad is a row of transaction links.</p>
+  <p><strong>No server of ours, no database, no off-chain emulator.</strong> The interpreter is a pure Gno package (<code>p/chip8</code>), the screen is a realm <code>Render()</code> page, and the keypad is a row of transaction links. (The landing page runs a WebAssembly copy of <code>p/chip8</code> only to re-check recorded frames.)</p>
 
   <br/>
 
-  [![Source](https://img.shields.io/badge/💻_Source-GitHub-181717?style=for-the-badge)](https://github.com/edycutjong/crowdpad)
+  [![Landing](https://img.shields.io/badge/▶_Landing-re--check_31_frames-FFB000?style=for-the-badge)](https://crowdpad-gno.vercel.app/)
+  [![Pitch deck](https://img.shields.io/badge/Pitch_deck-10_slides-2A2219?style=for-the-badge)](https://crowdpad-gno.vercel.app/deck/)
   [![Built for Gnome Tavern](https://img.shields.io/badge/DoraHacks-Gnome_Tavern-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/gnome-tavern/detail)
 
   <br/>
 
   ![Gno](https://img.shields.io/badge/Gno.land-Onyx_testnet-black?style=flat)
-  ![Interpreter](https://img.shields.io/badge/CHIP--8-34_of_35_opcodes_run-4c1?style=flat)
+  ![Interpreter](https://img.shields.io/badge/CHIP--8-35_opcodes_decoded_·_0NNN_refused_as_in_Octo-4c1?style=flat)
   ![Conformance](https://img.shields.io/badge/conformance-9%2F9_%C2%B7_32%2F32-4c1?style=flat)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
   [![CI](https://github.com/edycutjong/crowdpad/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/crowdpad/actions/workflows/ci.yml)
@@ -23,7 +24,7 @@
 
 ---
 
-> **Status of this README.** Everything below was measured on **gnodev built from gnolang/gno commit `296f29ac3`, the commit the Onyx testnet runs**, with Onyx's gas parameters. The first Onyx deploy is waiting on testnet funds, so no Onyx receipts are in the repo yet and every number says where it was measured. Run `scripts/onyx-first-deploy.sh dev0` to put the realm on Onyx once the deployer key is funded.
+> **Status.** Built and tested; not on Onyx yet. Everything below was measured on **gnodev built from gnolang/gno commit `296f29ac3`, the commit the Onyx testnet runs**, with Onyx's gas parameters, and every number says where it was measured. The first Onyx deploy waits on testnet funds (the faucet has a captcha); the deploy scripts are under [Live Deployment](#️-live-deployment).
 
 ## 📸 See it in Action
 
@@ -45,16 +46,19 @@ The chain of events behind one frame, with every box naming code in this repo ([
 
 ### The Problem
 
-Blockchains are said to be bad at running programs that react to a human in real time. Most "on-chain games" hold a few numbers and leave the actual computing to a browser or a server. You can't tell whether the chain ran the game or only recorded what a client said had happened.
+Most "on-chain games" keep a few numbers on the chain and leave the actual computing to a browser or a server. You can't tell whether the chain ran the game or only recorded what a client said had happened, and you can't pick up someone's exact position and play on from it.
 
 ### The Solution
 
 Crowdpad runs a whole CHIP-8 computer (4 KB of RAM, 16 registers, a 64×32 screen) on the chain.
 
 - **One keypress is one transaction.** `Press(id, key, cycles)` holds a key, releases it, and runs a batch of CHIP-8 cycles. The validators compute the frames, and the realm stores the machine.
+- **Anyone can fork a game.** `Fork(id, into)` copies a machine exactly as it stands (memory, registers, screen, timers, RNG state), so you can take over someone's mid-run position and try the other route. The fork's frame hash equals the source's.
 - **The screen is `Render()`.** gnoweb draws the 64×32 frame as an SVG, with a short afterglow on pixels that just changed, and the keypad is sixteen transaction links.
-- **Anyone can fork a game.** `Fork(id, into)` copies a machine exactly as it stands (memory, registers, screen, timers, RNG state), so you can take over someone's mid-run position and try the other route.
-- **The interpreter is a library.** `p/chip8` is pure Gno with no realm state, so any other realm can `import` it.
+- **Try keys free, no wallet.** Every machine page previews up to 4 keys ahead, computed by the node's VM while the page renders (not a transaction); the home page has a "Try key … free" button. The preview's frame hash equals the hash of the real `Press` from the same position ([`z_preview`](r/crowdpad/filetests/z_preview_filetest.gno)).
+- **The interpreter is a library.** `p/chip8` is pure Gno with no realm state, so any other realm can `import` it ([`z_import`](r/crowdpad/filetests/z_import_filetest.gno) runs the example below from a realm that is not Crowdpad).
+
+Gno already has VM packages (moul's `x/vm`). Crowdpad is about the machine as shared state: you watch it in gnoweb, press it by transaction, and fork any position.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -72,8 +76,8 @@ Gno, `gnodev` and `gnokey` are built from gnolang/gno at the Onyx commit `296f29
 
 | Path | Page |
 |---|---|
-| `…/crowdpad/v1` | home: the exhibit as a monitor drawn from state (its committed frame with the last move's afterglow; the tx height and frame hash on the bezel, drawn with the machine's own font sprites), how a keypress becomes a frame, the exhibit's score board and share line, the shared arcade, the positions wall, start a machine, the ROM gallery |
-| `…/crowdpad/v1:m/<id>` | a machine: the same monitor, status, a share line (the position, or the finish and its score), fork, key preview, keypad, registers |
+| `…/crowdpad/v1` | home: the exhibit as a monitor drawn from state (its committed frame with the last move's afterglow; the tx height and frame hash on the bezel, drawn with the machine's own font sprites), Fork and a free key-preview button, how a keypress becomes a frame, the exhibit's score board and share line, the shared arcade, the positions wall, start a machine, the ROM gallery |
+| `…/crowdpad/v1:m/<id>` | a machine: the same monitor, status, a share line (the position, or the finish and its score), fork, free key preview, keypad (the exhibit is fork-only: no keypad), registers |
 | `…/crowdpad/v1:rom/<id>` | a ROM: metadata, disassembly, hexdump |
 | `…/crowdpad/v1:owner?addr=g1…` | an address's machines |
 | `…/crowdpad/v1:gas` | measured gas, generated from receipts |
@@ -95,6 +99,7 @@ Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad0
 
 ### Quickstart (once the realm is on Onyx)
 
+0. **No wallet?** On the home page, press *Try key … free*: the exhibit's next frame is computed while the page renders. Chain up to 4 keys on the machine page.
 1. **Get testnet GNOT** at the [faucet](https://faucet.gno.land). A first machine's storage deposit measured 0.97 GNOT for `New` (Maze Walker, 9,747 B); the realm's pages print a cap of 1.03 GNOT for `New` and 1.20 GNOT for `Fork`, and each press needs gas fees (see [the gas table](#-engineering-rigor)).
 2. **Open the realm in gnoweb** at `onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1` and pick a ROM under *Start your own machine*. `New` creates a machine you own and boots it to its first frame.
 3. **Press a key.** Each key on the machine page is a link to gnoweb's call page. It prints the `gnokey` command, or you can send it yourself:
@@ -129,7 +134,7 @@ scripts/mutate.sh        # 35 deliberate bugs against the tests
 
 ### Use the interpreter from your own realm
 
-Everything below compiled and ran against the package (`go run`, on the Go mirror of `p/chip8`). It returned `WAITING FOR KEY` followed by the frame hash. In a realm, the import path is `gno.land/p/nym-crowdpad001/chip8/v0`.
+The example below runs in the GnoVM from a realm that is not Crowdpad: [`r/crowdpad/filetests/z_import_filetest.gno`](r/crowdpad/filetests/z_import_filetest.gno) holds it verbatim, boots Maze Walker and prints `WAITING FOR KEY 7aef28ca…`, the same frame as step 1 of the exhibit path. The import path is `gno.land/p/nym-crowdpad001/chip8/v0`.
 
 ```go
 import chip8 "gno.land/p/nym-crowdpad001/chip8/v0"
@@ -154,17 +159,18 @@ func demo(rom []byte) string {
 | Suite | Count | How to run |
 |---|---|---|
 | `p/chip8` unit tests | 22 tests, run under **both** `gno test` and `go test` (same files); the opcode table has 98 cases over 35 opcodes, at least 2 per opcode | `scripts/test.sh` |
-| `r/crowdpad` realm filetests | 13 files, all pass ([`gno-test-realm.log`](evidence/p1a/gno-test-realm.log)) | `scripts/test.sh` |
-| Conformance | 9 of 9 self-checking ROM cases, 32 of 32 differential traces (below) | `scripts/conformance.sh` |
+| `r/crowdpad` realm filetests | 15 files, all pass ([`test-sh.log`](evidence/p5b/test-sh.log)) | `scripts/test.sh` |
+| Conformance | 9 of 9 test-ROM cases, 32 of 32 differential traces, 3,000 random programs with 0 mismatches (below) | `scripts/conformance.sh` |
 | Mutation check | 35 deliberate bugs, 35 caught by the unit tests ([`mutation-unit.log`](evidence/conformance/mutation-unit.log)) | `scripts/mutate.sh` |
 
 ### Conformance
 
-No reference emulator was written by us. Oracle 1 is third-party **self-checking test ROMs**, whose verdict is their own screen, compared pixel for pixel with the screenshot their author published. Oracle 2 is a third-party emulator ([c-octo](https://github.com/JohnEarnest/c-octo), MIT), traced instruction by instruction. The full tables are in [`evidence/conformance/conformance.md`](evidence/conformance/conformance.md), generated from a real run.
+No reference emulator was written by us. Oracle 1 is seven third-party **test ROMs** (five self-checking ones, whose verdict is drawn on their own screen, and two that draw a known logo), each screen compared pixel for pixel with the screenshot its author published. Oracle 2 is a third-party emulator ([c-octo](https://github.com/JohnEarnest/c-octo), MIT), traced instruction by instruction. The full tables are in [`evidence/conformance/conformance.md`](evidence/conformance/conformance.md), generated from a real run.
 
 | Oracle | What it runs | Result |
 |---|---|---|
 | 1: test ROMs, `vip` profile | Timendus chip8-test-suite v4.3 (logo, IBM logo, corax+, flags, quirks, keypad ×3) and corax89's `test_opcode` | **9 / 9** match their upstream image, 0 of 2,048 pixels differ in every case |
+| 2: random programs vs c-octo | 1,500 random CHIP-8 programs per profile (16 to 255 words, 0 to 3 keys held, seed 20261207) | **0 mismatches** in 1,073,746 instructions (`vip`) and 1,073,577 (`octo`), compared before every instruction |
 | 2: differential traces vs c-octo | the same ROMs plus our two ROMs, under both profiles, plus hand-written divergence cases (D rows: known differences from c-octo, D1 to D5 stopped on purpose, D6 an in-contract edge case) | **32 / 32** pass: 20 ROM traces identical in PC, opcode, registers, `I`, stack depth and timers before every instruction and in the final screen, plus 12 hand-written cases (D1–D6 on both profiles): 10 stop where `p/chip8` deliberately differs, and 2 are an in-contract edge case compared to the end |
 
 Not covered: the oracles don't compare the whole of memory, or `Run`/`Press` batching (oracle 1 and the unit tests cover those), and the CXNN stream is checked only for consistency, not as independent evidence of randomness. [`evidence/conformance/README.md`](evidence/conformance/README.md) lists what the oracles miss.
@@ -196,7 +202,7 @@ CHIP-8 interpreters disagree on six behaviours, so each is a flag in `Quirks`. T
 
 ### Gas
 
-Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev23/`](evidence/realm/gnodev/dev23/). dev28, the bytes that ship, matched all 26 receipts and all 43 rehearsal receipts in gas and storage. **These are gnodev numbers. Onyx receipts will replace them after the first Onyx deploy.**
+Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev23/`](evidence/realm/gnodev/dev23/). [dev30](evidence/realm/gnodev/dev30/README.md), the bytes that ship, matched all 69 rows in storage and used 19,752 more gas on every successful call (its larger page code costs that much to load), so each row below is that much low. **These are gnodev numbers. Before the final Onyx deploy the table is regenerated from Onyx receipts of the shipped bytes (`scripts/deploy.sh` refuses otherwise).**
 
 | Transaction | Gas | Storage written |
 |---|--:|--:|
@@ -209,12 +215,12 @@ Measured by sending real transactions to gnodev built from the Onyx commit with 
 | `Fork`, a new address's first machine | 12,724,944 | 11,362 B |
 | `Press` of the **costliest possible ROM** at the default batch, shared arcade | 53,182,756 | |
 
-Costs are linear in cycles: a fixed 12,174,335 gas per call plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured) for a private machine; a press on the shared arcade also writes the cooldown and its state, so its worst case measured 53,182,756 at 300 cycles (the row above). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
+Costs are linear in cycles: a fixed 12,174,335 gas per call (the transaction base plus loading, restoring and storing the machine) plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured) for a private machine; a press on the shared arcade also writes the cooldown and its state, so its worst case measured 53,182,756 at 300 cycles (the row above). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
 
 | Opcode class (per cycle, GnoVM) | Gas |
 |---|--:|
 | `DXYN` 15 rows, wrapping (`octo`) | 131,563 |
-| `DXYN` 15 rows, `vip` | 10,167 |
+| `DXYN` 15 rows, `vip` (display wait: each draw is followed by idle cycles to the next frame, averaged in) | 10,167 |
 | `FX65` / `FX55`, X = 15 | 69,953 / 69,680 |
 | `FX33`, `8XYE`, `8XY7`, `8XY6` | 29,840, 28,191, 27,996, 27,637 |
 | ALU `8XY0`–`8XY5` | 23,384 to 27,498 |
@@ -225,7 +231,7 @@ Per-class numbers are from [`evidence/p1a/gas-vm.tsv`](evidence/p1a/gas-vm.tsv).
 
 ### Honest limits
 
-1. **Not yet on Onyx.** All gas, deposit and timing figures come from gnodev at the Onyx commit, not from Onyx. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, [`evidence/day0/`](evidence/day0/)) but not measured under Crowdpad transactions. Onyx's code-submission policy at that sample was `inert` (new packages wait for an approval before they run), which gnodev does not enforce.
+1. **Not yet on Onyx.** All gas, deposit and timing figures come from gnodev at the Onyx commit, not from Onyx. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, [`evidence/day0/`](evidence/day0/)) but not measured under Crowdpad transactions. Onyx's code-submission policy at that sample was `inert`: a new package runs only after an automated approval oracle has typechecked it and enabled it (the docs say a few seconds after `addpkg`; a package that fails the check stays parked). gnodev does not enforce it, so the first Onyx deploy is also its first test.
 2. **Wallets.** gnoweb at this commit has no wallet button, only the printed `gnokey` command. Signing from the Adena browser wallet has not been verified.
 3. **CHIP-8 only.** SCHIP and XO-CHIP programs trap. Only the `vip` profile is confirmed by the test ROMs, and `octo` is checked against c-octo only.
 4. **One key per transaction.** There is no input between transactions, and the game clock advances only when someone sends one.
@@ -244,7 +250,7 @@ scripts/render-budget.sh            # every page stays under its size and gas bu
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs gno at the Onyx commit and runs the same scripts.
 
-CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. A local run of all of it (at the time of that run, 55 PASS lines: 22 `p/chip8` tests and 11 realm filetests, since grown to 13, under `gno test`, then the same 22 `p/chip8` tests again under `go test`, 35/35 mutants caught, gitleaks clean over the full history) is logged in [`evidence/p3/`](evidence/p3/).
+CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. The latest `scripts/test.sh` run (59 PASS lines: 22 `p/chip8` tests and 15 realm filetests under `gno test`, then the same 22 tests under `go test`) is in [`evidence/p5b/test-sh.log`](evidence/p5b/test-sh.log); an earlier local run of the whole CI (55 PASS lines when the realm had 11 filetests, 35/35 mutants caught, gitleaks clean over the full history) is in [`evidence/p3/`](evidence/p3/).
 
 ## 📖 Writing a ROM
 
@@ -257,7 +263,7 @@ A ROM is a CHIP-8 program of 2 to 3,584 bytes (4,096 minus the 512-byte start ad
 - Wait for input with `FX0A` between steps. An idle machine then costs no cycles, and `Run` can resume it.
 - Display: 64×32. Between transactions the machine does not run, so animations advance only inside a batch (`DefaultCycles` = 300, half a virtual second).
 
-**The finish convention** (the score board): on reaching its goal, set `v0 = 1` and `v1 = score` (0 to 255), then jump to yourself (`1NNN` to its own address). The realm reads this as a finished game, records the score for the score board. Maze Walker scores `99 − steps`.
+**The finish convention** (the score board): on reaching its goal, set `v0 = 1` and `v1 = score` (0 to 255), then jump to yourself (`1NNN` to its own address). The realm reads this as a finished game, records the score for the score board. Maze Walker scores `99 − steps`. Boards are per ROM, so a ROM that just writes `v1 = 255` tops only its own board, and an uploaded ROM stays unreviewed (text-only, playable by its uploader alone) until the admin reviews it.
 
 **Upload it:**
 
