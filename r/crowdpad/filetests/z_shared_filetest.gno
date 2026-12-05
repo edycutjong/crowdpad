@@ -120,6 +120,7 @@ func main(cur realm) {
 	before := crowdpad.Scoreboard(rom)
 	crowdpad.Press(cross(cur), f3, 15, 100)
 	println("finished fork stays put:", crowdpad.Scoreboard(rom) == before, strings.Contains(crowdpad.Render("m/"+f3), "HALTED"))
+	println("fork credit:", strings.Contains(crowdpad.Render("m/"+f), "(the shared arcade)"), strings.Contains(crowdpad.Render("m/"+f3), ") by `"+alice.String()[:8]+"…"))
 
 	// The team's own finish is labelled and ranks last here (score 1).
 	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
@@ -252,6 +253,7 @@ func main(cur realm) {
 // true 2
 // 2 true
 // finished fork stays put: true true
+// fork credit: true true
 // true
 // true true true true true
 // true false true
