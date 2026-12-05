@@ -1,0 +1,30 @@
+  addpkg-chip8: GAS USED:   50818242
+  addpkg-chip8: HEIGHT:     533
+  addpkg-chip8: STORAGE DELTA:  30170 bytes
+  addpkg-chip8: STORAGE FEE:    3017000ugnot
+  addpkg-chip8: EVENTS:     [{"bytes_delta":30170,"fee_delta":{"denom":"ugnot","amount":3017000},"pkg_path":"gno.land/p/nym-crowdpad001/dev16/chip8/v0"}]
+  addpkg-chip8: TX HASH:    F2WIVgv+MM3B1an1E2nf2BqF0e40zBkGuWK3INkaAQo=
+  addpkg-crowdpad: GAS USED:   123874104
+  addpkg-crowdpad: HEIGHT:     535
+  addpkg-crowdpad: STORAGE DELTA:  119600 bytes
+  addpkg-crowdpad: STORAGE FEE:    11960000ugnot
+  addpkg-crowdpad: EVENTS:     [{"bytes_delta":119600,"fee_delta":{"denom":"ugnot","amount":11960000},"pkg_path":"gno.land/r/nym-crowdpad001/dev16/crowdpad/v1"}]
+  addpkg-crowdpad: TX HASH:    Fx1s8sp98CCZeEbncEp1+N/3KXK5uUqGrP4PQanTG+Y=
+net	gnodev
+chip8	gno.land/p/nym-crowdpad001/dev16/chip8/v0
+realm	gno.land/r/nym-crowdpad001/dev16/crowdpad/v1
+live_wait_s	0
+meta	"status":"live"
+height: 0
+data: (300 int)
+height: 0
+data: ("g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg" .uverse.address)
+crowdpad.gno	same	cdbfa276a896f047
+gas_table.gno	same	f8101736ff04c484
+gas.gno	same	799f71571beb9585
+machines.gno	same	b89aef8a49ca8547
+params.gno	same	e08873d91a90566d
+registry.gno	same	8c5190fdf5d4eb21
+render_play.gno	same	21d6dd7500923b6d
+render.gno	same	e6ad64261f85e7ee
+shared.gno	same	7e47dd6b02f565ee

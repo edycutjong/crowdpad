@@ -1,0 +1,30 @@
+# 2026-12-05T01:51:45Z SetExhibit 5 (key crowdpad-deployer)
+Enter password.
+GAS WANTED: 70000000
+GAS USED:   5237891
+HEIGHT:     0
+EVENTS:     []
+INFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 5499786
+TX HASH:    
+--= Error =--
+Data: crowdpad: the exhibit must be a machine the admin owns (so only the admin can advance it); machine 5 is owned by g1dyu7mfq0ek9aynulwgtj5hka42v5dehgef5wwf
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"crowdpad: the exhibit must be a machine the admin owns (so only the admin can advance it); machine 5 is owned by g1dyu7mfq0ek9aynulwgtj5hka42v5dehgef5wwf", args:[]interface {}(nil)}
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: crowdpad: the exhibit must be a machine the admin owns (so only the admin can advance it); machine 5 is owned by g1dyu7mfq0ek9aynulwgtj5hka42v5dehgef5wwf
+Stacktrace:
+panic: crowdpad: the exhibit must be a machine the admin owns (so only the admin can advance it); machine 5 is owned by g1dyu7mfq0ek9aynulwgtj5hka42v5dehgef5wwf
+SetExhibit at gno.land/r/nym-crowdpad001/dev16/crowdpad/v1/shared.gno:61
+
+
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:88
+    1  gno/tm2/pkg/errors/errors.go:103
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567
+    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521
+    4  toolchain/runtime/panic.go:783
+    5  gno/gnovm/pkg/gnolang/machine.go:1891
+... 28 more lines elided,events:[]
+--= /Error =--
+

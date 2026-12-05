@@ -1,0 +1,15 @@
+# 2026-12-05T01:51:37Z New 2 (key crowdpad-deployer)
+Enter password.
+("6" string)
+
+
+OK!
+GAS WANTED: 70000000
+GAS USED:   19638402
+HEIGHT:     599
+STORAGE DELTA:  8358 bytes
+STORAGE FEE:    835800ugnot
+TOTAL TX COST:  919800ugnot
+EVENTS:     [{"bytes_delta":8358,"fee_delta":{"denom":"ugnot","amount":835800},"pkg_path":"gno.land/r/nym-crowdpad001/dev16/crowdpad/v1"}]
+INFO:       
+TX HASH:    Bbeq4itMDmOuH8jCedqzQmwcJWQgMKmChvI17gXdFmM=

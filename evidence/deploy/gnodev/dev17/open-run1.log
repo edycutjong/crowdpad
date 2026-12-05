@@ -1,0 +1,19 @@
+  Maze Walker is ROM 2; DefaultCycles 300
+  SetShared: OK!
+  SetShared: GAS USED:   16097599
+  SetShared: STORAGE DELTA:  8345 bytes
+  SetShared: TX HASH:    r90j+WyU91dR6FDbdyFxG2A9DmUe0JkBQPHtROC/wss=
+  shared arcade: machine 1
+  New: OK!
+  New: GAS USED:   16972126
+  New: STORAGE DELTA:  9790 bytes
+  New: TX HASH:    MJJKDQ/S1vf3YDLvE0qjBCUCGEC6PVm0JSSo27OsR+k=
+  Press: OK!
+  Press: GAS USED:   15886129
+  Press: STORAGE DELTA:  610 bytes
+  Press: TX HASH:    xvUWbnVoTWV2ZEdO66gBakUMmkMpmhLpB3cGmsVdL4w=
+  SetExhibit: OK!
+  SetExhibit: GAS USED:   6670983
+  SetExhibit: STORAGE DELTA:  31 bytes
+  SetExhibit: TX HASH:    ujhVlVQVry5Pvkryj1u5/Lq3V0lR/9Hv/CStgsUJsRM=
+  exhibit: machine 2
