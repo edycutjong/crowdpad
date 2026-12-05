@@ -1,4 +1,4 @@
-# r/crowdpad receipts (P1c)
+# r/crowdpad receipts (P1c, P1d)
 
 Every gas, deposit and timing figure the realm prints or the README quotes comes from the files here.
 All runs so far are on **gnodev built from the Onyx commit `296f29ac3`** (every gas-relevant parameter equals
@@ -54,3 +54,29 @@ drawn pixels read white, persisted grey, erased pixels as hollow outlines. gnowe
 A keypad link opens gnoweb's `$help` call page prefilled (`id`, `key`, `cycles=300`); the gnokey command gnoweb prints
 there uses `-gas-fee 1000000ugnot -gas-wanted 1_000_000_000` (`measurements.json` → `txlink-*`), which is why the
 machine page prints the tight figures beside the keypad.
+
+## P1d: shared arcade, exhibit, fork-and-finish, score board, wall, preview, /gas (`gnodev/dev7/p1d/`)
+
+`p1d.sh` (run by `onyx-first-deploy.sh` too) drives every P1d feature through `gnokey` on a freshly deployed channel
+(dev7 = commit `c4a5f91`; `receipts.tsv` has one row per call, status OK or FAIL with the panic text, and the raw output
+sits beside it):
+
+| What | Receipt rows | Result |
+|---|---|---|
+| `SetShared(Maze Walker)`, a press by player2, the same address again | `set-shared`, `shared-press-p2-1`, `shared-press-p2-2-too-soon` | the second press fails: "slow down: 1 more block(s)" |
+| another address presses at once; Run, a 301-cycle press, a fork over the shared id | `shared-press-deployer`, `shared-run-p2`, `shared-press-cycles-301`, `shared-fork-into-p2` | the first succeeds; the other three fail with their reasons |
+| exhibit: deployer machine 14 steps in, `SetExhibit`; a non-admin and the shared id are refused | `new-exhibit`, `exhibit-press-*`, `set-exhibit*` | home opens on it |
+| player2 forks the exhibit and finishes Maze Walker on the fork (shortest route, 30 steps: `../p1d/maze-solution.txt`, found by `conformance/maze_solve_test.go`) | `fork-exhibit`, `fork-press-*`, `fork-press-after-finish` | `board.txt`: `1 g1jzps… 69 30 3`, score 99 − 30 = 69 credited to player2; one more press on the halted machine changes nothing |
+
+Render budget (spec A22, worst-case content, deterministic gas inside `gno test`): `../render/render-budget.tsv`, produced
+by `scripts/render-budget.sh`. Home page 90 KB, 574 M gas, +0.14 s VM time (all 7 SVG slots are random-noise frames);
+`m/<id>?preview=k` 330 M; a 3,584-byte ROM's disassembly page 241 M; every other route under 160 M. The gate is 1,000 M (a
+third of the 3 B query limit; the original 300 M was relaxed in P1d, see `specs/progress.md`). `gnodev/dev7/p1d/render-budget.tsv`
+is the same routes on the deployed seed content through `vm/qrender` (bytes and wall seconds on gnodev: home 11–12 KB, 0.2 s).
+Screenshots at 1280 px and 390 px of home, the shared arcade, the exhibit, a preview, a finished fork, the ROM board and
+`/gas`: `gnodev/dev7/p1d/shots/` (no horizontal scroll on any page, `measurements.json`).
+
+`/gas` is generated: `scripts/measure.py` reads `../p1a/gas-vm.tsv`, `gnodev/dev1/constants.txt` and `gnodev/dev5/receipts.tsv`
+into `r/crowdpad/gas_table.gno` (CI runs `measure.py --check`), and fails if `params.gno`'s `defaultCycles`/`maxCycles` disagree
+with the receipts. `evidence/p1d/allocs.log`: 0 allocations per 1,000 cycles in three hot loops under both profiles
+(`conformance/allocs_test.go`, Go only).
