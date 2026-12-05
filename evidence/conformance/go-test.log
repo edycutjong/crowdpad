@@ -1,5 +1,16 @@
+=== RUN   TestHotLoopAllocations
+    allocs_test.go:42: draw-wrap/vip: 0 allocations per Run(1000)
+    allocs_test.go:42: draw-wrap/octo: 0 allocations per Run(1000)
+    allocs_test.go:42: alu-loop/vip: 0 allocations per Run(1000)
+    allocs_test.go:42: alu-loop/octo: 0 allocations per Run(1000)
+    allocs_test.go:42: key-wait/vip: 0 allocations per Run(1000)
+    allocs_test.go:42: key-wait/octo: 0 allocations per Run(1000)
+--- PASS: TestHotLoopAllocations (0.00s)
 === RUN   TestGolden
---- PASS: TestGolden (0.40s)
+--- PASS: TestGolden (0.67s)
+=== RUN   TestMazeWalkerSolution
+    maze_solve_test.go:55: steps 30 score 69 keys 6 6 8 8 4 4 8 8 6 6 6 6 6 6 8 8 6 6 2 2 6 6 6 6 6 6 6 8 8 8
+--- PASS: TestMazeWalkerSolution (0.00s)
 === RUN   TestOracle1
 === RUN   TestOracle1/T1
 === RUN   TestOracle1/T2
@@ -72,7 +83,7 @@
     --- PASS: TestOracle2ROMs/T4/octo (0.01s)
     --- PASS: TestOracle2ROMs/T5/vip (0.01s)
     --- PASS: TestOracle2ROMs/T5/octo (0.01s)
-    --- PASS: TestOracle2ROMs/T6/vip (0.37s)
+    --- PASS: TestOracle2ROMs/T6/vip (0.38s)
     --- PASS: TestOracle2ROMs/T6/octo (0.38s)
     --- PASS: TestOracle2ROMs/T7/vip (0.38s)
     --- PASS: TestOracle2ROMs/T7/octo (0.38s)
@@ -111,7 +122,7 @@
     oracle2_test.go:609: octo:     9 programs end: stopped: memory access past 0xFFF through I (c-octo: 64 KB, octo_emulator.h:272; p/chip8 wraps)
     oracle2_test.go:609: octo:   158 programs end: stopped: return with an empty stack (c-octo reads ret[-1], octo_emulator.h:442; p/chip8 traps)
     oracle2_test.go:611: octo: 1500 random programs, 1073577 instructions compared, 0 mismatches
---- PASS: TestOracle2Random (17.93s)
+--- PASS: TestOracle2Random (18.94s)
 === RUN   TestOracle2Directed
 --- PASS: TestOracle2Directed (0.04s)
 === RUN   TestTitleROM
@@ -134,4 +145,4 @@
     roms_test.go:389: 300 games: 226 reached the lantern with 25 distinct scores; 34 presses made at the step floor (0)
 --- PASS: TestMazeRandomWalk (0.04s)
 PASS
-ok  	crowdpad.local/conformance	20.107s
+ok  	crowdpad.local/conformance	21.395s

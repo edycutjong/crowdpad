@@ -25,9 +25,9 @@ octo press 12 WAITING FOR KEY 4 34d286a79295dcfcd6c67d40a7ee4ff11e7c36e42259ab42
 octo press 1 WAITING FOR KEY 5 97b2b9a4948e0cdcb0a058bca41d82e6fd8db2dc1b86c9d7d795a509b4a73535
 octo press 6 WAITING FOR KEY 6 e51952cd1f1014cb851623e8e7d4bc40fae6b8e52a3d0d106b7fbb0ebb57084f
 === RUN   ./conformance/golden/corax89_filetest.gno
---- PASS: ./conformance/golden/corax89_filetest.gno (elapsed: 0.02s, gas: 15485907)
+--- PASS: ./conformance/golden/corax89_filetest.gno (elapsed: 0.01s, gas: 15486603)
 === RUN   ./conformance/golden/maze_filetest.gno
---- PASS: ./conformance/golden/maze_filetest.gno (elapsed: 0.09s, gas: 294564704)
+--- PASS: ./conformance/golden/maze_filetest.gno (elapsed: 0.09s, gas: 294565400)
 === RUN   ./conformance/golden/title_filetest.gno
---- PASS: ./conformance/golden/title_filetest.gno (elapsed: 0.02s, gas: 44768567)
-ok      ./conformance/golden 	0.74s
+--- PASS: ./conformance/golden/title_filetest.gno (elapsed: 0.02s, gas: 44769263)
+ok      ./conformance/golden 	0.79s
