@@ -78,6 +78,13 @@ func main(cur realm) {
 	println(crowdpad.IsTeam(bob), strings.Contains(crowdpad.Render("rom/"+r9), bobTag))
 	testing.SetRealm(testing.NewUserRealm(bob))
 	println(fails(func() { crowdpad.SetTeam(cross(cur), alice, true) }))
+
+	// Team rows go after every outside player and carry no rank: alice ties bob's 9 in 0 moves and is #1.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	crowdpad.New(cross(cur), r9)
+	sb, rr := crowdpad.Scoreboard(r9), crowdpad.Render("rom/"+r9)
+	println("team after outside:", strings.HasPrefix(sb, "1 "+alice.String()+" 9 0 "), strings.Contains(sb, "\nteam "+bob.String()+" 9 0 "),
+		strings.Contains(rr, "| – | `"), strings.Index(rr, "| 1 | ") < strings.Index(rr, bobTag), strings.Contains(rr, "listed after every outside player and not ranked"))
 	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
 
 	// Hidden again: the board is hidden, the entry kept. Unknown or non-canonical ids read as an empty board.
@@ -109,6 +116,7 @@ func main(cur realm) {
 // true false false
 // true true
 // crowdpad: only the admin can call SetTeam
+// team after outside: true true true true true
 // true true true
 // live row linked: true
 // stopped page reset warning: true true

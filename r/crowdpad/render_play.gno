@@ -58,7 +58,7 @@ func writeExhibit(b *strings.Builder, warned *bool) {
 	m := bx.machine()
 	b.WriteString("## The exhibit: " + romName(r) + " mid-game\n\n")
 	b.WriteString("Machine [" + bx.ID + "](" + link("m/"+bx.ID) + ") · " + plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + " · " + stateWord(bx, m) + "\n\n")
-	b.WriteString("This position is fork-only: only the admin can press it. Fork it, press on your fork, and beat the board " +
+	b.WriteString("This position is fork-only: only the admin can press it. Fork it, press on your fork, and finish to get on the board, where outside players rank above the team " +
 		"(own " + strconv.Itoa(MaxMachinesPerAddress) + " machines already? the exhibit's page can fork it over one of yours). ")
 	if shared != "" {
 		b.WriteString("The keypad below is the shared arcade. ")
@@ -107,16 +107,14 @@ func writeBoard(b *strings.Builder, r *Rom, n int) {
 		b.WriteString("Finishes on this ROM are recorded; the board shows once the admin reviews the ROM.\n\n")
 		return
 	}
-	list := topScores(r.ID)
-	if len(list) == 0 {
+	outside, teamRows := boardRows(r.ID)
+	if len(outside)+len(teamRows) == 0 {
 		b.WriteString("No finisher yet: fork this position and be the first. A run finishes when the ROM jumps to itself with V0 = 1; its score is V1.\n\n")
 		return
 	}
 	b.WriteString("| # | Player | Score | Moves | Machine |\n|--:|---|--:|--:|---|\n")
-	for i, s := range list {
-		if i >= n {
-			break
-		}
+	shown := 0
+	row := func(rank string, s *Score) {
 		who := short(s.Addr)
 		if IsTeam(s.Addr) {
 			who += " (team)"
@@ -125,9 +123,22 @@ func writeBoard(b *strings.Builder, r *Rom, n int) {
 		if !scoreLive(r.ID, s) {
 			mach = s.Machine + " (replayed)"
 		}
-		b.WriteString("| " + strconv.Itoa(i+1) + " | " + who + " | " + strconv.Itoa(s.Value) + " | " + strconv.Itoa(s.Moves) + " | " + mach + " |\n")
+		b.WriteString("| " + rank + " | " + who + " | " + strconv.Itoa(s.Value) + " | " + strconv.Itoa(s.Moves) + " | " + mach + " |\n")
+		shown++
 	}
-	b.WriteString("\nHigher score wins, ties by fewer moves; one entry per address. A machine marked (replayed) was reset or forked over since; its row keeps the finish. Entries by the team's own keys (the admin and the addresses it marks with SetTeam) are labelled (team) and never count as outside players.\n\n")
+	for i, s := range outside {
+		if shown >= n {
+			break
+		}
+		row(strconv.Itoa(i+1), s)
+	}
+	for _, s := range teamRows {
+		if shown >= n {
+			break
+		}
+		row("–", s)
+	}
+	b.WriteString("\nHigher score wins, ties by fewer moves; one entry per address. A machine marked (replayed) was reset or forked over since; its row keeps the finish. Entries by the team's own keys (the admin and the addresses it marks with SetTeam) are labelled (team), listed after every outside player and not ranked.\n\n")
 }
 
 // scoreLive reports whether machine s.Machine still shows this finish (not

@@ -158,6 +158,29 @@ func better(a, b *Score) bool {
 	return a.Value > b.Value || (a.Value == b.Value && a.Moves < b.Moves)
 }
 
+// ahead orders the stored board: outside players before the team's own keys,
+// then better first, so the maxScores cap drops team rows before anyone else's.
+func ahead(a, b *Score) bool {
+	if ta, tb := IsTeam(a.Addr), IsTeam(b.Addr); ta != tb {
+		return tb
+	}
+	return better(a, b)
+}
+
+// boardRows returns ROM romID's entries as shown: outside players first (best
+// first), then the team's entries. Team status is read now, so a SetTeam
+// after a finish moves that row.
+func boardRows(romID string) (outside, teamRows []*Score) {
+	for _, s := range topScores(romID) {
+		if IsTeam(s.Addr) {
+			teamRows = append(teamRows, s)
+		} else {
+			outside = append(outside, s)
+		}
+	}
+	return outside, teamRows
+}
+
 func record(romID string, s *Score) {
 	var list []*Score
 	if v := scores.Get(key(romID)); v != nil {
@@ -174,7 +197,7 @@ func record(romID string, s *Score) {
 	}
 	at := len(list)
 	for i, e := range list {
-		if better(s, e) {
+		if ahead(s, e) {
 			at = i
 			break
 		}
@@ -196,8 +219,9 @@ func topScores(romID string) []*Score {
 	return nil
 }
 
-// Scoreboard returns ROM romID's board as plain text, best first, one line
-// per entry: "rank address score moves machine"; "" while the ROM is
+// Scoreboard returns ROM romID's board as plain text, one line per entry:
+// "rank address score moves machine", outside players best first; the team's
+// own keys follow with "team" in place of a rank. "" while the ROM is
 // unreviewed or hidden.
 func Scoreboard(romID string) string {
 	out := ""
@@ -208,8 +232,12 @@ func Scoreboard(romID string) string {
 	if v == nil || !boardVisible(v.(*Rom)) {
 		return out // read-only: an unknown id is an empty board, not a panic
 	}
-	for i, s := range topScores(romID) {
+	outside, teamRows := boardRows(romID)
+	for i, s := range outside {
 		out += strconv.Itoa(i+1) + " " + s.Addr.String() + " " + strconv.Itoa(s.Value) + " " + strconv.Itoa(s.Moves) + " " + s.Machine + "\n"
+	}
+	for _, s := range teamRows {
+		out += "team " + s.Addr.String() + " " + strconv.Itoa(s.Value) + " " + strconv.Itoa(s.Moves) + " " + s.Machine + "\n"
 	}
 	return out
 }
