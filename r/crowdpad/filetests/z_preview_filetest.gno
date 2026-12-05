@@ -52,7 +52,9 @@ func main(cur realm) {
 	println("committed hash:", committed, committed == predicted)
 	println("exhibit unchanged:", crowdpad.FrameHash(ex)[:16])
 	home := crowdpad.Render("")
-	println("home try-free link:", strings.Contains(home, "m/"+ex+"?preview="))
+	_, lab, _ := strings.Cut(home, `label="Try key `)
+	lab, _, _ = strings.Cut(lab, `"`)
+	println("home try-free link:", strings.Contains(home, "m/"+ex+"?preview="), lab)
 }
 
 // Output:
@@ -61,4 +63,4 @@ func main(cur realm) {
 // one fee warning: true
 // committed hash: d7b95c8941a067d3 true
 // exhibit unchanged: 6279342f9adbd3b1
-// home try-free link: true
+// home try-free link: true 6▶ free, no wallet
