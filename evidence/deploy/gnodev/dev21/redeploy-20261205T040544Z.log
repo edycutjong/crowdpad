@@ -1,0 +1,27 @@
+  gno.land/p/nym-crowdpad001/dev21/chip8/v0 already deployed: skipped
+  gno.land/r/nym-crowdpad001/dev21/crowdpad/v1 already deployed ("status":"live"): skipped
+net	gnodev
+chip8	gno.land/p/nym-crowdpad001/dev21/chip8/v0
+realm	gno.land/r/nym-crowdpad001/dev21/crowdpad/v1
+live_wait_s	0
+meta	"status":"live"
+height: 0
+data: (300 int)
+height: 0
+data: ("g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg" .uverse.address)
+crowdpad.gno	same	33d1d81e6e34d677
+gas_table.gno	same	37991ea6546d60ad
+gas.gno	same	8014dbc1ddd02426
+machines.gno	same	5578afdb9e51dcc2
+params.gno	same	61dce9df008ed210
+registry.gno	same	484eeb73a50b7b35
+render_hero.gno	same	93c58f7e40fc2682
+render_play.gno	same	9bef2e96d6b7ce28
+render.gno	same	f31d367add5bcfa9
+shared.gno	same	61794aa99c71f965
+  title.ch8 already registered as ROM 1
+  maze.ch8 already registered as ROM 2
+  g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn already marked team
+  Maze Walker is ROM 2; DefaultCycles 300
+  shared arcade already open: machine 1
+  exhibit already set: machine 2

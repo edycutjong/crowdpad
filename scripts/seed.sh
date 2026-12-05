@@ -8,7 +8,7 @@ NET=${1:?net}; CH=${2:?channel}
 root="$(cd "$(dirname "$0")/.." && pwd)"
 GNOKEY=${GNOKEY:-gnokey}; GNOHOME=${GNOHOME:-$HOME/.config/gno/crowdpad}; KEY=${KEY:-crowdpad-deployer}
 case "$NET" in
-  gnodev) RPC=127.0.0.1:26657; CHAIN=dev ;;
+  gnodev) RPC=${GNODEV_RPC:-127.0.0.1:26657}; CHAIN=dev ;;   # GNODEV_RPC: a second gnodev (reset rehearsal)
   onyx)   RPC=https://rpc.onyx.testnets.gno.land:443; CHAIN=onyx-1 ;;
   *) exit 2 ;;
 esac
