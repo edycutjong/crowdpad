@@ -86,23 +86,25 @@ func gasTx() []gasRow { // creating and copying machines (same run)
 func gasShared() []gasRow { // the shared arcade and the score-writing press (P1d rehearsal, same run)
 	return []gasRow{
 	{"Press on the shared arcade, worst-case ROM, 300 cycles", 52796373, ""},
-	{"Press on the shared arcade, Maze Walker (a new address)", 16763948, "574 bytes stored"},
-	{"Press on the shared arcade, Maze Walker (another new address)", 17367653, "2,049 bytes stored"},
+	{"Press on the shared arcade, Maze Walker (first run)", 16763948, "574 bytes stored"},
+	{"Press on the shared arcade, Maze Walker (second run)", 17367653, "2,049 bytes stored"},
 	{"The finishing Press (writes the score)", 15007007, "2,493 bytes stored"},
 	}
 }
 
 // Printed on the pages (render.gno, gas.gno), all derived from the receipts with the margins below.
 const (
-	newDepositGNOT = "0.93" // max New storage 9322 B x 100 ugnot
-	forkDepositGNOT = "1.14" // max Fork storage 11362 B x 100 ugnot
+	newDepositGNOT = "0.98" // max New storage 9322 B x 100 ugnot x 1.05 (the first machine of an address and the state around it vary by ~500 B)
+	forkDepositGNOT = "1.20" // max Fork storage 11362 B x 100 ugnot x 1.05
 	machineMaxDeposit = "1200000" // the 1.2 GNOT gate (A11); the generator fails if a measured New or Fork exceeds it
 	newGasWanted = "70000000" // max New/Fork gas 52323333 x 1.3, up to the next 10 M
 	newGasFee = "70000" // 1 ugnot per 1,000 gas
 	pressGasWanted = "60000000" // worst default press 52796373 x 1.1, up to the next 10 M
 	pressGasFee = "60000"
+	seedGasWanted = "20000000" // max seed-ROM press at DefaultCycles (private, shared, finishing) 17367653 x 1.15, up to the next 5 M
+	seedGasFee = "20000"
 	pressMaxDeposit = "400000" // max Press/Run storage 2493 B x 100 ugnot x 1.6, up to the next 100,000
-	typicalPressGas = "10.5-17.4M" // seed-ROM Press/Run at DefaultCycles, min-max
+	typicalPressGas = "10.5-14.9M" // seed-ROM Press/Run at DefaultCycles, min-max
 	worstPressGas = "52.8M" // costliest ROM at DefaultCycles: max(Run 50962527, shared Press 52796373)
 	gasBudget = 53000000 // design budget per Press or Run at DefaultCycles
 )
@@ -117,5 +119,7 @@ const (
 	gasDirect300     = 50962527 // run-drawwall-300 receipt, measured directly
 	gasDirectOver    = -127725 // direct minus fit at 300 cycles
 )
+
+const gasRunDir = "evidence/realm/gnodev/dev10"
 
 const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev10/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them)"

@@ -209,6 +209,7 @@ func renderMachine(id, query string) string {
 	if r != nil {
 		b.WriteString(" · ROM [" + sanitize.InlineText(r.Name) + "](" + link("rom/"+r.ID) + "), " + sanitize.InlineText(r.Licence))
 	}
+	b.WriteString("\n\n\"Forks\" counts forks into a new machine; forking over one of your own machines does not add to it.")
 	b.WriteString("\n\n---\n\n" + footer())
 	return b.String()
 }
@@ -445,7 +446,7 @@ func costLine() string {
 }
 
 func depositNote() string {
-	return "Storage deposit: about " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT + " GNOT for Fork (measured). " +
+	return "Storage deposit (paid on top of the fee): at most " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT + " GNOT for Fork (measured). " +
 		"With gnokey use `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee + "ugnot -max-deposit " + machineMaxDeposit + "ugnot`."
 }
 

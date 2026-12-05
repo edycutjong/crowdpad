@@ -76,7 +76,7 @@ is the same routes on the deployed seed content through `vm/qrender` (bytes and 
 Screenshots at 1280 px and 390 px of home, the shared arcade, the exhibit, a preview, a finished fork, the ROM board and
 `/gas`: `gnodev/dev10/p1d/shots/` (no horizontal scroll on any page, `measurements.json`).
 
-`/gas` is generated: `scripts/measure.py` reads `../p1a/gas-vm.tsv`, `gnodev/dev1/constants.txt` and `gnodev/dev5/receipts.tsv`
+`/gas` is generated: `scripts/measure.py` reads `../p1a/gas-vm.tsv` and ONE run (`gnodev/dev10`: `receipts.tsv`, `constants.txt`, `p1d/receipts.tsv`)
 into `r/crowdpad/gas_table.gno` (CI runs `measure.py --check`), and fails if `params.gno`'s `defaultCycles`/`maxCycles` disagree
 with the receipts. `evidence/p1d/allocs.log`: 0 allocations per 1,000 cycles in three hot loops under both profiles
 (`conformance/allocs_test.go`, Go only).
@@ -88,8 +88,8 @@ from 9,392,229 to **10,856,352 gas** (a call with no machine in it, `hide-drawwa
 `maxGasPerFuel` stays ~134 k (**134,113** from this run's 340 → 700 slope; the P1c figure 134,432 came from dev1).
 At `DefaultCycles` = 300 the costliest ROM measured **50,962,527** gas as a private `Run` and **52,796,373** as a first press on the shared
 arcade (it also writes the cooldown entry), so the design budget is now 53 M (was 50 M; the old rule would have given 290 cycles and broken
-Maze Walker's 299-cycle steps). `MaxCycles` 11,080 → **11,100**. Deposits: New 8,403–9,322 B (≤ 0.93 GNOT), Fork 11,362 B (1.14 GNOT, under
-the 1.2 gate); a Press stores 0–2,493 B (the printed `-max-deposit` is 400,000 ugnot; the first P1d draft printed 200,000, which a first
+Maze Walker's 299-cycle steps). `MaxCycles` 11,080 → **11,100**. Deposits: New 8,406–9,322 B in dev10 (the exhibit's New in dev11 stored 9,784 B; the pages print 0.98 GNOT = that figure + 5 %), Fork 11,362 B
+(1.14 GNOT measured, printed as 1.20 = + 5 %, at the 1.2 gate); a Press stores 0–2,493 B (the printed `-max-deposit` is 400,000 ugnot; the first P1d draft printed 200,000, which a first
 shared press or a finishing press exceeds: QA round 1). The P1c sections above keep their dev1/dev5 numbers; this section supersedes them.
 
 `gnodev/dev11/p1d/` is the same rehearsal on the build of the following commit with every call using the flags the pages print

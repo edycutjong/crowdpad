@@ -79,6 +79,10 @@ func writeSharedBlock(b *strings.Builder) {
 	}
 	bx := v.(*Box)
 	r := romOf(bx)
+	if r == nil || r.Hidden {
+		b.WriteString("## The shared arcade\n\nThe admin hid its ROM: it waits for a new `SetShared`.\n\n")
+		return
+	}
 	m := bx.machine()
 	b.WriteString("## The shared arcade: press it yourself\n\n")
 	b.WriteString(screen(bx, m, "shared arcade") + "\n\n")

@@ -30,14 +30,17 @@ func renderGas() string {
 		diff, side = -diff, "below"
 	}
 	b.WriteString("`DefaultCycles` is 300: half a virtual second, and the floor Maze Walker needs (up to 299 cycles for one step). " +
-		"The costliest ROM at that batch measured " + worstPressGas + " gas, under the " + group(gasBudget) + " gas design budget " +
-		"(a fee of at most " + group(gasBudget/1000) + " ugnot at 1 ugnot per 1,000 gas). " +
+		"The costliest ROM at that batch measured " + group(gasDirect300) + " gas as a private `Run`, under the " + group(gasBudget) + " gas design budget " +
+		"(1 ugnot per 1,000 gas: gas used ÷ 1,000 ugnot). " +
+		"The first press on the shared arcade also writes a cooldown entry, and the cost of that grows by a few thousand gas per level of the address tree, so the " + worstPressGas + " is for a table holding one other address: the printed `-gas-wanted` leaves headroom for it. " +
 		"The straight-line fit `intercept + 300 × maxGasPerFuel` is " + group(gasFit300) + " gas; the direct measurement is " +
 		group(diff) + " gas " + side + " it, so the gate is the direct number. " +
 		"`MaxCycles` uses the same fit against half of the 3 B block gas limit. " +
 		"The fixed cost grew from 9.4 M to " + group(gasIntercept) + " when the realm doubled in size in P1d, because every call loads the package.\n\n")
 
-	b.WriteString("Recommended gnokey flags: Press or Run `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee +
+	b.WriteString("The fee is the `-gas-fee` you set, paid whole whatever the tx uses (the storage deposit is separate, paid on top and refunded for freed bytes). " +
+		"For the seed ROMs `-gas-wanted " + seedGasWanted + " -gas-fee " + seedGasFee + "ugnot` is enough; for an unknown ROM use the safe pair below.\n\n")
+	b.WriteString("Recommended gnokey flags for any ROM: Press or Run `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee +
 		"ugnot -max-deposit " + pressMaxDeposit + "ugnot`; New, Reset or Fork `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee +
 		"ugnot -max-deposit " + machineMaxDeposit + "ugnot`. A gnoweb call link asks for far more by default (`-gas-wanted 1_000_000_000`); edit it down.\n\n")
 
@@ -90,8 +93,8 @@ func renderGas() string {
 	b.WriteString("## Receipts\n\n")
 	b.WriteString("Sources: " + gasSources + ".\n\n")
 	b.WriteString("- [`evidence/p1a/gas-vm.tsv`](" + repoURL + "evidence/p1a/gas-vm.tsv): the per-class table\n")
-	b.WriteString("- [`evidence/realm/gnodev/dev1/constants.txt`](" + repoURL + "evidence/realm/gnodev/dev1/constants.txt): `maxGasPerFuel`, intercept, `DefaultCycles`, `MaxCycles`\n")
-	b.WriteString("- [`evidence/realm/gnodev/dev5/receipts.tsv`](" + repoURL + "evidence/realm/gnodev/dev5/receipts.tsv): every transaction above, with the raw `gnokey` output beside it\n\n")
+	b.WriteString("- [`" + gasRunDir + "/constants.txt`](" + repoURL + gasRunDir + "/constants.txt): `maxGasPerFuel`, intercept, `DefaultCycles`, `MaxCycles`, derived from the receipts of the same run\n")
+	b.WriteString("- [`" + gasRunDir + "/receipts.tsv`](" + repoURL + gasRunDir + "/receipts.tsv) and [`" + gasRunDir + "/p1d/receipts.tsv`](" + repoURL + gasRunDir + "/p1d/receipts.tsv): every transaction above, with the raw `gnokey` output beside them\n\n")
 	b.WriteString("[Home](" + link("") + ")\n\n---\n\n" + footer())
 	return b.String()
 }

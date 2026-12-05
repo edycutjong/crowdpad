@@ -32,9 +32,15 @@ func main(cur realm) {
 		"0 allocations per 1,000 cycles",
 		"evidence/realm/gnodev/dev10/{constants.txt,receipts.tsv,p1d/receipts.tsv}",
 		"-gas-wanted 60000000 -gas-fee 60000ugnot -max-deposit 400000ugnot",
+		"`-gas-wanted 20000000 -gas-fee 20000ugnot` is enough",
+		"The fee is the `-gas-fee` you set, paid whole",
+		"[`evidence/realm/gnodev/dev10/constants.txt`]",
+		"[`evidence/realm/gnodev/dev10/p1d/receipts.tsv`]",
 	} {
 		println(strings.Contains(p, want), want)
 	}
+	// No receipt link may point at an older run than the numbers on the page.
+	println(!strings.Contains(p, "gnodev/dev1/"), !strings.Contains(p, "gnodev/dev5/"))
 	println(len(p) < 20000, strings.Contains(crowdpad.Render("nope"), "Not found"))
 }
 
@@ -57,4 +63,9 @@ func main(cur realm) {
 // true 0 allocations per 1,000 cycles
 // true evidence/realm/gnodev/dev10/{constants.txt,receipts.tsv,p1d/receipts.tsv}
 // true -gas-wanted 60000000 -gas-fee 60000ugnot -max-deposit 400000ugnot
+// true `-gas-wanted 20000000 -gas-fee 20000ugnot` is enough
+// true The fee is the `-gas-fee` you set, paid whole
+// true [`evidence/realm/gnodev/dev10/constants.txt`]
+// true [`evidence/realm/gnodev/dev10/p1d/receipts.tsv`]
+// true true
 // true true

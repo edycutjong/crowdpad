@@ -25,7 +25,10 @@ def read_tsv(p):
 classes = read_tsv(ev / "p1a/gas-vm.tsv")
 rec = read_tsv(run / "receipts.tsv")
 p1d_path = run / "p1d/receipts.tsv"
-p1d = read_tsv(p1d_path) if p1d_path.exists() else []
+if not p1d_path.exists():
+    sys.exit("%s is missing: the printed -max-deposit needs the P1d rehearsal (shared and finishing presses store 1.6-2.5 KB)" % p1d_path)
+p1d_all = read_tsv(p1d_path)
+p1d = [r for r in p1d_all if r.get("status") == "OK"]   # a failed call never becomes a number on the page
 
 def gas(label, func=None, args=None, nth=0, table=None):
     rows = [r for r in (table if table is not None else rec) if r["label"] == label and (func is None or r["func"] == func) and (args is None or r["args"].split() == args.split())]
@@ -46,12 +49,12 @@ dflt = int(re.search(r"\bdefaultCycles\s*=\s*(\d+)", (root / "r/crowdpad/params.
 maxc = (1_500_000_000 - intercept) // slope // 10 * 10
 consts = {"max_gas_per_fuel": slope, "intercept": intercept, "default_cycles": dflt,
           "worst_press_gas": intercept + dflt * slope, "max_cycles": maxc}
-(run / "constants.txt").write_text(
+constants_text = (
     "# Derived from receipts.tsv of this run (gnodev at the Onyx commit 296f29ac3, identical gas params) by scripts/measure.py\n"
     "max_gas_per_fuel\t%d\t(run-drawwall-700 - run-drawwall-340) / 360: one 15-row wrapping DXYN per cycle, octo profile\n"
     "intercept\t%d\trun-drawwall-340 - 340 * max_gas_per_fuel (tx base + Box load/restore + snapshot/store)\n"
     "default_cycles\t%d\tchosen in params.gno: 300 = the floor Maze Walker needs (<= 299 cycles per step); the worst case must stay under the 53,000,000 budget (checked)\n"
-    "worst_press_gas\t%d\tintercept + default_cycles * max_gas_per_fuel\n"
+    "fit_press_gas\t%d\tstraight-line fit: intercept + default_cycles * max_gas_per_fuel (the measured worst cases are in receipts.tsv: run-drawwall-300 and shared-press-drawwall-300)\n"
     "max_cycles\t%d\tfloor((1,500,000,000 - intercept) / max_gas_per_fuel) rounded down to a multiple of 10\n"
     "direct_300\t%d\trun-drawwall-300, measured directly\n" % (slope, intercept, dflt, consts["worst_press_gas"], maxc, direct300))
 
@@ -78,8 +81,8 @@ hide, _ = one("hide-drawwall")                          # a tx that calls the re
 press1, _ = one("press-cycles-1")                       # Press with cycles=1: adds loading + storing a machine
 ladder = [(n, one("run-drawwall-%d" % n)[0]) for n in (10, 100, 300, 340, 700)]
 shared_worst, _ = one("shared-press-drawwall-300")      # the same ROM as the shared arcade, one default press by another address
-shared_rows = [(lab, one(lab, table=p1d)) for lab in ("shared-press-p2-1", "shared-press-deployer")] if p1d else []
-finish_gas, finish_bytes = one("fork-press-29", table=p1d) if p1d else (0, 0)
+shared_rows = [(lab, one(lab, table=p1d)) for lab in ("shared-press-p2-1", "shared-press-deployer")]
+finish_gas, finish_bytes = one("fork-press-29", table=p1d)
 fit300 = consts["intercept"] + 300 * consts["max_gas_per_fuel"]
 typical = []
 for label, func, args, text in (
@@ -152,12 +155,16 @@ w("func gasShared() []gasRow { // the shared arcade and the score-writing press 
 w("\treturn []gasRow{")
 w("\t{%s, %d, %s}," % (gs("Press on the shared arcade, worst-case ROM, 300 cycles"), shared_worst, gs("")))
 for lab, (g, b) in shared_rows:
-    w("\t{%s, %d, %s}," % (gs("Press on the shared arcade, Maze Walker (" + {"shared-press-p2-1": "a new address", "shared-press-deployer": "another new address"}[lab] + ")"), g, gs("%s bytes stored" % format(b, ","))))
+    w("\t{%s, %d, %s}," % (gs("Press on the shared arcade, Maze Walker (" + {"shared-press-p2-1": "first run", "shared-press-deployer": "second run"}[lab] + ")"), g, gs("%s bytes stored" % format(b, ","))))
 if finish_gas:
     w("\t{%s, %d, %s}," % (gs("The finishing Press (writes the score)"), finish_gas, gs("%s bytes stored" % format(finish_bytes, ","))))
 w("\t}")
 w("}")
 w("")
+def gnot_up(nbytes):
+    """GNOT deposit for nbytes at 100 ugnot/byte with a 5 % margin, rounded up to 0.01."""
+    return "%.2f" % (-(-(nbytes * 105) // 10000) / 100)
+
 def ceil_to(x, q):
     return -(-int(x) // q) * q
 allr = [dict(r, status="OK") for r in rec] + [r for r in p1d if r.get("status") == "OK"]
@@ -168,22 +175,26 @@ fork_b2 = max(int(r["storage_delta_bytes"]) for r in rows("Fork"))
 if max(new_b, fork_b2) * 100 > 1_200_000 and "--no-gates" not in sys.argv:
     sys.exit("deposit gate (A11, 1.2 GNOT) exceeded: New %d B, Fork %d B" % (new_b, fork_b2))
 worst = max(direct300, shared_worst)
-if worst > BUDGET and "--no-gates" not in sys.argv:
-    sys.exit("worst measured default press %d exceeds the %d budget" % (worst, BUDGET))
+if direct300 > BUDGET and "--no-gates" not in sys.argv:
+    sys.exit("a private Run of the costliest ROM at DefaultCycles (%d) exceeds the %d budget" % (direct300, BUDGET))
 press_dep = max(int(r["storage_delta_bytes"]) for r in rows("Press", "Run"))
-seed_press = [int(r["gas_used"]) for r in rows("Press", "Run") if "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
+seed_press = [int(r["gas_used"]) for r in rec if r["func"] in ("Press", "Run") and "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
 mgas = max(int(r["gas_used"]) for r in rows("New", "Fork"))
 press_wanted = ceil_to(worst * 1.1, 10_000_000)
+seed_all = [int(r["gas_used"]) for r in allr if r["func"] in ("Press", "Run") and "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
+seed_wanted = ceil_to(max(seed_all) * 1.15, 5_000_000)
 new_wanted = ceil_to(mgas * 1.3, 10_000_000)
 w("// Printed on the pages (render.gno, gas.gno), all derived from the receipts with the margins below.")
 w("const (")
-w("\tnewDepositGNOT = %s // max New storage %d B x 100 ugnot" % (gs("%.2f" % (new_b * 100 / 1e6)), new_b))
-w("\tforkDepositGNOT = %s // max Fork storage %d B x 100 ugnot" % (gs("%.2f" % (fork_b2 * 100 / 1e6)), fork_b2))
+w("\tnewDepositGNOT = %s // max New storage %d B x 100 ugnot x 1.05 (the first machine of an address and the state around it vary by ~500 B)" % (gs(gnot_up(new_b)), new_b))
+w("\tforkDepositGNOT = %s // max Fork storage %d B x 100 ugnot x 1.05" % (gs(gnot_up(fork_b2)), fork_b2))
 w("\tmachineMaxDeposit = \"1200000\" // the 1.2 GNOT gate (A11); the generator fails if a measured New or Fork exceeds it")
 w("\tnewGasWanted = %s // max New/Fork gas %d x 1.3, up to the next 10 M" % (gs(str(new_wanted)), mgas))
 w("\tnewGasFee = %s // 1 ugnot per 1,000 gas" % gs(str(new_wanted // 1000)))
 w("\tpressGasWanted = %s // worst default press %d x 1.1, up to the next 10 M" % (gs(str(press_wanted)), worst))
 w("\tpressGasFee = %s" % gs(str(press_wanted // 1000)))
+w("\tseedGasWanted = %s // max seed-ROM press at DefaultCycles (private, shared, finishing) %d x 1.15, up to the next 5 M" % (gs(str(seed_wanted)), max(seed_all)))
+w("\tseedGasFee = %s" % gs(str(seed_wanted // 1000)))
 w("\tpressMaxDeposit = %s // max Press/Run storage %d B x 100 ugnot x 1.6, up to the next 100,000" % (gs(str(ceil_to(press_dep * 100 * 1.6, 100_000))), press_dep))
 w("\ttypicalPressGas = %s // seed-ROM Press/Run at DefaultCycles, min-max" % gs("%.1f-%.1fM" % (min(seed_press) / 1e6, max(seed_press) / 1e6)))
 w("\tworstPressGas = %s // costliest ROM at DefaultCycles: max(Run %d, shared Press %d)" % (gs("%.1fM" % (worst / 1e6)), direct300, shared_worst))
@@ -201,14 +212,24 @@ w("\tgasDirect300     = %d // run-drawwall-300 receipt, measured directly" % dir
 w("\tgasDirectOver    = %d // direct minus fit at 300 cycles" % (direct300 - fit300))
 w(")")
 w("")
+w("const gasRunDir = %s" % gs(str(run.relative_to(root))))
+w("")
 w("const gasSources = %s" % gs(
     "evidence/p1a/gas-vm.tsv, %s/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them)" % run.relative_to(root)))
 text = "\n".join(out) + "\n"
 dst = root / "r/crowdpad/gas_table.gno"
+cpath = run / "constants.txt"
 if "--check" in sys.argv:
     if not dst.exists() or dst.read_text() != text:
         sys.exit("gas_table.gno is stale: run scripts/measure.py")
-    print("gas_table.gno is current")
+    if not cpath.exists() or cpath.read_text() != constants_text:
+        sys.exit("%s is stale: run scripts/measure.py" % cpath)
+    # p1d.sh must use the flags the pages print (it reads them from gas_table.gno; the lines must still be there)
+    ps = (root / "evidence/realm/p1d.sh").read_text()
+    if "gas_table.gno" not in ps:
+        sys.exit("evidence/realm/p1d.sh no longer reads its flags from gas_table.gno")
+    print("gas_table.gno and constants.txt are current")
 else:
     dst.write_text(text)
+    cpath.write_text(constants_text)
     print("wrote", dst, "(%d classes, %d ladder rows)" % (len(classes), len(ladder)))

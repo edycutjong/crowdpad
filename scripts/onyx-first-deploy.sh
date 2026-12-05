@@ -11,7 +11,7 @@
 #      + its screenshots (evidence/realm/shots-p1d.py)
 #
 #   scripts/onyx-first-deploy.sh [devN]          (default dev0)
-# Exit 3 if the deployer has no balance (faucet: HUMAN-TODO #3).
+# Exit 3 if the deployer has no balance (fund it from the Onyx faucet).
 set -euo pipefail
 CH=${1:-dev0}
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,7 +24,7 @@ b=$(bal $D)
 echo "deployer balance: ${b} ugnot"
 # Budget (gnodev receipts): packages ~15.6 GNOT deposit (chip8 29,945 B + realm 125,793 B), seed ~1.3,
 # measure 18 calls x 0.12 fee + ~5 deposits, p1d ~65 calls x 0.07 + ~3 deposits, player2 3, onboard 2: ~40 GNOT. Gate at 60.
-[ "$b" -ge 60000000 ] || { echo "need >= 60 GNOT on $D (faucet, HUMAN-TODO #3)"; exit 3; }
+[ "$b" -ge 60000000 ] || { echo "need >= 60 GNOT on $D (fund it from the Onyx faucet)"; exit 3; }
 out="$root/evidence/deploy/onyx/$CH"; mkdir -p "$out"
 "$root/scripts/deploy.sh" onyx "$CH"
 "$GNOKEY" query vm/qeval -data "$R.Admin()" -remote "$RPC" 2>&1 | grep -v rthc_ | tee "$out/probe-admin.txt"

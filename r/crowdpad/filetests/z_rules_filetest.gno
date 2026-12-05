@@ -89,6 +89,9 @@ func main(cur realm) {
 	crowdpad.Fork(cross(cur), m, f)
 	crowdpad.Fork(cross(cur), m, f)
 	println(strings.Contains(crowdpad.Render("m/"+m), "1 fork "), strings.Contains(crowdpad.Render("m/"+m), "2 forks"))
+	// A second fork into a new machine (even the same address) counts, bounded by the cap of 4 machines.
+	crowdpad.Fork(cross(cur), m, "")
+	println(strings.Contains(crowdpad.Render("m/"+m), "2 forks"), strings.Contains(crowdpad.Render("m/"+m), "forking over one of your own machines does not add to it"))
 
 	// A hidden ROM's machines keep running for their owner but cannot be forked.
 	testing.SetRealm(testing.NewUserRealm(adm))
@@ -112,4 +115,5 @@ func main(cur realm) {
 // false
 // false false true
 // true false
+// true true
 // crowdpad: ROM 2 is hidden by the admin; its machines cannot be forked

@@ -17,12 +17,14 @@ case "$CH" in final) RPATH=gno.land/r/nym-crowdpad001/crowdpad/v1 ;; *) RPATH=gn
 out="$root/evidence/realm/$NET/$CH/p1d"; mkdir -p "$out"
 tsv="$out/receipts.tsv"; echo -e "label\tkey\tfunc\targs\tstatus\tgas_used\tstorage_delta_bytes\theight\tresult_or_panic" > "$tsv"
 n=0; D=crowdpad-deployer; P2=crowdpad-player2
+# The flags the pages print, read from the generated table (scripts/measure.py --check fails if this stops being so).
+tbl() { grep -o "^	$1 = \"[0-9]*\"" "$root/r/crowdpad/gas_table.gno" | grep -o '[0-9]*'; }
 call() { # call <label> <key> <func> <args...> -> prints the return value; status in $LASTSTATUS
   local label=$1 key=$2 fn=$3; shift 3
   local a=() x; for x in "$@"; do a+=(-args "$x"); done
-  # The flags the pages print (gas_table.gno): Press/Run 60 M gas, 400,000 ugnot deposit; everything else 70 M, 1.2 GNOT.
-  local gw=70000000 gf=70000 md=1200000
-  case "$fn" in Press|Run) gw=60000000; gf=60000; md=400000 ;; esac
+  # Press/Run use pressGasWanted/pressGasFee/pressMaxDeposit; everything else newGasWanted/newGasFee/machineMaxDeposit.
+  local gw=$(tbl newGasWanted) gf=$(tbl newGasFee) md=$(tbl machineMaxDeposit)
+  case "$fn" in Press|Run) gw=$(tbl pressGasWanted); gf=$(tbl pressGasFee); md=$(tbl pressMaxDeposit) ;; esac
   n=$((n+1)); local f="$out/$(printf %02d $n)-$label.txt"
   { echo "# $(date -u +%FT%TZ) $fn $* (key $key)"
     "$GNOKEY" maketx call -pkgpath "$RPATH" -func "$fn" ${a[@]+"${a[@]}"} -gas-fee ${gf}ugnot -gas-wanted $gw \

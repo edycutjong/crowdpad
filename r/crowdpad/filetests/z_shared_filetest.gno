@@ -216,6 +216,13 @@ func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
 	crowdpad.Hide(cross(cur), rom, true)
 	println("hidden exhibit ROM:", !strings.Contains(crowdpad.Render(""), "The exhibit"), strings.Contains(crowdpad.Render(""), "The shared arcade"))
+	// A non-admin cannot choose the exhibit; a hidden shared ROM shows a notice instead of a keypad.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	println(fails(func() { crowdpad.SetExhibit(cross(cur), team) }))
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	crowdpad.Hide(cross(cur), loop, true)
+	hp := crowdpad.Render("")
+	println("hidden shared ROM:", strings.Contains(hp, "The admin hid its ROM: it waits for a new `SetShared`"), !strings.Contains(hp, "func=Press"))
 }
 
 // Output:
@@ -263,3 +270,5 @@ func main(cur realm) {
 // cooldown 0 never blocks
 // true
 // hidden exhibit ROM: true true
+// crowdpad: only the admin can call SetExhibit
+// hidden shared ROM: true true
