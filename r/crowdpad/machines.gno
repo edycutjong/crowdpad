@@ -114,7 +114,7 @@ func Reset(cur realm, id, romID string) {
 		romID = b.RomID
 	}
 	r := mustRom(romID)
-	if romID != b.RomID {
+	if r.ID != b.RomID {
 		if r.Hidden {
 			panic("crowdpad: ROM " + r.ID + " is hidden by the admin")
 		}
@@ -155,10 +155,10 @@ func Fork(cur realm, id, into string) string {
 		machines.Set(key(dst.ID), dst)
 		byOwner.Set(who.String(), append(ids, dst.ID))
 	} else {
-		if into == id {
-			panic("crowdpad: cannot fork machine " + id + " over itself")
-		}
 		dst = mustBox(into)
+		if dst == src {
+			panic("crowdpad: cannot fork machine " + src.ID + " over itself")
+		}
 		mustOwn(dst, who)
 	}
 	// Only a fork into a NEW machine counts: it costs the forker a deposit and one of its 4 slots, and machines are

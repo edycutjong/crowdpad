@@ -128,7 +128,7 @@ func renderGallery(b *strings.Builder, query string) {
 // --- machine ---
 
 func renderMachine(id, query string) string {
-	v := machines.Get(key(id))
+	v := findBox(id)
 	ok := v != nil
 	if !ok {
 		return "# Not found\n\nNo machine " + sanitize.InlineCode(clip(id, 20)) + ". [Home](" + link("") + ")\n"
@@ -284,7 +284,10 @@ func writeNext(b *strings.Builder, m *chip8.Machine) {
 // --- ROM ---
 
 func renderRom(id, query string) string {
-	v := roms.Get(key(id))
+	var v any
+	if canonID(id) {
+		v = roms.Get(key(id))
+	}
 	ok := v != nil
 	if !ok {
 		return "# Not found\n\nNo ROM " + sanitize.InlineCode(clip(id, 20)) + ". [Home](" + link("") + ")\n"

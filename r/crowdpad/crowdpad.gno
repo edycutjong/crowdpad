@@ -29,7 +29,6 @@ package crowdpad
 
 import (
 	"chain/runtime"
-	"chain/runtime/unsafe"
 	"crypto/sha256"
 	"encoding/hex"
 	"strconv"
@@ -109,20 +108,18 @@ var (
 	self   string // this realm's package path, from init (links and printed commands)
 )
 
-// deployer is the key that deploys Crowdpad. It is the admin only if init
-// sees no origin caller (gno test loads imported realms before it sets one);
-// on chain the origin caller of the enabling tx is the package creator.
+// deployer is the registry admin, fixed at compile time: the realm is
+// immutable once deployed, so the admin must not depend on who or what
+// enables the package (on Onyx an oracle enables inert packages). A fork of
+// this repo sets its own key here. scripts/deploy.sh checks Admin() against
+// it after every deploy.
 const deployer address = "g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg"
 
-// init runs when the package is enabled. On Onyx the gpao oracle enables
-// inert packages and makes the package creator the OriginCaller, so the
-// deployer becomes admin. No seeding here: ROMs go up with Upload calls.
+// init runs when the package is enabled. No seeding here: ROMs go up with
+// Upload calls.
 func init(cur realm) {
 	self = cur.PkgPath()
-	admin = unsafe.OriginCaller()
-	if admin == "" {
-		admin = deployer
-	}
+	admin = deployer
 }
 
 // --- read-only API (vm/qeval and importers) ---
@@ -169,7 +166,10 @@ func caller(cur realm) address {
 }
 
 func mustRom(id string) *Rom {
-	v := roms.Get(key(id))
+	var v any
+	if canonID(id) {
+		v = roms.Get(key(id))
+	}
 	ok := v != nil
 	if !ok {
 		panic("crowdpad: no ROM with id " + strconv.Quote(clip(id, 20)))
@@ -178,12 +178,36 @@ func mustRom(id string) *Rom {
 }
 
 func mustBox(id string) *Box {
-	v := machines.Get(key(id))
+	v := findBox(id)
 	ok := v != nil
 	if !ok {
 		panic("crowdpad: no machine with id " + strconv.Quote(clip(id, 20)))
 	}
 	return v.(*Box)
+}
+
+// findBox returns machine id, or nil. Only the canonical spelling of an id
+// finds it ("7", never "07" or "000000000007"), so two strings never name
+// one machine.
+func findBox(id string) any {
+	if !canonID(id) {
+		return nil
+	}
+	return machines.Get(key(id))
+}
+
+// canonID reports whether id is a canonical machine or ROM id: 1-12
+// decimal digits with no leading zero.
+func canonID(id string) bool {
+	if len(id) == 0 || len(id) > 12 || id[0] == '0' {
+		return false
+	}
+	for i := 0; i < len(id); i++ {
+		if id[i] < '0' || id[i] > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 func mustOwn(b *Box, who address) {
@@ -232,8 +256,8 @@ func markLatest(id string) {
 
 func height() int64 { return runtime.ChainHeight() }
 
-// key is the tree key of a decimal id: zero-padded so the trees iterate in
-// numeric order ("2" before "10").
+// key is the tree key of a canonical decimal id (see canonID): zero-padded
+// so the trees iterate in numeric order ("2" before "10").
 func key(id string) string {
 	if len(id) >= 12 {
 		return id
