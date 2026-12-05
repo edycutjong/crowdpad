@@ -16,11 +16,14 @@ run() { sed "s/WHICH/$1/" "$tpl" > "$tmp"
   gno test -v . 2>&1 | grep -A8 'z_budgettmp' > "/tmp/budget-$1.txt" || true
   local g e; g=$(grep -o 'gas: [0-9]*' "/tmp/budget-$1.txt" | head -1 | grep -o '[0-9]*'); e=$(grep -o 'elapsed: [0-9.]*' "/tmp/budget-$1.txt" | head -1 | grep -o '[0-9.]*$'); local b; b=$(grep -o 'bytes [0-9]*' "/tmp/budget-$1.txt" | head -1 | grep -o '[0-9]*' || true)
   [ -n "$g" ] || { echo "no gas line for $1" >&2; cat "/tmp/budget-$1.txt" >&2; exit 1; }
-  echo "$g ${b:-0} $e"; }
+  [ -n "$e" ] || { echo "no elapsed time for $1" >&2; cat "/tmp/budget-$1.txt" >&2; exit 1; }
+  # Every real route prints its byte count; a missing one must fail, not read as 0 bytes.
+  if [ "$1" = none ]; then b=0; else [ -n "$b" ] || { echo "no byte count for $1" >&2; cat "/tmp/budget-$1.txt" >&2; exit 1; }; fi
+  echo "$g $b $e"; }
 read -r base _ base_t < <(run none)
 out="$root/evidence/render/render-budget.tsv"
 printf 'route\tbytes\trender_gas\tgate_gas\tpass\tsetup_gas\tvm_seconds_over_setup\n' > "$out"
-for w in home machine-dense machine-preview shared rom-max-p1 rom-max-p28 rom-board gas owner; do
+for w in home machine-dense machine-preview machine-preview4 shared rom-max-p1 rom-max-p28 rom-board gas owner; do
   read -r g b t < <(run $w)
   d=$((g-base)); pass=yes; { [ "$d" -le 1000000000 ] && [ "$b" -le 400000 ]; } || pass=NO
   printf '%s\t%s\t%s\t1000000000\t%s\t%s\t%s\n' "$w" "$b" "$d" "$pass" "$base" "$(python3 -c "print(max(0, round($t-$base_t,2)))")" >> "$out"

@@ -87,6 +87,8 @@ func main(cur realm) {
 		route = "m/" + ex
 	case "machine-preview":
 		route = "m/" + ex + "?preview=5"
+	case "machine-preview4":
+		route = "m/" + ex + "?preview=5,5,5,5"
 	case "shared":
 		route = "m/" + shared
 	case "rom-max-p1":
