@@ -1,0 +1,14 @@
+# 2026-12-05T01:28:57Z gnokey maketx addpkg -pkgpath gno.land/r/nym-crowdpad001/dev13/crowdpad/v1 -pkgdir /var/folders/hy/h4_prwdj11d1p_gf5kr77k5r0000gn/T/tmp.BHMmv3PGZK/r -gas-fee 200000ugnot -gas-wanted 200000000 -max-deposit 20000000ugnot
+Enter password.
+
+OK!
+GAS WANTED: 200000000
+GAS USED:   116956108
+HEIGHT:     139
+STORAGE DELTA:  116257 bytes
+STORAGE FEE:    11625700ugnot
+TOTAL TX COST:  11825700ugnot
+EVENTS:     [{"bytes_delta":116257,"fee_delta":{"denom":"ugnot","amount":11625700},"pkg_path":"gno.land/r/nym-crowdpad001/dev13/crowdpad/v1"}]
+INFO:       
+TX HASH:    XVYzO2CMvlf4cWZ8L75uil6p7nfAQxdjDz+1c1a1UQk=
+PKGPATH:    gno.land/r/nym-crowdpad001/dev13/crowdpad/v1

@@ -11,6 +11,8 @@ onyx-1, see `../day0/onyx-params.txt`). Onyx receipts land in `onyx/` when the d
 | `gnodev/dev1/` | machine stored as its `chip8.Snapshot()` bytes, `Prev` packed to 256 bytes (boot batch was still 340 cycles) | `receipts.tsv` + one raw gnokey output per call; `constants.txt` derives DefaultCycles and MaxCycles |
 | `gnodev/dev2/` | same storage layout | `demo-presses.txt`: gas of the demo machines' presses |
 | `gnodev/dev5/` | current code (commit `a44b433`; later commits change only comments in `params.gno`; source + staged hashes in `../deploy/gnodev/dev5/staged-sha256.txt`) | full rehearsal of `scripts/onyx-first-deploy.sh`'s steps: `receipts.tsv` (same slope as dev1, plus a direct 300-cycle worst case), `onboard.tsv` (A17), `shots/` (1280 px and 390 px, `measurements.json`) |
+| `gnodev/dev12/` | after the a2a round-3 fixes (commit `66203ab`'s parent code; the realm grew: fixed admin, canonical ids, boot finishes, SetTeam, Relabel, fork-over form) | deploy-script rehearsal: `../deploy/gnodev/dev12/` has two `deploy.sh` runs (the second skipped both deployed packages), `probe-admin.txt`, `verify-bytes.txt` (9/9 realm files byte-identical to the staged copy), two idempotent `seed.sh` runs + `seed-team.txt`; then `receipts.tsv` and `p1d/` |
+| `gnodev/dev13/` | **current code**, deployed from commit `66203ab` (source + staged hashes in `../deploy/gnodev/dev13/staged-sha256.txt`) | the run `r/crowdpad/gas_table.gno` is generated from (`scripts/measure.py`): same steps as dev12. Regenerating from it changed digits only (the table stayed 4,913 bytes), so the package size that drives the fixed cost did not move again |
 
 ## Storage deposit per machine (100 ugnot per byte)
 
