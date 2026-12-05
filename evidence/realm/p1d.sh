@@ -2,6 +2,7 @@
 # P1d rehearsal on a deployed realm: shared arcade, exhibit, fork-and-finish, score board, render budget.
 #   evidence/realm/p1d.sh <net> <channel>       (seed.sh must have run: Maze Walker + title are registered)
 # Receipts: evidence/realm/<net>/<channel>/p1d/{receipts.tsv,NN-*.txt,render-budget.tsv,board.txt}
+# Every call uses the flags the pages print, so the rehearsal also proves them.
 # A call that panics is recorded (status FAIL + the panic text), not fatal: the cooldown demo needs it.
 set -uo pipefail
 NET=${1:?net}; CH=${2:?channel}
@@ -19,10 +20,13 @@ n=0; D=crowdpad-deployer; P2=crowdpad-player2
 call() { # call <label> <key> <func> <args...> -> prints the return value; status in $LASTSTATUS
   local label=$1 key=$2 fn=$3; shift 3
   local a=() x; for x in "$@"; do a+=(-args "$x"); done
+  # The flags the pages print (gas_table.gno): Press/Run 60 M gas, 400,000 ugnot deposit; everything else 70 M, 1.2 GNOT.
+  local gw=70000000 gf=70000 md=1200000
+  case "$fn" in Press|Run) gw=60000000; gf=60000; md=400000 ;; esac
   n=$((n+1)); local f="$out/$(printf %02d $n)-$label.txt"
   { echo "# $(date -u +%FT%TZ) $fn $* (key $key)"
-    "$GNOKEY" maketx call -pkgpath "$RPATH" -func "$fn" ${a[@]+"${a[@]}"} -gas-fee 70000ugnot -gas-wanted 70000000 \
-      -max-deposit 2000000ugnot -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin \
+    "$GNOKEY" maketx call -pkgpath "$RPATH" -func "$fn" ${a[@]+"${a[@]}"} -gas-fee ${gf}ugnot -gas-wanted $gw \
+      -max-deposit ${md}ugnot -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin \
       -home "$GNOHOME" "$key" < "$GNOHOME/.password" 2>&1 | grep -v rthc_; } > "$f"
   local gas sd h res
   gas=$(grep -o 'GAS USED: *[0-9]*' "$f" | grep -o '[0-9]*$' || echo 0)
