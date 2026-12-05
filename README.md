@@ -27,7 +27,9 @@
 
 ## 📸 See it in Action
 
-Maze Walker, four steps in a row, drawn from the realm's own `Render()` SVG on gnodev, with the gas of each step printed on the image. That run's raw receipts are not in this repo; the committed receipts are in [`evidence/realm/gnodev/`](evidence/realm/gnodev/).
+Maze Walker, four steps in a row, drawn from the realm's own `Render()` SVG on gnodev, with the gas of each step printed on the image. These are steps 27 to 30 of gnodev run dev20, whose 31 receipts and the realm's page after each step are in [`evidence/site/dev20/`](evidence/site/dev20/).
+
+**Landing page and pitch deck: https://crowdpad-gno.vercel.app** ([`site/`](site/)). The page loads `p/chip8` compiled to WebAssembly ([`scripts/sitewasm/`](scripts/sitewasm/)), replays run dev20 in your browser and checks every frame against the hash the realm printed: 31 of 31 match, and each SVG is byte-identical to the realm's ([`evidence/site/replay-dev20.log`](evidence/site/replay-dev20.log); CI repeats the check on every push). Then the keypad plays on from the exhibit position as a local fork in the tab, not a transaction.
 
 <p align="center">
   <img src="docs/assets/readme-hero.png" alt="Maze Walker on a Crowdpad machine: four consecutive signed keypresses, each moving the player one cell" width="100%">
@@ -277,7 +279,8 @@ r/crowdpad/     the realm: registry, machines, shared arcade, render pages, gene
 roms/           title + Maze Walker (Octo sources and assembled bytes, CC0-1.0)
 conformance/    third-party oracles and their runner (go test); third_party/ keeps each upstream licence
 bench/          gas ladder and SVG benchmarks
-scripts/        test, conformance, mutation, deploy, seed, measure, render-budget
+scripts/        test, conformance, mutation, deploy, seed, measure, render-budget; sitewasm/ builds p/chip8 for the landing page
+site/           landing page + pitch deck (static; chip8.wasm replays a recorded run in the browser)
 evidence/       every receipt and log the numbers above come from
 docs/           architecture diagram (html + png) and assets
 ```
