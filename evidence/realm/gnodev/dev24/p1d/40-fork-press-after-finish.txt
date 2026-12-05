@@ -1,0 +1,30 @@
+# 2026-12-05T04:14:35Z Press 7 6 300 (key crowdpad-player2)
+Enter password.
+GAS WANTED: 60000000
+GAS USED:   7915966
+HEIGHT:     0
+EVENTS:     []
+INFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 8311765
+TX HASH:    
+--= Error =--
+Data: crowdpad: machine 7 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"crowdpad: machine 7 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)", args:[]interface {}(nil)}
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: crowdpad: machine 7 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
+Stacktrace:
+panic: crowdpad: machine 7 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
+mustRunning at gno.land/r/nym-crowdpad001/dev24/crowdpad/v1/machines.gno:226
+Press at gno.land/r/nym-crowdpad001/dev24/crowdpad/v1/machines.gno:61
+
+
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:88
+    1  gno/tm2/pkg/errors/errors.go:103
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567
+    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521
+    4  toolchain/runtime/panic.go:783
+... 29 more lines elided,events:[]
+--= /Error =--
+
