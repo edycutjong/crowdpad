@@ -1,0 +1,7 @@
+# go version -m $(which gnodev): the binary that ran gnodev2 (and the long-running gnodev)
+<home>/go/bin/gnodev go1.25.9
+	path	github.com/gnolang/gno/contribs/gnodev
+	mod	github.com/gnolang/gno/contribs/gnodev	v0.0.0-20261202090648-296f29ac3a70	
+	build	vcs.revision=296f29ac3a70e2110bdc84c0975aa43625b31132
+	build	vcs.time=2026-12-02T09:06:48Z
+	build	vcs.modified=false
