@@ -65,7 +65,8 @@ func writeExhibit(b *strings.Builder) {
 	b.WriteString("Frame hash\n\n```\n" + m.FrameHash() + "\n```\n\n")
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		`<gno-button href="` + link("m/"+bx.ID) + `" label="Open the exhibit" variant="outline" />` + "\n\n")
-	b.WriteString("This position is fork-only: only the admin can press it. Fork it, press on your fork, and beat the board. ")
+	b.WriteString("This position is fork-only: only the admin can press it. Fork it, press on your fork, and beat the board " +
+		"(own " + strconv.Itoa(MaxMachinesPerAddress) + " machines already? the exhibit's page can fork it over one of yours). ")
 	if shared != "" {
 		b.WriteString("The keypad below is the shared arcade. ")
 	}

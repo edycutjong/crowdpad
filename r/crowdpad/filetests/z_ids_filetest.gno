@@ -49,7 +49,12 @@ func main(cur realm) {
 	println(fails(func() { crowdpad.Reset(cross(cur), a, "0"+rom) }))
 	println(fails(func() { crowdpad.Fork(cross(cur), a, a) }))
 	println(strings.HasPrefix(crowdpad.Render("m/0"+a), "# Not found"), strings.HasPrefix(crowdpad.Render("rom/0"+rom), "# Not found"))
-	println(strings.HasPrefix(crowdpad.Render("m/"+a), "# Crowdpad · machine "+a))
+	page := crowdpad.Render("m/" + a)
+	println(strings.HasPrefix(page, "# Crowdpad · machine "+a))
+	// A running private machine: the fee warning comes before the first key, the custom press offers the private cap,
+	// and the fork-over form is there.
+	fee, key := strings.Index(page, "Signing with gnokey?"), strings.Index(page, "func=Press")
+	println(fee > 0 && fee < key, strings.Contains(page, "(1-11100)"), strings.Contains(page, `<gno-form exec="Fork">`))
 
 	// The canonical spelling still works, and forking over your other machine is fine.
 	println(crowdpad.Fork(cross(cur), a, b) == b)
@@ -66,4 +71,5 @@ func main(cur realm) {
 // crowdpad: cannot fork machine 1 over itself
 // true true
 // true
+// true true true
 // true

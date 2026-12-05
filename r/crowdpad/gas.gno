@@ -31,7 +31,7 @@ func renderGas() string {
 	}
 	b.WriteString("`DefaultCycles` is 300: half a virtual second, and the floor Maze Walker needs (up to 299 cycles for one step). " +
 		"The costliest ROM at that batch measured " + group(gasDirect300) + " gas as a private `Run`, under the " + group(gasBudget) + " gas design budget " +
-		"(1 ugnot per 1,000 gas: gas used ÷ 1,000 ugnot). " +
+		"(Onyx's minimum gas price is 1 ugnot per 1,000 gas wanted, so a `-gas-wanted` of N needs a `-gas-fee` of at least N ÷ 1,000 ugnot). " +
 		"The first press on the shared arcade also writes a cooldown entry, and the cost of that grows by a few thousand gas per level of the address tree, so the " + worstPressGas + " is for a table holding one other address: the printed `-gas-wanted` leaves headroom for it. " +
 		"The straight-line fit `intercept + 300 × maxGasPerFuel` is " + group(gasFit300) + " gas; the direct measurement is " +
 		group(diff) + " gas " + side + " it, so the gate is the direct number. " +
@@ -42,7 +42,7 @@ func renderGas() string {
 		"For the seed ROMs `-gas-wanted " + seedGasWanted + " -gas-fee " + seedGasFee + "ugnot` is enough; for an unknown ROM use the safe pair below.\n\n")
 	b.WriteString("Recommended gnokey flags for any ROM: Press or Run `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee +
 		"ugnot -max-deposit " + pressMaxDeposit + "ugnot`; New, Reset or Fork `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee +
-		"ugnot -max-deposit " + machineMaxDeposit + "ugnot`. A gnoweb call link asks for far more by default (`-gas-wanted 1_000_000_000`); edit it down.\n\n")
+		"ugnot -max-deposit " + machineMaxDeposit + "ugnot`. A gnoweb call link prints `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`: 1 GNOT per tx, charged in full; edit both flags down.\n\n")
 
 	b.WriteString("## The fixed cost, itemized\n\n")
 	b.WriteString("| Part | Gas | Receipt |\n|---|--:|---|\n")

@@ -34,7 +34,10 @@ func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	a := crowdpad.New(cross(cur), r7)
 	println(strings.HasPrefix(crowdpad.Scoreboard(r7), "1 "+alice.String()+" 7 0 "+a))
-	println(strings.Contains(crowdpad.Render("m/"+a), "That score is on the ROM's board."))
+	page := crowdpad.Render("m/" + a)
+	println(strings.Contains(page, "That score is on the ROM's board."))
+	// Halted: no keypad, no Run, no custom press; Reset is offered.
+	println(strings.Contains(page, "func=Press"), strings.Contains(page, `exec="Press"`), strings.Contains(page, "func=Run"), strings.Contains(page, `label="Reset"`))
 
 	// A second finish by the same address with the same score is recorded
 	// once per machine but does not replace the board entry.
@@ -64,6 +67,7 @@ func main(cur realm) {
 // Output:
 // true
 // true
+// false false false true
 // 1
 // true
 // true

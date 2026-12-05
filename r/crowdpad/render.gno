@@ -144,6 +144,7 @@ func renderMachine(id, query string) string {
 
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n")
+	writeForkOver(&b, bx)
 	writePreview(&b, bx, m, query)
 
 	sh := isShared(bx)
@@ -155,45 +156,49 @@ func renderMachine(id, query string) string {
 		b.WriteString("Only " + short(bx.Owner) + " can press this machine. Other wallets: fork it first.\n\n")
 	}
 	if stopped(m) {
+		// No keypad, Run or custom press here: each would revert (mustRunning, mustSharedPress).
 		b.WriteString("This machine is **" + stateWord(bx, m) + "**. " + finishLine(bx, m))
 		if sh {
 			b.WriteString("Keys do nothing until someone resets it (anyone can).\n\n")
-		} else {
-			b.WriteString("Keys do nothing until it is reset.\n\n")
-		}
-	}
-	writeKeypad(&b, bx, r)
-	if sh {
-		b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs up to " +
-			strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
-		if stopped(m) {
 			b.WriteString(`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset the arcade" variant="outline caution" />` + "\n\n")
+		} else {
+			b.WriteString("Keys do nothing until its owner resets it.\n\n")
+			b.WriteString(`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
 		}
 	} else {
-		b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs " +
-			strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
-		b.WriteString(`<gno-button href="` + tx("Run", "id", bx.ID, "cycles", strconv.Itoa(defaultCycles)) + `" label="Run ▸" variant="outline" /> ` +
-			`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
-	}
-	b.WriteString("<gno-frame>\n\n#### Custom press\n\n")
-	b.WriteString("<gno-form exec=\"Press\">\n")
-	b.WriteString("  <gno-input name=\"id\" value=\"" + bx.ID + "\" readonly=\"true\" />\n")
-	for _, row := range keypadRows {
-		for _, k := range row {
-			attrs := ""
-			if k == 1 {
-				attrs = ` description="Key"`
-			}
-			if k == 5 {
-				attrs += ` selected="true"`
-			}
-			b.WriteString("  <gno-select name=\"key\" value=\"" + strconv.Itoa(k) + "\"" + attrs + " />\n")
+		capCycles := maxCycles
+		b.WriteString(feeLine() + "\n\n")
+		writeKeypad(&b, bx, r)
+		if sh {
+			capCycles = defaultCycles
+			b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs up to " +
+				strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
+		} else {
+			b.WriteString("Each key holds the key down for up to 6 frames, releases it and runs " +
+				strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
+			b.WriteString(`<gno-button href="` + tx("Run", "id", bx.ID, "cycles", strconv.Itoa(defaultCycles)) + `" label="Run ▸" variant="outline" /> ` +
+				`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
 		}
+		b.WriteString("<gno-frame>\n\n#### Custom press\n\n")
+		b.WriteString("<gno-form exec=\"Press\">\n")
+		b.WriteString("  <gno-input name=\"id\" value=\"" + bx.ID + "\" readonly=\"true\" />\n")
+		for _, row := range keypadRows {
+			for _, k := range row {
+				attrs := ""
+				if k == 1 {
+					attrs = ` description="Key"`
+				}
+				if k == 5 {
+					attrs += ` selected="true"`
+				}
+				b.WriteString("  <gno-select name=\"key\" value=\"" + strconv.Itoa(k) + "\"" + attrs + " />\n")
+			}
+		}
+		b.WriteString("  <gno-input name=\"cycles\" value=\"" + strconv.Itoa(defaultCycles) + "\" description=\"Cycles in this batch (1-" + strconv.Itoa(capCycles) + ")\" />\n")
+		b.WriteString("</gno-form>\n\n")
+		b.WriteString("</gno-frame>\n\n")
+		b.WriteString(gasNote(bx.ID))
 	}
-	b.WriteString("  <gno-input name=\"cycles\" value=\"" + strconv.Itoa(defaultCycles) + "\" description=\"Cycles in this batch (1-" + strconv.Itoa(maxCycles) + ")\" />\n")
-	b.WriteString("</gno-form>\n\n")
-	b.WriteString("</gno-frame>\n\n")
-	b.WriteString(gasNote(bx.ID))
 
 	writeRegisters(&b, m)
 	writeNext(&b, m)
@@ -219,6 +224,18 @@ func renderMachine(id, query string) string {
 	b.WriteString("\n\n\"Forks\" counts forks into a new machine; forking over one of your own machines does not add to it.")
 	b.WriteString("\n\n---\n\n" + footer())
 	return b.String()
+}
+
+// writeForkOver is the Fork form with an "into" field: once an address owns
+// 4 machines, a plain Fork panics at the cap, and this is the way on (fork
+// over one of your own machines, no new deposit).
+func writeForkOver(b *strings.Builder, bx *Box) {
+	b.WriteString("<gno-frame>\n\n#### Fork over one of your machines\n\n")
+	b.WriteString("Own " + strconv.Itoa(MaxMachinesPerAddress) + " machines already (the cap)? Put this position on one of them instead: no new deposit, that machine's old state is replaced.\n\n")
+	b.WriteString("<gno-form exec=\"Fork\">\n")
+	b.WriteString("  <gno-input name=\"id\" value=\"" + bx.ID + "\" readonly=\"true\" />\n")
+	b.WriteString("  <gno-input name=\"into\" placeholder=\"id of a machine you own\" description=\"Your machine to overwrite\" />\n")
+	b.WriteString("</gno-form>\n\n</gno-frame>\n\n")
 }
 
 func writeKeypad(b *strings.Builder, bx *Box, r *Rom) {
@@ -460,8 +477,15 @@ func depositNote() string {
 		"With gnokey use `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee + "ugnot -max-deposit " + machineMaxDeposit + "ugnot`."
 }
 
+// feeLine is the one-line fee warning above a keypad (gasNote has the details).
+func feeLine() string {
+	return "**Signing with gnokey?** Each key opens gnoweb's call page, whose printed command pays a fee of 1 GNOT per press. " +
+		"A press needs `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot`: edit those two flags (details under the keypad)."
+}
+
 func gasNote(id string) string {
-	return "A keypad link opens gnoweb's call page; its gnokey command asks for `-gas-wanted 1_000_000_000` (up to 1 GNOT of fees) unless you edit it. " +
+	return "A keypad link opens gnoweb's call page. The gnokey command it prints asks for `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`, " +
+		"and the chain charges the `-gas-fee` you set in full, not the gas a tx uses: as printed, every press costs 1 GNOT. " +
 		"A press needs far less: the seed ROMs used " + typicalPressGas + " gas, and the costliest ROM measured " + worstPressGas + " at the default batch. " +
 		"No new frame after a confirmed tx? Check the tx result: an out-of-gas tx reverts and the fee is still charged.\n\n" +
 		"```\ngnokey maketx call \\\n  -pkgpath " + self + " \\\n  -func Press -args " + id + " -args 5 -args " + strconv.Itoa(defaultCycles) + " \\\n" +
@@ -531,13 +555,6 @@ func hex2(v uint8) string { return string([]byte{hexChars[v>>4], hexChars[v&0xF]
 
 func hex3(v uint16) string {
 	return "0x" + string([]byte{hexChars[(v>>8)&0xF], hexChars[(v>>4)&0xF], hexChars[v&0xF]})
-}
-
-func imin(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }
 
 // rpcHint is the RPC the printed gnokey command points at.

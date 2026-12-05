@@ -132,6 +132,7 @@ func main(cur realm) {
 	println(strings.Contains(home, "The exhibit: “Arcade” mid-game"), strings.Contains(home, "Fork this position"),
 		strings.Contains(home, "fork-only"), strings.Contains(home, "The shared arcade"), strings.Contains(home, "(team)"))
 	m := crowdpad.Render("m/" + sh)
+	println("shared form never offers the private cap:", !strings.Contains(m, "(1-11100)"))
 	println(strings.Contains(m, "Shared arcade: anyone can press"), strings.Contains(m, "Run ▸"), strings.Contains(m, "owned by the realm") || strings.Contains(m, "the realm owns it"))
 	println(strings.Contains(crowdpad.Render("rom/"+rom), "Score board"))
 	println(strings.Contains(crowdpad.Render("m/"+team), "It finished: V0 = 1, score (V1) 1."))
@@ -257,6 +258,7 @@ func main(cur realm) {
 // fork credit: true true
 // true
 // true true true true true
+// shared form never offers the private cap: true
 // true false true
 // true
 // true
