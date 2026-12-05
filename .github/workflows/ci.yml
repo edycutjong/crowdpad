@@ -61,6 +61,12 @@ jobs:
         run: scripts/roms.sh --check
       - name: Oracles 1-2, ROM acceptance, golden filetests (go test + gno test)
         run: scripts/conformance.sh
+      - name: Landing replay (site/assets/chip8.wasm built from today's p/chip8, and a fresh rebuild) equals the recorded chain frames
+        run: |
+          sha256sum -c site/assets/chip8-src.sha256
+          node scripts/sitewasm/verify.cjs
+          scripts/sitewasm/build.sh "$RUNNER_TEMP/wasm"
+          SITE_ASSETS="$RUNNER_TEMP/wasm" node scripts/sitewasm/verify.cjs
 
   secrets:
     name: gitleaks

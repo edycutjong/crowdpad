@@ -4,12 +4,13 @@
 // realm's own machine page (vm/qrender) after each transaction; `frame` is the first 16 hex digits of FrameHash.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../..');
-require(path.join(root, 'site/assets/wasm_exec.js'));
+const assets = process.env.SITE_ASSETS || path.join(root, 'site/assets'); // a rebuilt copy can be checked too
+require(path.join(assets, 'wasm_exec.js'));
 const tsv = process.argv[2] || path.join(root, 'evidence/site/dev20/maze.tsv');
 const rows = fs.readFileSync(tsv, 'utf8').trim().split('\n').slice(1).map(l => l.split('\t'));
 const renders = path.join(path.dirname(tsv), 'maze');
 const go = new Go();
-WebAssembly.instantiate(fs.readFileSync(path.join(root, 'site/assets/chip8.wasm')), go.importObject).then(r => {
+WebAssembly.instantiate(fs.readFileSync(path.join(assets, 'chip8.wasm')), go.importObject).then(r => {
   go.run(r.instance);
   const c = globalThis.chip8wasm, rom = new Uint8Array(fs.readFileSync(path.join(root, 'roms/maze.ch8')));
   let hashOK = 0, svgOK = 0;
