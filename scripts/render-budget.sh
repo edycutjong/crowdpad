@@ -3,7 +3,7 @@
 # = gas of (setup + Render) minus gas of (setup only), from evidence/render/budget_template.gno.txt.
 # Setup: 41 ROMs (20 listed incl. eight 3,584-byte ROMs, 20 unreviewed), a dense-frame shared arcade + exhibit
 # + wall, a full 10-entry score board. Gates: home <= 400 KB, render gas <= 1,000 M (a third of QueryMaxGas 3 B; was 300 M, see specs/progress.md Decisions).
-#   scripts/render-budget.sh          -> evidence/render/render-budget.tsv
+#   scripts/render-budget.sh          -> evidence/render/render-budget.tsv; exit 1 if any route fails a gate
 # Wall-clock time of the real pages on a node (Onyx gnoweb p90 over 10 loads) is a separate, Onyx-only measurement.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -25,3 +25,7 @@ for w in home machine-dense machine-preview shared rom-max-p1 rom-max-p28 rom-bo
   printf '%s\t%s\t%s\t1000000000\t%s\t%s\t%s\n' "$w" "$b" "$d" "$pass" "$base" "$(python3 -c "print(max(0, round($t-$base_t,2)))")" >> "$out"
 done
 column -t -s$'\t' "$out"
+# The gate fails the run (CI runs this script): any route over 400 KB or 1,000 M render gas.
+if awk -F'\t' 'NR > 1 && $5 != "yes" { bad = 1 } END { exit !bad }' "$out"; then
+  echo "RENDER BUDGET FAILED: a route is over 400 KB or 1,000 M gas (see $out)" >&2; exit 1
+fi

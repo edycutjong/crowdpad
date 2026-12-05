@@ -30,6 +30,8 @@ jobs:
         run: scripts/test.sh
       - name: The /gas page table matches its receipts
         run: python3 scripts/measure.py --check
+      - name: Render budget (every page <= 400 KB and <= 1,000 M render gas, worst-case content)
+        run: scripts/render-budget.sh
       - name: Mutation check
         run: scripts/mutate.sh
 
