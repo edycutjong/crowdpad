@@ -91,3 +91,7 @@ arcade (it also writes the cooldown entry), so the design budget is now 53 M (wa
 Maze Walker's 299-cycle steps). `MaxCycles` 11,080 → **11,100**. Deposits: New 8,403–9,322 B (≤ 0.93 GNOT), Fork 11,362 B (1.14 GNOT, under
 the 1.2 gate); a Press stores 0–2,493 B (the printed `-max-deposit` is 400,000 ugnot; the first P1d draft printed 200,000, which a first
 shared press or a finishing press exceeds: QA round 1). The P1c sections above keep their dev1/dev5 numbers; this section supersedes them.
+
+`gnodev/dev11/p1d/` is the same rehearsal on the build of the following commit with every call using the flags the pages print
+(Press/Run `-gas-wanted 60000000 -gas-fee 60000ugnot -max-deposit 400000ugnot`, everything else 70 M / 70,000 / 1.2 GNOT): 31 calls OK, the 6
+intentional refusals FAIL with their messages, the finishing press stored 2,493 B inside the 4,000 B cap, the first Fork 11,362 B inside 12,000.

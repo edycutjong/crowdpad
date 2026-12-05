@@ -1,0 +1,30 @@
+# 2026-12-05T00:27:17Z Run 1 100 (key crowdpad-player2)
+Enter password.
+GAS WANTED: 60000000
+GAS USED:   4613146
+HEIGHT:     0
+EVENTS:     []
+INFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 4843804
+TX HASH:    
+--= Error =--
+Data: crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead", args:[]interface {}(nil)}
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead
+Stacktrace:
+panic: crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead
+Run at gno.land/r/nym-crowdpad001/dev11/crowdpad/v1/machines.gno:76
+
+
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:88
+    1  gno/tm2/pkg/errors/errors.go:103
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567
+    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521
+    4  toolchain/runtime/panic.go:783
+    5  gno/gnovm/pkg/gnolang/machine.go:1891
+... 28 more lines elided,events:[]
+--= /Error =--
+
