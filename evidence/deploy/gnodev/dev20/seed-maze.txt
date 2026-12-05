@@ -1,0 +1,15 @@
+# 2026-12-05T02:04:39Z Upload Maze Walker (maze.ch8, sha256 19513ba67e6e8cf91943322606ff2019098f219b8c5cbe351f59d7653122c5dd)
+Enter password.
+("2" string)
+
+
+OK!
+GAS WANTED: 60000000
+GAS USED:   18744247
+HEIGHT:     957
+STORAGE DELTA:  9233 bytes
+STORAGE FEE:    923300ugnot
+TOTAL TX COST:  983300ugnot
+EVENTS:     [{"bytes_delta":9233,"fee_delta":{"denom":"ugnot","amount":923300},"pkg_path":"gno.land/r/nym-crowdpad001/dev20/crowdpad/v1"}]
+INFO:       
+TX HASH:    lVQajTdZz3tNwckJwHpH6iG62mxxAOdWgtnGIVknkm0=

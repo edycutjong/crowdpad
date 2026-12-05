@@ -28,6 +28,7 @@ for v in NEW_W NEW_F NEW_D PRESS_W PRESS_F PRESS_D SEED_W SEED_F; do [ -n "${!v}
 # so set -e sees the failure.
 qstr() { local o
   o=$("$GNOKEY" query vm/qeval -data "$RPATH.$1" -remote "$RPC" 2>&1) || { echo "query $1 failed: $o" >&2; exit 1; }
+  if grep -q '^data: ( string)$' <<<"$o"; then return; fi # vm/qeval prints an empty string as "( string)"
   grep -q '^data: ("[^"]*" string)' <<<"$o" || { echo "query $1: no string in the reply: $o" >&2; exit 1; }
   sed -n 's/^data: ("\([^"]*\)" string).*/\1/p' <<<"$o" | head -1; }
 call() { # call <receipt> <gas-wanted> <fee> <deposit> <func> <args...>: fails unless the receipt says OK!
