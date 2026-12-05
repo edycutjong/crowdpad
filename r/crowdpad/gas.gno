@@ -60,10 +60,16 @@ func renderGas() string {
 	b.WriteString("GnoVM meter inside `gno test` (not a chain receipt): `(gas of 5,500 cycles − gas of 500 cycles) / 5,000`, so setup cancels. ")
 	b.WriteString("Costliest first. `DXYN` with the `vip` profile idles to the next frame (display wait), which costs fuel but almost no gas.\n\n")
 	b.WriteString("| Opcode class | Gas per cycle |\n|---|--:|\n")
-	for _, c := range gasClasses() {
+	cls := gasClasses()
+	for _, c := range cls {
 		b.WriteString("| `" + c.Name + "` | " + group(c.PerFuel) + " |\n")
 	}
 	b.WriteString("\n")
+	if len(cls) > 0 && cls[0].PerFuel < gasMaxPerFuel {
+		b.WriteString("The two meters differ on the same instruction: `" + cls[0].Name + "` is " + group(cls[0].PerFuel) + " here and " + group(gasMaxPerFuel) +
+			" as `maxGasPerFuel`, " + group(gasMaxPerFuel-cls[0].PerFuel) + " gas more. That one is the slope between two chain receipts of one ROM (340 and 700 cycles); " +
+			"this table times 5,000 cycles inside `gno test`. The difference is not itemized; the fee flags use the larger, chain figure.\n\n")
+	}
 
 	b.WriteString("## Ladders (chain receipts)\n\n")
 	b.WriteString("**Draw-heavy, the worst case**: a ROM that does nothing but 15-row wrapping draws, `Run` n cycles.\n\n")
