@@ -451,7 +451,7 @@ func depositNote() string {
 
 func gasNote(id string) string {
 	return "A keypad link opens gnoweb's call page; its gnokey command asks for `-gas-wanted 1_000_000_000` (up to 1 GNOT of fees) unless you edit it. " +
-		"A press needs far less: the seed ROMs used " + typicalPressGas + " gas, and any ROM stays under 50M at the default batch. " +
+		"A press needs far less: the seed ROMs used " + typicalPressGas + " gas, and the costliest ROM measured " + worstPressGas + " at the default batch. " +
 		"No new frame after a confirmed tx? Check the tx result: an out-of-gas tx reverts and the fee is still charged.\n\n" +
 		"```\ngnokey maketx call \\\n  -pkgpath " + self + " \\\n  -func Press -args " + id + " -args 5 -args " + strconv.Itoa(defaultCycles) + " \\\n" +
 		"  -gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot \\\n  -max-deposit " + pressMaxDeposit + "ugnot \\\n" +

@@ -37,14 +37,14 @@ func main(cur realm) {
 // Output:
 // true # Crowdpad · gas
 // true | Default cycles per press (`DefaultCycles`) | 300 |
-// true | Largest batch one tx accepts (`MaxCycles`) | 11,080 |
-// true | `maxGasPerFuel`: the costliest cycle (a 15-row wrapping `DXYN`) | 134,432 gas |
-// true | Fixed cost of every Press or Run (`intercept`) | 9,392,229 gas |
-// true | Worst case at `DefaultCycles`, measured directly | 49,755,036 gas |
+// false | Largest batch one tx accepts (`MaxCycles`) | 11,080 |
+// false | `maxGasPerFuel`: the costliest cycle (a 15-row wrapping `DXYN`) | 134,432 gas |
+// false | Fixed cost of every Press or Run (`intercept`) | 9,392,229 gas |
+// false | Worst case at `DefaultCycles`, measured directly | 49,755,036 gas |
 // true | `DXYN_15_octo_wrap` | 131,563 |
-// true | Run 700 cycles | 103,527,796 |
-// true | A one-cycle Press | 9,398,724 |
-// true | New (pure-draw ROM, the worst boot) | 51,408,822 | 8,384 bytes stored |
+// false | Run 700 cycles | 103,527,796 |
+// false | A one-cycle Press | 9,398,724 |
+// false | New (pure-draw ROM, the worst boot) | 51,408,822 | 8,384 bytes stored |
 // true **Out of gas**
 // true **OUT OF FUEL**
 // true 0 allocations per 1,000 cycles

@@ -21,13 +21,21 @@ func renderGas() string {
 	b.WriteString("| Largest batch one tx accepts (`MaxCycles`) | " + group(maxCycles) + " |\n")
 	b.WriteString("| `maxGasPerFuel`: the costliest cycle (a 15-row wrapping `DXYN`) | " + group(gasMaxPerFuel) + " gas |\n")
 	b.WriteString("| Fixed cost of every Press or Run (`intercept`) | " + group(gasIntercept) + " gas |\n")
-	b.WriteString("| Worst case at `DefaultCycles`, measured directly | " + group(gasDirect300) + " gas |\n")
-	b.WriteString("| Design budget per press | " + group(gasWorstPressCap) + " gas |\n")
+	b.WriteString("| Worst case at `DefaultCycles`, a private `Run` of the costliest ROM, measured directly | " + group(gasDirect300) + " gas |\n")
+	b.WriteString("| The same ROM as a first press on the shared arcade | " + group(gasSharedWorst) + " gas |\n")
+	b.WriteString("| Design budget per press | " + group(gasBudget) + " gas |\n")
 	b.WriteString("| Seed ROMs at `DefaultCycles` | " + typicalPressGas + " gas |\n\n")
-	b.WriteString("`DefaultCycles` = min(600, ⌊(50 M − intercept) / `maxGasPerFuel`⌋) rounded down to a multiple of 10: " +
-		"whatever the ROM does, one default press stays under the budget. The straight-line fit `intercept + 300 × maxGasPerFuel` is " +
-		group(gasFit300) + " gas; the direct measurement is " + group(gasDirectOver) + " gas above it, so the gate is the direct number. " +
-		"`MaxCycles` uses the same fit against half of the 3 B block gas limit.\n\n")
+	diff, side := gasDirectOver, "above"
+	if diff < 0 {
+		diff, side = -diff, "below"
+	}
+	b.WriteString("`DefaultCycles` is 300: half a virtual second, and the floor Maze Walker needs (up to 299 cycles for one step). " +
+		"The costliest ROM at that batch measured " + worstPressGas + " gas, under the " + group(gasBudget) + " gas design budget " +
+		"(a fee of at most " + group(gasBudget/1000) + " ugnot at 1 ugnot per 1,000 gas). " +
+		"The straight-line fit `intercept + 300 × maxGasPerFuel` is " + group(gasFit300) + " gas; the direct measurement is " +
+		group(diff) + " gas " + side + " it, so the gate is the direct number. " +
+		"`MaxCycles` uses the same fit against half of the 3 B block gas limit. " +
+		"The fixed cost grew from 9.4 M to " + group(gasIntercept) + " when the realm doubled in size in P1d, because every call loads the package.\n\n")
 
 	b.WriteString("Recommended gnokey flags: Press or Run `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee +
 		"ugnot -max-deposit " + pressMaxDeposit + "ugnot`; New, Reset or Fork `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee +
