@@ -113,7 +113,8 @@
   },
   "seg11_wasm": {
    "rerun": true,
-   "match": 31
+   "match": 31,
+   "counter": "31 / 31 re-computed and equal"
   }
  }
 }
