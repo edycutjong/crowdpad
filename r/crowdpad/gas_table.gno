@@ -80,6 +80,7 @@ func gasTx() []gasRow { // creating and copying machines (same run)
 	{"New (Crowdpad Title)", 13929894, "8,406 bytes stored"},
 	{"New (pure-draw ROM, the worst boot)", 52945941, "8,412 bytes stored"},
 	{"Fork (a new address's first machine)", 12638369, "11,362 bytes stored"},
+	{"Reset (pure-draw ROM, reboots it)", 51078494, "-554 bytes stored"},
 	}
 }
 
@@ -96,8 +97,8 @@ func gasShared() []gasRow { // the shared arcade and the score-writing press (P1
 const (
 	newDepositGNOT = "1.03" // max New storage 9747 B x 100 ugnot x 1.05 (the first machine of an address and the state around it vary by ~500 B)
 	forkDepositGNOT = "1.20" // max Fork storage 11362 B x 100 ugnot x 1.05
-	machineMaxDeposit = "1200000" // the 1.2 GNOT gate (A11); the generator fails if a measured New or Fork exceeds it
-	newGasWanted = "70000000" // max New/Fork gas 52945941 x 1.3, up to the next 10 M
+	machineMaxDeposit = "1200000" // the 1.2 GNOT gate (A11); the generator fails if a measured New, Fork or Reset exceeds it
+	newGasWanted = "70000000" // max New/Fork/Reset gas 52945941 x 1.3, up to the next 10 M
 	newGasFee = "84000" // the 1 ugnot / 1,000 gas floor x 1.2: the block gas price rises above the floor when blocks are busy
 	pressGasWanted = "60000000" // worst default press 53096181 x 1.1, up to the next 10 M
 	pressGasFee = "72000" // floor x 1.2
@@ -123,6 +124,6 @@ const (
 	gasDirectOver    = -127725 // direct minus fit at 300 cycles
 )
 
-const gasRunDir = "evidence/realm/gnodev/dev15"
+const gasRunDir = "evidence/realm/gnodev/dev18"
 
-const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev15/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them), evidence/realm/cooldown/cooldown-gas.tsv"
+const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev18/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them), evidence/realm/cooldown/cooldown-gas.tsv"

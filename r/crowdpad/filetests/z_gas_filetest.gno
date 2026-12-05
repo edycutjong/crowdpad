@@ -30,12 +30,12 @@ func main(cur realm) {
 		"**Out of gas**",
 		"**OUT OF FUEL**",
 		"0 allocations per 1,000 cycles",
-		"evidence/realm/gnodev/dev15/{constants.txt,receipts.tsv,p1d/receipts.tsv}",
+		"evidence/realm/gnodev/dev18/{constants.txt,receipts.tsv,p1d/receipts.tsv}",
 		"-gas-wanted 60000000 -gas-fee 72000ugnot -max-deposit 400000ugnot",
 		"`-gas-wanted 25000000 -gas-fee 30000ugnot` is enough",
 		"The fee is the `-gas-fee` you set, paid whole",
-		"[`evidence/realm/gnodev/dev15/constants.txt`]",
-		"[`evidence/realm/gnodev/dev15/p1d/receipts.tsv`]",
+		"[`evidence/realm/gnodev/dev18/constants.txt`]",
+		"[`evidence/realm/gnodev/dev18/p1d/receipts.tsv`]",
 	} {
 		println(strings.Contains(p, want), want)
 	}
@@ -61,11 +61,11 @@ func main(cur realm) {
 // true **Out of gas**
 // true **OUT OF FUEL**
 // true 0 allocations per 1,000 cycles
-// true evidence/realm/gnodev/dev15/{constants.txt,receipts.tsv,p1d/receipts.tsv}
+// true evidence/realm/gnodev/dev18/{constants.txt,receipts.tsv,p1d/receipts.tsv}
 // true -gas-wanted 60000000 -gas-fee 72000ugnot -max-deposit 400000ugnot
 // true `-gas-wanted 25000000 -gas-fee 30000ugnot` is enough
 // true The fee is the `-gas-fee` you set, paid whole
-// true [`evidence/realm/gnodev/dev15/constants.txt`]
-// true [`evidence/realm/gnodev/dev15/p1d/receipts.tsv`]
+// true [`evidence/realm/gnodev/dev18/constants.txt`]
+// true [`evidence/realm/gnodev/dev18/p1d/receipts.tsv`]
 // true true
 // true true

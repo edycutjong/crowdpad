@@ -22,7 +22,7 @@ const (
 )
 
 // Gas bound (spec A12), from receipts, not chosen by hand: scripts/measure.py derives these figures from ONE
-// scripts/measure-realm.sh run (evidence/realm/gnodev/dev15, gnodev built from the Onyx commit: same gas parameters
+// scripts/measure-realm.sh run (evidence/realm/gnodev/dev18, gnodev built from the Onyx commit: same gas parameters
 // as onyx-1) and fails if they disagree with this file.
 //
 //	maxGasPerFuel = 134,113 gas: one cycle of a ROM that does nothing but
