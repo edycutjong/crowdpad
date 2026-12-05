@@ -54,58 +54,58 @@ type gasRow struct {
 
 func gasLadder() []gasRow { // worst-case pure-draw ROM, Run n cycles (same run)
 	return []gasRow{
-	{"Run 10 cycles", 12664963, ""},
-	{"Run 100 cycles", 24550076, ""},
-	{"Run 300 cycles", 51321487, ""},
-	{"Run 340 cycles", 56813732, ""},
-	{"Run 700 cycles", 105094247, ""},
+	{"Run 10 cycles", 13537442, ""},
+	{"Run 100 cycles", 25422555, ""},
+	{"Run 300 cycles", 52193966, ""},
+	{"Run 340 cycles", 57686211, ""},
+	{"Run 700 cycles", 105966726, ""},
 	}
 }
 
 func gasTypical() []gasRow { // the seed ROMs, DefaultCycles per tx (same run)
 	return []gasRow{
-	{"Press, title card, key 5, 300 cycles", 13297717, ""},
-	{"Press, title card, key C, 300 cycles", 13304659, ""},
-	{"Run, title card, 300 cycles", 10890381, ""},
-	{"Press, Maze Walker, key 8, 300 cycles", 11640318, ""},
-	{"Press, Maze Walker, key 2, 300 cycles", 11088758, ""},
-	{"Press, Maze Walker, key 4, 300 cycles", 14029530, ""},
-	{"Press, Maze Walker, key 6, 300 cycles", 14933901, ""},
+	{"Press, title card, key 5, 300 cycles", 14019980, ""},
+	{"Press, title card, key C, 300 cycles", 14026922, ""},
+	{"Run, title card, 300 cycles", 11612644, ""},
+	{"Press, Maze Walker, key 8, 300 cycles", 12364892, ""},
+	{"Press, Maze Walker, key 2, 300 cycles", 11813332, ""},
+	{"Press, Maze Walker, key 4, 300 cycles", 14754104, ""},
+	{"Press, Maze Walker, key 6, 300 cycles", 15658475, ""},
 	}
 }
 
 func gasTx() []gasRow { // creating and copying machines (same run)
 	return []gasRow{
-	{"New (Maze Walker)", 16464518, "9,322 bytes stored"},
-	{"New (Crowdpad Title)", 13770316, "8,406 bytes stored"},
-	{"New (pure-draw ROM, the worst boot)", 52776252, "8,412 bytes stored"},
-	{"Fork (a new address's first machine)", 12476871, "11,362 bytes stored"},
+	{"New (Maze Walker)", 16617450, "9,747 bytes stored"},
+	{"New (Crowdpad Title)", 13929894, "8,406 bytes stored"},
+	{"New (pure-draw ROM, the worst boot)", 52945941, "8,412 bytes stored"},
+	{"Fork (a new address's first machine)", 12638369, "11,362 bytes stored"},
 	}
 }
 
 func gasShared() []gasRow { // the shared arcade and the score-writing press (P1d rehearsal, same run)
 	return []gasRow{
-	{"Press on the shared arcade, worst-case ROM, 300 cycles", 53081887, ""},
-	{"Press on the shared arcade, Maze Walker (first run)", 17049452, "574 bytes stored"},
-	{"Press on the shared arcade, Maze Walker (second run)", 17653064, "2,049 bytes stored"},
-	{"The finishing Press (writes the score)", 15364173, "2,493 bytes stored"},
+	{"Press on the shared arcade, worst-case ROM, 300 cycles", 53096181, ""},
+	{"Press on the shared arcade, Maze Walker (first run)", 17061795, "574 bytes stored"},
+	{"Press on the shared arcade, Maze Walker (second run)", 17665438, "2,049 bytes stored"},
+	{"The finishing Press (writes the score)", 15396110, "2,493 bytes stored"},
 	}
 }
 
 // Printed on the pages (render.gno, gas.gno), all derived from the receipts with the margins below.
 const (
-	newDepositGNOT = "0.98" // max New storage 9322 B x 100 ugnot x 1.05 (the first machine of an address and the state around it vary by ~500 B)
+	newDepositGNOT = "1.03" // max New storage 9747 B x 100 ugnot x 1.05 (the first machine of an address and the state around it vary by ~500 B)
 	forkDepositGNOT = "1.20" // max Fork storage 11362 B x 100 ugnot x 1.05
 	machineMaxDeposit = "1200000" // the 1.2 GNOT gate (A11); the generator fails if a measured New or Fork exceeds it
-	newGasWanted = "70000000" // max New/Fork gas 52776252 x 1.3, up to the next 10 M
+	newGasWanted = "70000000" // max New/Fork gas 52945941 x 1.3, up to the next 10 M
 	newGasFee = "84000" // the 1 ugnot / 1,000 gas floor x 1.2: the block gas price rises above the floor when blocks are busy
-	pressGasWanted = "60000000" // worst default press 53081887 x 1.1, up to the next 10 M
+	pressGasWanted = "60000000" // worst default press 53096181 x 1.1, up to the next 10 M
 	pressGasFee = "72000" // floor x 1.2
-	seedGasWanted = "25000000" // max seed-ROM press at DefaultCycles (private, shared, finishing) 17653064 x 1.15, up to the next 5 M
+	seedGasWanted = "25000000" // max seed-ROM press at DefaultCycles (private, shared, finishing) 17786660 x 1.15, up to the next 5 M
 	seedGasFee = "30000" // floor x 1.2
 	pressMaxDeposit = "400000" // max Press/Run storage 2493 B x 100 ugnot x 1.6, up to the next 100,000
-	typicalPressGas = "10.9-15.2M" // seed-ROM Press/Run at DefaultCycles, min-max
-	worstPressGas = "53.1M" // costliest ROM at DefaultCycles: max(Run 51321487, shared Press 53081887)
+	typicalPressGas = "11.6-16.0M" // seed-ROM Press/Run at DefaultCycles, min-max
+	worstPressGas = "53.1M" // costliest ROM at DefaultCycles: max(Run 52193966, shared Press 53096181)
 	gasBudget = 53000000 // design budget per Press or Run at DefaultCycles
 	pressHeadroom = "6.9M" // pressGasWanted - worst default press
 	cooldownGrowth = "0.56M" // first shared press, 4096 addresses in the cooldown table minus 1 (evidence/realm/cooldown/cooldown-gas.tsv)
@@ -114,15 +114,15 @@ const (
 
 const (
 	gasMaxPerFuel    = 134113 // constants.txt max_gas_per_fuel: slope of Run 340 -> 700 on the pure-draw ROM
-	gasSharedWorst   = 53081887 // shared-press-drawwall-300 receipt
-	gasIntercept     = 11215312 // constants.txt intercept
-	gasCallOverhead  = 8434337 // hide-drawwall receipt: a realm call with no machine in it
-	gasPressOne      = 10946654 // press-cycles-1 receipt: Press with cycles=1
-	gasFit300        = 51449212 // intercept + 300 * max_gas_per_fuel
-	gasDirect300     = 51321487 // run-drawwall-300 receipt, measured directly
+	gasSharedWorst   = 53096181 // shared-press-drawwall-300 receipt
+	gasIntercept     = 12087791 // constants.txt intercept
+	gasCallOverhead  = 8475549 // hide-drawwall receipt: a realm call with no machine in it
+	gasPressOne      = 11671228 // press-cycles-1 receipt: Press with cycles=1
+	gasFit300        = 52321691 // intercept + 300 * max_gas_per_fuel
+	gasDirect300     = 52193966 // run-drawwall-300 receipt, measured directly
 	gasDirectOver    = -127725 // direct minus fit at 300 cycles
 )
 
-const gasRunDir = "evidence/realm/gnodev/dev13"
+const gasRunDir = "evidence/realm/gnodev/dev15"
 
-const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev13/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them), evidence/realm/cooldown/cooldown-gas.tsv"
+const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev15/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them), evidence/realm/cooldown/cooldown-gas.tsv"

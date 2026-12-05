@@ -95,8 +95,8 @@ func main(cur realm) {
 // Output:
 // crowdpad: key must be 0-15 (hex keypad 0-F), got 16
 // crowdpad: key must be 0-15 (hex keypad 0-F), got -1
-// crowdpad: cycles must be 1-11100 (default 300), got 0
-// crowdpad: cycles must be 1-11100 (default 300), got 11101
+// crowdpad: cycles must be 1-11090 (default 300), got 0
+// crowdpad: cycles must be 1-11090 (default 300), got 11091
 // crowdpad: no machine with id "99"
 // crowdpad: no ROM with id "77"
 // crowdpad: no ROM with id "77"

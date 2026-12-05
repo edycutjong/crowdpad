@@ -54,7 +54,7 @@ func main(cur realm) {
 	// A running private machine: the fee warning comes before the first key, the custom press offers the private cap,
 	// and the fork-over form is there.
 	fee, key := strings.Index(page, "Signing with gnokey?"), strings.Index(page, "func=Press")
-	println(fee > 0 && fee < key, strings.Contains(page, "(1-11100)"), strings.Contains(page, `<gno-form exec="Fork">`))
+	println(fee > 0 && fee < key, strings.Contains(page, "(1-11090)"), strings.Contains(page, `<gno-form exec="Fork">`))
 
 	// The canonical spelling still works, and forking over your other machine is fine.
 	println(crowdpad.Fork(cross(cur), a, b) == b, strings.Join(crowdpad.MachinesOf(alice), ","))
