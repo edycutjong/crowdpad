@@ -39,9 +39,9 @@ func finishLine(bx *Box, m *chip8.Machine) string {
 	return "The program jumped to itself with V0 = " + strconv.Itoa(int(m.V[0])) + ", which does not count as a finish (a finish needs V0 = 1). "
 }
 
-// writeExhibit is the first block of the home page: the exhibit machine
-// mid-game, the frame before and after its last move, its hash, the fork
-// button and the board of the ROM it runs.
+// writeExhibit follows the hero: the exhibit's rules, its share line and the
+// board of the ROM it runs (the hero above already shows its frame, with the
+// afterglow of its last move, and the Fork button).
 func writeExhibit(b *strings.Builder) {
 	if exhibit == "" {
 		return
@@ -56,24 +56,16 @@ func writeExhibit(b *strings.Builder) {
 		return // the admin hid its ROM: the exhibit waits for a new SetExhibit
 	}
 	m := bx.machine()
-	prev := bx.prevFB()
 	b.WriteString("## The exhibit: " + romName(r) + " mid-game\n\n")
-	b.WriteString("| Before the last move | After it (afterglow) |\n|:-:|:-:|\n")
-	b.WriteString("| " + svgImg(prev, prev, "machine "+bx.ID+" before the last move") + " | " + svgImg(m.FB, prev, "machine "+bx.ID+" after the last move") + " |\n\n")
-	b.WriteString(plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + " · tx height " + strconv.FormatInt(bx.LastTx, 10) +
-		" · " + stateWord(bx, m) + " · machine [" + bx.ID + "](" + link("m/"+bx.ID) + ")\n\n")
-	b.WriteString("Frame hash\n\n```\n" + m.FrameHash() + "\n```\n\n")
-	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
-		`<gno-button href="` + link("m/"+bx.ID) + `" label="Open the exhibit" variant="outline" />` + "\n\n")
+	b.WriteString("Machine [" + bx.ID + "](" + link("m/"+bx.ID) + ") · " + plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + " · " + stateWord(bx, m) + "\n\n")
 	b.WriteString("This position is fork-only: only the admin can press it. Fork it, press on your fork, and beat the board " +
 		"(own " + strconv.Itoa(MaxMachinesPerAddress) + " machines already? the exhibit's page can fork it over one of yours). ")
 	if shared != "" {
 		b.WriteString("The keypad below is the shared arcade. ")
 	}
 	b.WriteString(depositNote() + "\n\n")
-	if r != nil {
-		writeBoard(b, r, 3)
-	}
+	b.WriteString("Share this position (triple-click the quote to select it):\n\n" + shareLine(bx, m))
+	writeBoard(b, r, 3)
 }
 
 // writeSharedBlock is the shared arcade on the home page: screen, status, keypad.

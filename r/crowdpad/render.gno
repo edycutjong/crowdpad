@@ -20,7 +20,7 @@ var keypadRows = [4][4]int{{1, 2, 3, 0xC}, {4, 5, 6, 0xD}, {7, 8, 9, 0xE}, {0xA,
 
 // Render serves the realm's pages:
 //
-//	""                 home: exhibit, shared arcade, positions wall, start a machine, gallery
+//	""                 home: hero, how it works, exhibit, shared arcade, positions wall, start a machine, gallery
 //	"m/<id>[?preview=k]" a machine: screen, status, fork, preview, keypad, registers
 //	"rom/<id>[?page=]" a ROM: metadata, disassembly, hexdump
 //	"owner?addr=g1..." an address's machines
@@ -47,7 +47,8 @@ func Render(path string) string {
 func renderHome(query string) string {
 	var b strings.Builder
 	b.WriteString("# Crowdpad\n\n")
-	b.WriteString("A CHIP-8 computer inside a Gno realm. Every keypress is a transaction: validators run a batch of CHIP-8 cycles and the screen moves forward. Fork anyone's game and keep playing from where they stopped. **Validators computed every frame; there is no server.**\n\n")
+	writeHero(&b)
+	writeHow(&b)
 
 	writeExhibit(&b)
 	writeSharedBlock(&b)
@@ -140,10 +141,15 @@ func renderMachine(id, query string) string {
 	b.WriteString("# Crowdpad · machine " + bx.ID + " · " + romName(r) + "\n\n")
 	b.WriteString(screen(bx, m, "machine "+bx.ID) + "\n\n")
 	b.WriteString(statusLine(bx, m) + "\n\n")
-	b.WriteString("Frame `" + m.FrameHash()[:16] + "` · bright = drawn by the last tx, amber = unchanged, hollow = erased by it.\n\n")
+	b.WriteString("Frame `" + m.FrameHash()[:16] + "` · bright = drawn by the last tx, amber = unchanged, hollow = erased by it. On the bezel: that tx's height and the frame hash, drawn with the font sprites in this machine's memory at 0x050.\n\n")
 
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n")
+	if m.State == chip8.Halted && m.V[0] == 1 {
+		b.WriteString("Share this finish (triple-click the quote to select it):\n\n" + shareLine(bx, m))
+	} else {
+		b.WriteString("Share this position (triple-click the quote to select it):\n\n" + shareLine(bx, m))
+	}
 	writeForkOver(&b, bx)
 	writePreview(&b, bx, m, query)
 
@@ -412,10 +418,12 @@ func renderOwner(addr string) string {
 
 // --- pieces ---
 
-// screen is the framebuffer as a base64 SVG data URI with the afterglow
-// diff against Prev (bright = drawn by the last tx, hollow = erased by it).
+// screen is the machine as the monitor of the home page's hero (monitorSVG):
+// the framebuffer with the afterglow diff against Prev (bright = drawn by the
+// last tx, hollow = erased by it), the last tx's height and the frame hash on
+// the bezel, as a base64 SVG data URI.
 func screen(bx *Box, m *chip8.Machine, alt string) string {
-	svg := chip8.SVG(m.FB, bx.prevFB())
+	svg := monitorSVG(m, bx.prevFB(), bx.LastTx)
 	return "![" + alt + " screen](data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte(svg)) + ")"
 }
 
