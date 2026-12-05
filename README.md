@@ -95,7 +95,7 @@ Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad0
 
 ### Quickstart (once the realm is on Onyx)
 
-1. **Get testnet GNOT** at the [faucet](https://faucet.gno.land). A first machine needs about 1.03 GNOT of storage deposit, and each press needs gas fees (see [the gas table](#-engineering-rigor)).
+1. **Get testnet GNOT** at the [faucet](https://faucet.gno.land). A first machine's storage deposit measured 0.97 GNOT for `New` (Maze Walker, 9,747 B); the realm's pages print a cap of 1.03 GNOT for `New` and 1.20 GNOT for `Fork`, and each press needs gas fees (see [the gas table](#-engineering-rigor)).
 2. **Open the realm in gnoweb** at `onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1` and pick a ROM under *Start your own machine*. `New` creates a machine you own and boots it to its first frame.
 3. **Press a key.** Each key on the machine page is a link to gnoweb's call page. It prints the `gnokey` command, or you can send it yourself:
 
@@ -165,7 +165,7 @@ No reference emulator was written by us. Oracle 1 is third-party **self-checking
 | Oracle | What it runs | Result |
 |---|---|---|
 | 1: test ROMs, `vip` profile | Timendus chip8-test-suite v4.3 (logo, IBM logo, corax+, flags, quirks, keypad ×3) and corax89's `test_opcode` | **9 / 9** match their upstream image, 0 of 2,048 pixels differ in every case |
-| 2: differential traces vs c-octo | the same ROMs plus our two ROMs, under both profiles, plus hand-written divergence cases (D rows: known differences from c-octo, each stopped on purpose) | **32 / 32** identical (registers, `I`, stack depth, timers, screen before every instruction) |
+| 2: differential traces vs c-octo | the same ROMs plus our two ROMs, under both profiles, plus hand-written divergence cases (D rows: known differences from c-octo, each stopped on purpose) | **32 / 32** pass: 20 ROM traces identical in PC, opcode, registers, `I`, stack depth and timers before every instruction and in the final screen, plus 12 hand-written divergence cases that stop where `p/chip8` deliberately differs |
 
 Not covered: the oracles don't compare the whole of memory, or `Run`/`Press` batching (oracle 1 and the unit tests cover those), and the CXNN stream is checked only for consistency, not as independent evidence of randomness. [`evidence/conformance/README.md`](evidence/conformance/README.md) lists what the oracles miss.
 
@@ -244,7 +244,7 @@ scripts/render-budget.sh            # every page stays under its size and gas bu
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs gno at the Onyx commit and runs the same scripts.
 
-CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. A local run of all of it (55 PASS lines: 22 `p/chip8` tests and 11 realm filetests under `gno test`, then the same 22 `p/chip8` tests again under `go test`, 35/35 mutants caught, gitleaks clean over the full history) is logged in [`evidence/p3/`](evidence/p3/).
+CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. A local run of all of it (at the time of that run, 55 PASS lines: 22 `p/chip8` tests and 11 realm filetests, since grown to 13, under `gno test`, then the same 22 `p/chip8` tests again under `go test`, 35/35 mutants caught, gitleaks clean over the full history) is logged in [`evidence/p3/`](evidence/p3/).
 
 ## 📖 Writing a ROM
 
@@ -302,4 +302,4 @@ Code: MIT, see [`LICENSE`](LICENSE). The original ROMs in [`roms/`](roms/) are C
 
 ## 🙏 Acknowledgments
 
-[Octo](https://github.com/JohnEarnest/Octo) and c-octo by John Earnest (MIT) for the assembler, the quirk presets and the differential oracle. [Timendus](https://github.com/Timendus/chip8-test-suite) and [corax89](https://github.com/corax89/chip8-test-rom) for the test ROMs. The Gno.land team for gnoweb, `txlink` and `gnodev`. Departure Mono and IBM Plex Sans, used in the assets and the architecture page.
+[Octo](https://github.com/JohnEarnest/Octo) and c-octo by John Earnest (MIT) for the assembler, the quirk presets and the differential oracle. [Timendus](https://github.com/Timendus/chip8-test-suite) and [corax89](https://github.com/corax89/chip8-test-rom) for the test ROMs. Adjacent work: moul's `x/vm` packages (`vmkit`, `bf`, `riscv`) are live on Onyx and mainnet; Crowdpad shares no code with them. The prior-art searches are in [`evidence/day0/prior-art-sweep.md`](evidence/day0/prior-art-sweep.md). The Gno.land team for gnoweb, `txlink` and `gnodev`. Departure Mono and IBM Plex Sans, used in the assets and the architecture page.
