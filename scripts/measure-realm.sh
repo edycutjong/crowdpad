@@ -2,7 +2,8 @@
 # Gas and storage receipts for the deployed realm (P1c). Every number the
 # realm prints (DefaultCycles, MaxCycles, deposit, press gas) comes from here.
 #   scripts/measure-realm.sh <net> <channel>   -> evidence/realm/<net>/<channel>/{*.txt,receipts.tsv}
-# Needs a fresh channel (the deployer makes 3 machines, player2 1; the cap is 4).
+# Needs a fresh channel (the deployer makes 3 machines, player2 1; the cap is 4). Also creates the shared arcade on the
+# worst-case ROM (P1d), which evidence/realm/p1d.sh then re-points.
 # Calls (deployer key unless noted):
 #   New(maze) · 6 Press on maze (FX0A-waiting turn-based ROM) · New(title) · 4 Press on title
 #   Run(title, 340) · Fork(maze machine) by player2 · Press(cycles=1)
@@ -59,6 +60,10 @@ dl=$("$GNOKEY" query vm/qeval -data "$RPATH.RomByHash(\"$(printf '%s' "$wall" | 
 [ -n "$dl" ] || dl=$(call upload-drawwall $D Upload "drawwall (gas probe)" "the Crowdpad authors" "CC0-1.0" octo "" "$wall")
 w=$(call new-drawwall $D New "$dl")
 for c in 10 100 300 340 700; do call run-drawwall-$c $D Run "$w" $c >/dev/null; done
+# P1d: the same worst-case ROM as the shared arcade, one default press by another address (adds the cooldown write
+# on top of the private-machine Press cost). p1d.sh re-points the shared arcade to Maze Walker afterwards.
+sh=$(call set-shared-drawwall $D SetShared "$dl")
+call shared-press-drawwall-300 $P2 Press "$sh" 5 "$C" >/dev/null
 # The probe is admin-uploaded (so reviewed); delist it so it never shows on the judged pages.
 call hide-drawwall $D Hide "$dl" true >/dev/null
 cut -f1,3,5,6 "$tsv" | column -t
