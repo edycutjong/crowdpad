@@ -13,7 +13,7 @@ case "$NET" in
   onyx)   RPC=https://rpc.onyx.testnets.gno.land:443; CHAIN=onyx-1 ;;
   *) exit 2 ;;
 esac
-case "$CH" in final) RPATH=gno.land/r/nym-crowdpad001/crowdpad/v1 ;; *) RPATH=gno.land/r/nym-crowdpad001/$CH/crowdpad/v1 ;; esac
+. "$root/scripts/paths.sh"; crowdpad_paths "$CH" || exit 2
 out="$root/evidence/realm/$NET/$CH/p1d"; mkdir -p "$out"
 tsv="$out/receipts.tsv"; echo -e "label\tkey\tfunc\targs\tstatus\tgas_used\tstorage_delta_bytes\theight\tresult_or_panic" > "$tsv"
 n=0; D=crowdpad-deployer; P2=crowdpad-player2

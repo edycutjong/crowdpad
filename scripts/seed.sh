@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Seed the ROM registry: Upload ROMs 1-2 (CC0-1.0, roms/*.ch8) unless the
-# same bytes are already registered (idempotent by SHA-256, RomByHash).
+# same bytes are already registered (idempotent by SHA-256, RomByHash), and
+# mark the team's second key with SetTeam (its board entries read "(team)").
 #   scripts/seed.sh <net> <channel>      receipts: evidence/deploy/<net>/<channel>/seed-*.txt
 set -euo pipefail
 NET=${1:?net}; CH=${2:?channel}
@@ -11,10 +12,8 @@ case "$NET" in
   onyx)   RPC=https://rpc.onyx.testnets.gno.land:443; CHAIN=onyx-1 ;;
   *) exit 2 ;;
 esac
-case "$CH" in
-  final) RPATH=gno.land/r/nym-crowdpad001/crowdpad/v1 ;;
-  *) RPATH=gno.land/r/nym-crowdpad001/$CH/crowdpad/v1 ;;
-esac
+. "$root/scripts/paths.sh"
+crowdpad_paths "$CH" || exit 2
 out="$root/evidence/deploy/$NET/$CH"; mkdir -p "$out"
 seed() { # seed <file> <name> <keymap>
   local f=$1 name=$2 km=$3 hx h id
@@ -31,3 +30,12 @@ seed() { # seed <file> <name> <keymap>
 }
 seed title.ch8 "Crowdpad Title" ""
 seed maze.ch8 "Maze Walker" "2:▲ 4:◀ 6:▶ 8:▼"
+# The team's second key plays in rehearsals and the video: label it on every board.
+if "$GNOKEY" query vm/qeval -data "$RPATH.IsTeam(\"$CROWDPAD_PLAYER2\")" -remote "$RPC" 2>&1 | grep -q '(true bool)'; then
+  echo "  $CROWDPAD_PLAYER2 already marked team"
+else
+  "$GNOKEY" maketx call -pkgpath "$RPATH" -func SetTeam -args "$CROWDPAD_PLAYER2" -args true -gas-fee 30000ugnot -gas-wanted 30000000 \
+    -chainid "$CHAIN" -remote "$RPC" -broadcast -insecure-password-stdin -home "$GNOHOME" "$KEY" < "$GNOHOME/.password" 2>&1 | grep -v rthc_ > "$out/seed-team.txt"
+  grep -q '^OK!' "$out/seed-team.txt" || { echo "FAILED: SetTeam $CROWDPAD_PLAYER2 (see $out/seed-team.txt)" >&2; exit 1; }
+  echo "  $CROWDPAD_PLAYER2 marked team"
+fi
