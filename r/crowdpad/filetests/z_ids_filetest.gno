@@ -1,6 +1,6 @@
 // PKGPATH: gno.land/r/nym-crowdpad001/crowdpad/v1/filetests/z_ids
 
-// Ids and the admin (a2a r03): the admin is the compile-time deployer key, and
+// Ids and the admin: the admin is the compile-time deployer key, and
 // only the canonical spelling of an id names a machine or a ROM, so a padded
 // id cannot slip past the fork-over-itself guard.
 package z_ids

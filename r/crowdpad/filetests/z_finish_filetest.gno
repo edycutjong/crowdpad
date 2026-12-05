@@ -1,6 +1,6 @@
 // PKGPATH: gno.land/r/nym-crowdpad001/crowdpad/v1/filetests/z_finish
 
-// Finishes (a2a r03): a ROM that finishes inside its boot batch scores on
+// Finishes: a ROM that finishes inside its boot batch scores on
 // New; a finish on an unreviewed ROM is recorded and its board shows once
 // the admin reviews the ROM; the machine page says "on the board" only when
 // the entry is on it.
