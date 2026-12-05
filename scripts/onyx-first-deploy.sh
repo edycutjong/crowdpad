@@ -20,7 +20,7 @@ set -euo pipefail
 CH=${1:-dev0}
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/scripts/paths.sh"
-case "$CH" in final) echo "onyx-first-deploy.sh rehearses on a devN channel; the final realm goes up with scripts/deploy.sh onyx final + scripts/seed.sh onyx final" >&2; exit 2 ;; esac
+case "$CH" in final) echo "onyx-first-deploy.sh rehearses on a devN channel; the final realm goes up with scripts/deploy.sh onyx final, scripts/seed.sh onyx final, then scripts/open-final.sh onyx final" >&2; exit 2 ;; esac
 crowdpad_paths "$CH" || exit 2
 export GNOKEY=${GNOKEY:-gnokey}
 RPC=https://rpc.onyx.testnets.gno.land:443; WEB=https://onyx.testnets.gno.land
@@ -45,7 +45,9 @@ fund_p2() { # player2 needs funds for the Fork receipt; send 3 GNOT if it has le
   if [ "$(bal $P2)" -lt 2000000 ]; then
     "$GNOKEY" maketx send -to "$P2" -send 3000000ugnot -gas-fee 2000ugnot -gas-wanted 2000000 -chainid onyx-1 -remote "$RPC" \
       -broadcast -insecure-password-stdin -home "${GNOHOME:-$HOME/.config/gno/crowdpad}" crowdpad-deployer \
-      < "${GNOHOME:-$HOME/.config/gno/crowdpad}/.password" | grep -v rthc_ > "$out/send-player2.txt"
+      < "${GNOHOME:-$HOME/.config/gno/crowdpad}/.password" 2>&1 | grep -v rthc_ > "$out/send-player2.txt" || true
+    # Same success test as deploy.sh: no OK! receipt, no .done marker (step stops here).
+    grep -q '^OK!' "$out/send-player2.txt" || { echo "FAILED: send to $P2 (see $out/send-player2.txt)" >&2; exit 1; }
   fi
 }
 step fund-player2 fund_p2
