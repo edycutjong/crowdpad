@@ -14,7 +14,7 @@ video says so on every frame. The Onyx cut writes its own folder next to this on
 | `term-06-fork.txt` | player 2 forks the presenter's fork |
 | `term-07a.txt` | player 2's eight presses to the exit |
 | `term-08c.txt` | player 2's too-early press on the shared arcade, refused by the cooldown |
-| `receipts.json` | per-scene receipts parsed from the same output (gas, height, storage delta, tx hash, frame hashes) |
+| `receipts.json` | per-scene receipts parsed from the same output (gas, height, storage delta, tx hash, frame hashes); `seg11_wasm`: the landing's "Re-run the check" re-computed 31/31 frames on camera |
 
 Both keys (`crowdpad-deployer`, `crowdpad-player2`) are team keys. `$PWFILE` in the commands is a shell variable pointing at a
 password file outside the repo; no secret is in these files.

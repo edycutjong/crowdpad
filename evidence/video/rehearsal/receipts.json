@@ -95,12 +95,14 @@
    },
    "c": {
     "ok": false,
-    "height": "0",
-    "hash": "Data:",
-    "error": "crowdpad: slow down: 1 more block(s) until g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn can press the shared arcade again"
+    "height": null,
+    "hash": null,
+    "error": "crowdpad: slow down: 1 more block(s) until g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn can press the shared arcade again",
+    "note": "refused: no tx was committed (no height, no hash)"
    }
   },
   "seg11_wasm": {
+   "rerun": true,
    "match": 31
   }
  }
