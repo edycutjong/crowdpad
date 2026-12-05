@@ -1,0 +1,17 @@
+ gnokey maketx call -pkgpath $R -func Press \
+>   -args 3 -args 4 -args 300 -gas-wanted 60000000 \
+>   -gas-fee 72000ugnot -max-deposit 400000ugnot \
+>   -chainid onyx-1 -remote $RPC \
+>   -insecure-password-stdin crowdpad-deployer < $PWFILE
+Enter password.
+
+
+
+OK!
+GAS WANTED: 60000000
+GAS USED:   15516088
+HEIGHT:     67
+EVENTS:     []
+INFO:       
+TX HASH:    /KcSvD5zbZFe7w2CUoCN/mYKDPXezrQ1F3Np6KlRSIM=
+presenter ❯

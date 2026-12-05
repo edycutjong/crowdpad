@@ -10,7 +10,7 @@ Everything here is produced by commands, not written by hand.
 | `go-test.log` | same run | the full `go test -v` output |
 | `gno-test-golden.log` | `scripts/conformance.sh` (gno test) | the golden filetests replayed inside the GnoVM (gno @ 296f29ac3, the Onyx commit) |
 | `mutation-unit.log` | `scripts/mutate.sh` | 35 deliberate bugs (the 34 from evidence/p1a plus one for the FX0A clock) against p/chip8's own tests: 35 caught |
-| `mutation-conformance.log` | `scripts/mutate.sh conformance` | the same 35 mutants against the third-party oracles alone, no unit tests (`go test -short`: oracle 2 runs 100 random programs per profile instead of 1,500) |
+| `mutation-conformance.log` | `scripts/mutate.sh conformance` | the same 35 mutants against the `conformance/` suite alone (the third-party oracles plus our golden and ROM tests; no `p/chip8` unit tests) (`go test -short`: oracle 2 runs 100 random programs per profile instead of 1,500) |
 
 ## What the oracles do not see
 

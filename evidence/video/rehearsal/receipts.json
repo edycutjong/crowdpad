@@ -28,7 +28,8 @@
    "storage": "48",
    "hash": "vMmaGkkOTEFD2RC6P8XikWkltBC5AU2vTxp3BkaiQms=",
    "previewFrame": "d7b95c8941a067d3",
-   "committedFrame": "d7b95c8941a067d3"
+   "committedFrame": "d7b95c8941a067d3",
+   "send_to_receipt_ms": 564
   },
   "seg06_two": {
    "fork": {
@@ -54,7 +55,11 @@
    },
    "frameA": "ab9c7b9d0d1fe600",
    "frameB": "03ba3b767d488045",
-   "credit": "forked from machine 3 by g187uq7s…j0eg · ROM Maze Walker, CC0-1.0"
+   "credit": "forked from machine 3 by g187uq7s…j0eg · ROM Maze Walker, CC0-1.0",
+   "keys": {
+    "presenter_machine_3": 4,
+    "player2_machine_4": 6
+   }
   },
   "seg07a_finish-run": {
    "heights": [
@@ -99,6 +104,11 @@
     "hash": null,
     "error": "crowdpad: slow down: 1 more block(s) until g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn can press the shared arcade again",
     "note": "refused: no tx was committed (no height, no hash)"
+   },
+   "keys": {
+    "presenter": 6,
+    "player2": 6,
+    "player2_retry": 6
    }
   },
   "seg11_wasm": {
