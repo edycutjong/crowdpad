@@ -165,7 +165,7 @@ No reference emulator was written by us. Oracle 1 is third-party **self-checking
 | Oracle | What it runs | Result |
 |---|---|---|
 | 1: test ROMs, `vip` profile | Timendus chip8-test-suite v4.3 (logo, IBM logo, corax+, flags, quirks, keypad ×3) and corax89's `test_opcode` | **9 / 9** match their upstream image, 0 of 2,048 pixels differ in every case |
-| 2: differential traces vs c-octo | the same ROMs plus our two ROMs, under both profiles, plus hand-written divergence cases (D rows: known differences from c-octo, each stopped on purpose) | **32 / 32** pass: 20 ROM traces identical in PC, opcode, registers, `I`, stack depth and timers before every instruction and in the final screen, plus 12 hand-written divergence cases that stop where `p/chip8` deliberately differs |
+| 2: differential traces vs c-octo | the same ROMs plus our two ROMs, under both profiles, plus hand-written divergence cases (D rows: known differences from c-octo, D1 to D5 stopped on purpose, D6 an in-contract edge case) | **32 / 32** pass: 20 ROM traces identical in PC, opcode, registers, `I`, stack depth and timers before every instruction and in the final screen, plus 12 hand-written cases (D1–D6 on both profiles): 10 stop where `p/chip8` deliberately differs, and 2 are an in-contract edge case compared to the end |
 
 Not covered: the oracles don't compare the whole of memory, or `Run`/`Press` batching (oracle 1 and the unit tests cover those), and the CXNN stream is checked only for consistency, not as independent evidence of randomness. [`evidence/conformance/README.md`](evidence/conformance/README.md) lists what the oracles miss.
 
