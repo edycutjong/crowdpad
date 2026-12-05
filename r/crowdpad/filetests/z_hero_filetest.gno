@@ -55,7 +55,7 @@ func main(cur realm) {
 	// Bezel, right: "7AEF28CA" in the CHIP-8 font. Its first glyph, 7 = F0 10 20 40 40, read from the machine's memory.
 	_, right, _ := strings.Cut(svg, "fill='#B08D57' shape-rendering='crispEdges'><path d='")
 	println("hash glyph 7:", strings.HasPrefix(right, "M0 0h4v1h-4zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM"))
-	println("caption:", strings.Contains(home, "frame `"+fh[:12]+"`"), strings.Contains(home, "1 move, last tx at height"),
+	println("caption:", strings.Contains(home, "frame `"+fh[:12]+"`"), strings.Contains(home, "1 move in, last tx at height"), strings.Contains(home, "# Crowdpad\n\nA CHIP-8 computer inside a Gno realm. Fork anyone"),
 		strings.Index(home, "computed this. There is no server.") < strings.Index(home, "## The exhibit"))
 	println("how:", strings.Count(home, "<gno-columns-sep>"), strings.Contains(home, "</gno-columns>"))
 	println("share:", strings.Contains(home, "> Crowdpad: Maze Walker, machine "+ex+" at 1 move (frame "+fh[:12]+"). Every frame was computed on-chain. Fork this position and keep playing: "),
@@ -78,7 +78,7 @@ func main(cur realm) {
 // frame: 7aef28cab7fa7206
 // svg: true true true true
 // hash glyph 7: true
-// caption: true true true
+// caption: true true true true
 // how: 2 true
 // share: true true
 // machine page share: true

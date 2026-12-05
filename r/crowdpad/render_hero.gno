@@ -59,7 +59,7 @@ func monitorSVG(m *chip8.Machine, prev [chip8.Height]uint64, h int64) string {
 	var b strings.Builder
 	b.WriteString("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 42' width='770' height='462'>")
 	b.WriteString("<defs><filter id='g' x='-20%' y='-40%' width='140%' height='180%'><feGaussianBlur stdDeviation='.8'/></filter><filter id='l' x='-200%' y='-200%' width='500%' height='500%'><feGaussianBlur stdDeviation='.5'/></filter>")
-	b.WriteString("<pattern id='s' width='64' height='1' patternUnits='userSpaceOnUse'><rect y='.82' width='64' height='.18' fill='#000' fill-opacity='.28'/></pattern>")
+	b.WriteString("<pattern id='s' width='64' height='1' patternUnits='userSpaceOnUse'><rect y='.82' width='64' height='.18' fill='#000' fill-opacity='.1'/></pattern>")
 	b.WriteString("<radialGradient id='v' r='.75'><stop offset='.55' stop-opacity='0'/><stop offset='1' stop-opacity='.5'/></radialGradient>")
 	b.WriteString("<path id='p' d='" + pb + "'/><path id='d' d='" + pd + "'/></defs>")
 	// bezel and screen recess
@@ -167,7 +167,7 @@ func shareLine(bx *Box, m *chip8.Machine) string {
 func writeHero(b *strings.Builder) {
 	bx, isExhibit := heroBox()
 	if bx == nil {
-		b.WriteString(computedBy() + " A CHIP-8 computer runs inside this Gno realm: every keypress is a transaction, the chain runs its cycles, and this page draws the screen from state.\n\n")
+		b.WriteString(computedBy() + " Every keypress is a transaction: the chain runs the CHIP-8 cycles and this page draws the screen from state.\n\n")
 		return
 	}
 	m := bx.machine()
@@ -178,17 +178,17 @@ func writeHero(b *strings.Builder) {
 	}
 	b.WriteString("![" + what + ", machine " + bx.ID + ": " + sanitize.InlineText(r.Name) + ", frame " + m.FrameHash()[:12] +
 		"](data:image/svg+xml;base64," + b64(monitorSVG(m, bx.prevFB(), bx.LastTx)) + ")\n\n")
-	b.WriteString(computedBy() + " This is " + what + ", machine [" + bx.ID + "](" + link("m/"+bx.ID) + ") running " + romName(r) +
-		", as it stands in the realm's state: " + plural(bx.Moves, "move") + ", last tx at height " + strconv.FormatInt(bx.LastTx, 10) +
-		", frame `" + m.FrameHash()[:12] + "`, " + stateWord(bx, m) + ".\n\n")
+	b.WriteString(computedBy() + " `Render()` only draws the frame from state; this page is gnoweb showing it, with no backend of ours. " +
+		"This is " + what + ", machine [" + bx.ID + "](" + link("m/"+bx.ID) + ") running " + romName(r) + ", " + plural(bx.Moves, "move") +
+		" in, last tx at height " + strconv.FormatInt(bx.LastTx, 10) + ", frame `" + m.FrameHash()[:12] + "`.\n\n")
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		`<gno-button href="` + link("m/"+bx.ID) + `" label="Open machine ` + bx.ID + `" variant="outline" />` + "\n\n")
-	b.WriteString("*White-hot pixels: drawn by the last tx · amber: unchanged · hollow: erased by it. The digits on the bezel (that tx's height, the frame hash) are drawn with the font sprites in the machine's own memory at 0x050.*\n\n")
+	b.WriteString("*White-hot: drawn by the last tx · amber: kept · hollow: erased · bezel: its height and frame hash, in the machine's own font (0x050).*\n\n")
 }
 
 // writeHow is the three-step strip under the hero.
 func writeHow(b *strings.Builder) {
 	b.WriteString("<gno-columns>\n\n**1 · Press.** A key is a link to a transaction: `Press(id, key, cycles)`.\n\n<gno-columns-sep>\n\n")
-	b.WriteString("**2 · The chain runs it.** The GnoVM executes " + strconv.Itoa(defaultCycles) + " CHIP-8 cycles of `p/chip8` (35 opcodes, 4 KB RAM) and stores the new machine.\n\n<gno-columns-sep>\n\n")
-	b.WriteString("**3 · `Render()` draws it.** This page is the realm's `Render()`: each screen is an SVG built from the framebuffer in state. No server, no indexer.\n\n</gno-columns>\n\n")
+	b.WriteString("**2 · The chain runs it.** The GnoVM runs up to " + strconv.Itoa(defaultCycles) + " CHIP-8 cycles of `p/chip8` (35 opcodes, 4 KB RAM) per press and stores the new machine.\n\n<gno-columns-sep>\n\n")
+	b.WriteString("**3 · `Render()` draws it.** This page is the realm's `Render()`: each screen is an SVG built from the framebuffer in state. No backend of ours, no indexer.\n\n</gno-columns>\n\n")
 }

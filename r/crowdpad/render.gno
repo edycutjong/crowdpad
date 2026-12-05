@@ -47,6 +47,7 @@ func Render(path string) string {
 func renderHome(query string) string {
 	var b strings.Builder
 	b.WriteString("# Crowdpad\n\n")
+	b.WriteString("A CHIP-8 computer inside a Gno realm. Fork anyone's game and keep playing from where they stopped.\n\n")
 	writeHero(&b)
 	writeHow(&b)
 
@@ -141,7 +142,7 @@ func renderMachine(id, query string) string {
 	b.WriteString("# Crowdpad · machine " + bx.ID + " · " + romName(r) + "\n\n")
 	b.WriteString(screen(bx, m, "machine "+bx.ID) + "\n\n")
 	b.WriteString(statusLine(bx, m) + "\n\n")
-	b.WriteString("Frame `" + m.FrameHash()[:16] + "` · bright = drawn by the last tx, amber = unchanged, hollow = erased by it. On the bezel: that tx's height and the frame hash, drawn with the font sprites in this machine's memory at 0x050.\n\n")
+	b.WriteString("Frame `" + m.FrameHash()[:16] + "` · bright = drawn by the last tx, amber = unchanged, hollow = erased by it. Bezel: that tx's height and the frame hash, in this machine's own font (0x050).\n\n")
 
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n")
