@@ -150,7 +150,7 @@ func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
 	crowdpad.Hide(cross(cur), maze, true)
 	println("hide them, the next one shows:", wall())
-	println("wall fork warning:", strings.Contains(crowdpad.Render(""), "**Signing with gnokey?** A Fork button opens gnoweb's call page"))
+	println("wall fork warning:", strings.Count(crowdpad.Render(""), "**Signing with gnokey?**") == 1)
 	crowdpad.Hide(cross(cur), maze, false)
 }
 

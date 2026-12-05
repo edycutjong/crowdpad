@@ -124,16 +124,18 @@ func fontPath(m *chip8.Machine, s string) string {
 }
 
 // computedBy is the hero's claim. On the local dev chain (gnodev, one node)
-// it does not say "validators".
+// it does not say "validators". gnoweb is a server, so the claim is about ours:
+// no server of ours, no off-chain emulator.
 func computedBy() string {
 	if runtime.ChainID() == "dev" {
-		return "**A gnodev chain computed this. There is no server.**"
+		return "**A gnodev chain computed this. No server of ours, no off-chain emulator.**"
 	}
-	return "**Validators computed this. There is no server.**"
+	return "**Validators computed this. No server of ours, no off-chain emulator.**"
 }
 
-// webBase is the gnoweb origin of this chain, for share lines ("" if unknown:
-// the line then carries the path only).
+// webBase is the gnoweb origin of this chain, for share lines ("" on any other
+// chain id, e.g. after a testnet reset or on mainnet: the line then carries the
+// path only, never a localhost link).
 func webBase() string {
 	switch runtime.ChainID() {
 	case "onyx-1":
@@ -181,7 +183,11 @@ func writeHero(b *strings.Builder) {
 	b.WriteString(computedBy() + " `Render()` only draws the frame from state; this page is gnoweb showing it, with no backend of ours. " +
 		"This is " + what + ", machine [" + bx.ID + "](" + link("m/"+bx.ID) + ") running " + romName(r) + ", " + plural(bx.Moves, "move") +
 		" in, last tx at height " + strconv.FormatInt(bx.LastTx, 10) + ", frame `" + m.FrameHash()[:12] + "`.\n\n")
-	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
+	try := ""
+	if k := freeKey(bx, m, r); k >= 0 { // a visitor without a wallet can still make a move, as a free preview
+		try = `<gno-button href="` + link("m/"+bx.ID+"?preview="+strconv.Itoa(k)) + `" label="Try key ` + hexDigit(k) + keyLabel(r, k) + ` free, no wallet" variant="outline" /> `
+	}
+	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` + try +
 		`<gno-button href="` + link("m/"+bx.ID) + `" label="Open machine ` + bx.ID + `" variant="outline" />` + "\n\n")
 	b.WriteString("*White-hot: drawn by the last tx · amber: kept · hollow: erased · bezel: its height and frame hash, in the machine's own font (0x050).*\n\n")
 }
@@ -189,6 +195,41 @@ func writeHero(b *strings.Builder) {
 // writeHow is the three-step strip under the hero.
 func writeHow(b *strings.Builder) {
 	b.WriteString("<gno-columns>\n\n**1 · Press.** A key is a link to a transaction: `Press(id, key, cycles)`.\n\n<gno-columns-sep>\n\n")
-	b.WriteString("**2 · The chain runs it.** The GnoVM runs " + strconv.Itoa(defaultCycles) + " CHIP-8 cycles of `p/chip8` (35 opcodes, 4 KB RAM) per keypress by default (a custom press on your own machine: up to " + group(maxCycles) + "; the shared arcade: at most " + strconv.Itoa(defaultCycles) + ") and stores the new machine.\n\n<gno-columns-sep>\n\n")
+	b.WriteString("**2 · The chain runs it.** The GnoVM runs " + strconv.Itoa(defaultCycles) + " CHIP-8 cycles of `p/chip8` (all 35 opcodes decoded, 4 KB RAM) per keypress by default (a custom press on your own machine: up to " + group(maxCycles) + "; the shared arcade: at most " + strconv.Itoa(defaultCycles) + ") and stores the new machine.\n\n<gno-columns-sep>\n\n")
 	b.WriteString("**3 · `Render()` draws it.** This page is the realm's `Render()`: each screen is an SVG built from the framebuffer in state. No backend of ours, no indexer.\n\n</gno-columns>\n\n")
+}
+
+// freeKey is the first key in the ROM's key map (or 5, 2, 4, 6, 8 without one;
+// at most 4 tried) whose preview changes the frame, or -1: the hero's "try a
+// key free" button links to that preview, so the first free move a visitor
+// makes visibly does something. Each try is one DefaultCycles press on a copy
+// of the machine, inside Render; nothing is written.
+func freeKey(bx *Box, m *chip8.Machine, r *Rom) int {
+	if stopped(m) {
+		return -1
+	}
+	var cand []int
+	if r != nil && r.KeyMap != "" {
+		for _, f := range strings.Fields(r.KeyMap) {
+			key, _, _ := strings.Cut(f, ":")
+			if k := hexKey(key); k >= 0 {
+				cand = append(cand, k)
+			}
+		}
+	}
+	if len(cand) == 0 {
+		cand = []int{5, 2, 4, 6, 8}
+	}
+	now := m.FrameHash()
+	for i, k := range cand {
+		if i == 4 {
+			break
+		}
+		p := bx.machine()
+		p.Press(uint8(k), defaultCycles)
+		if p.FrameHash() != now {
+			return k
+		}
+	}
+	return -1
 }

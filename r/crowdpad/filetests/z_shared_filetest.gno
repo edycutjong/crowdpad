@@ -96,10 +96,14 @@ func main(cur realm) {
 	testing.SkipHeights(2)
 	println(fails(func() { crowdpad.Press(cross(cur), sh, 4, 100) }))
 
-	// While it is stopped, the home block and the machine page put the Reset warning beside the Reset button.
-	_, stoppedBlock, _ := strings.Cut(crowdpad.Render(""), "## The shared arcade")
-	stoppedHome := strings.Contains(stoppedBlock, "**Signing with gnokey?** Reset opens gnoweb's call page")
-	stoppedPage := strings.Contains(crowdpad.Render("m/"+sh), "(anyone can). **Signing with gnokey?** Reset opens gnoweb's call page")
+	// The fee warning is printed once per page, before the first button it covers, with the Reset pair.
+	warnBefore := func(p, button string) bool {
+		w := strings.Index(p, "**Signing with gnokey?**")
+		return strings.Count(p, "**Signing with gnokey?**") == 1 && w > 0 && w < strings.Index(p, button) &&
+			strings.Contains(p, "New, Fork and Reset: `-gas-wanted 70000000 -gas-fee 84000ugnot")
+	}
+	stoppedHome := warnBefore(crowdpad.Render(""), "func=Reset")
+	stoppedPage := warnBefore(crowdpad.Render("m/"+sh), "func=Reset")
 	// Anyone resets a stopped shared arcade, only to its own ROM.
 	testing.SetRealm(testing.NewUserRealm(bob))
 	println(fails(func() { crowdpad.Reset(cross(cur), sh, loop) }))
@@ -229,13 +233,10 @@ func main(cur realm) {
 	crowdpad.Hide(cross(cur), loop, true)
 	hp := crowdpad.Render("")
 	println("hidden shared ROM:", strings.Contains(hp, "The admin hid its ROM: it waits for a new `SetShared`"), !strings.Contains(hp, "func=Press"))
-	// The home page's shared keypad carries the fee warning above its keys; the New row says what a call link charges.
+	// The home page's one fee warning comes before the shared keypad and says what a call link charges.
 	crowdpad.Hide(cross(cur), loop, false)
 	hf := crowdpad.Render("")
-	_, block, _ := strings.Cut(hf, "## The shared arcade")
-	block, _, _ = strings.Cut(block, "\n## ")
-	fee := strings.Index(block, "**Signing with gnokey?**")
-	println("home keypad fee line:", fee >= 0, fee < strings.Index(block, "func=Press"), strings.Contains(hf, "The button opens gnoweb's call page, whose printed command pays a fee of 1 GNOT"))
+	println("home keypad fee line:", warnBefore(hf, "func=Press"), strings.Contains(hf, "the command it prints pays a fee of 1 GNOT"))
 	println("stopped arcade reset warning:", stoppedHome, stoppedPage)
 }
 
@@ -289,5 +290,5 @@ func main(cur realm) {
 // hidden exhibit ROM: true true
 // crowdpad: only the admin can call SetExhibit
 // hidden shared ROM: true true
-// home keypad fee line: true true true
+// home keypad fee line: true true
 // stopped arcade reset warning: true true

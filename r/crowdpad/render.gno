@@ -51,13 +51,15 @@ func renderHome(query string) string {
 	writeHero(&b)
 	writeHow(&b)
 
-	writeExhibit(&b)
-	writeSharedBlock(&b)
+	warned := false // the gnokey fee warning goes once per page, at the first section with a button
+	writeExhibit(&b, &warned)
+	writeSharedBlock(&b, &warned)
 
-	writeWall(&b)
+	writeWall(&b, &warned)
 
 	b.WriteString("## Start your own machine\n\n")
 	b.WriteString("Pick a ROM. `New` creates a machine you own and boots it to its first frame. " + costLine() + "\n\n")
+	warnOnce(&b, &warned)
 	n := 0
 	listed.IterateByOffset(0, 8, func(_ string, v any) bool {
 		r := v.(*Rom)
@@ -92,7 +94,7 @@ func renderGallery(b *strings.Builder, query string) {
 	if total == 0 {
 		b.WriteString("Empty.\n\n")
 	} else {
-		b.WriteString("| ROM | Author | Licence | Profile | Size | Plays |\n|---|---|---|---|--:|--:|\n")
+		b.WriteString("| ROM | Author | Licence | Profile | Size | Started |\n|---|---|---|---|--:|--:|\n")
 		listed.IterateByOffset((page-1)*galleryPageSize, galleryPageSize, func(_ string, v any) bool {
 			r := v.(*Rom)
 			b.WriteString("| [" + sanitize.TableCell(r.Name) + "](" + link("rom/"+r.ID) + ") | " +
@@ -145,7 +147,7 @@ func renderMachine(id, query string) string {
 	b.WriteString("Frame `" + m.FrameHash()[:16] + "` · bright = drawn by the last tx, amber = unchanged, hollow = erased by it. Bezel: that tx's height and the frame hash, in this machine's own font (0x050).\n\n")
 
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
-		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n")
+		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n" + signBox() + "\n\n")
 	if m.State == chip8.Halted && m.V[0] == 1 {
 		b.WriteString("Share this finish (triple-click the quote to select it):\n\n" + shareLine(bx, m))
 	} else {
@@ -155,6 +157,24 @@ func renderMachine(id, query string) string {
 	writePreview(&b, bx, m, query)
 
 	sh := isShared(bx)
+	if bx.ID == exhibit && !sh {
+		// The exhibit stays put so everyone forks the same position; only the admin's scripts advance it, so a keypad,
+		// Run, Reset or custom press here would revert for every visitor.
+		b.WriteString("### Fork-only\n\n")
+		b.WriteString("This is the exhibit: it stays at this position so everyone forks the same one, and only the admin can advance it. " +
+			"Fork it above and press on your fork, or try keys for free with the preview above.\n\n")
+		if stopped(m) {
+			b.WriteString("It is **" + stateWord(bx, m) + "**. " + finishLine(bx, m) + "\n\n")
+		}
+		writeRegisters(&b, m)
+		writeNext(&b, m)
+		b.WriteString("Owner " + short(bx.Owner) + " (the admin) · " + plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork"))
+		if r != nil {
+			b.WriteString(" · ROM [" + sanitize.InlineText(r.Name) + "](" + link("rom/"+r.ID) + "), " + sanitize.InlineText(r.Licence))
+		}
+		b.WriteString("\n\n---\n\n" + footer())
+		return b.String()
+	}
 	if sh {
 		b.WriteString("### Shared arcade: anyone can press\n\n")
 		b.WriteString(sharedRules() + "\n\n")
@@ -166,10 +186,10 @@ func renderMachine(id, query string) string {
 		// No keypad, Run or custom press here: each would revert (mustRunning, mustSharedPress).
 		b.WriteString("This machine is **" + stateWord(bx, m) + "**. " + finishLine(bx, m))
 		if sh {
-			b.WriteString("Keys do nothing until someone resets it (anyone can). " + resetNote() + "\n\n")
+			b.WriteString("Keys do nothing until someone resets it (anyone can).\n\n")
 			b.WriteString(`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset the arcade" variant="outline caution" />` + "\n\n")
 		} else {
-			b.WriteString("Keys do nothing until its owner resets it. " + resetNote() + "\n\n")
+			b.WriteString("Keys do nothing until its owner resets it.\n\n")
 			b.WriteString(`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
 		}
 	} else {
@@ -184,7 +204,6 @@ func renderMachine(id, query string) string {
 				strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
 			b.WriteString(`<gno-button href="` + tx("Run", "id", bx.ID, "cycles", strconv.Itoa(defaultCycles)) + `" label="Run ▸" variant="outline" /> ` +
 				`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
-			b.WriteString("Run uses the keys' flags above. " + resetNote() + "\n\n")
 		}
 		b.WriteString("<gno-frame>\n\n#### Custom press\n\n")
 		b.WriteString("<gno-form exec=\"Press\">\n")
@@ -204,7 +223,8 @@ func renderMachine(id, query string) string {
 		desc := "Cycles in this batch (1-" + strconv.Itoa(capCycles) + ")"
 		if capCycles > defaultCycles {
 			desc += ". The recommended -gas-wanted " + pressGasWanted + " covers " + strconv.Itoa(defaultCycles) +
-				" cycles; a larger batch needs up to " + group(gasIntercept) + " + cycles x " + group(gasMaxPerFuel) + " gas (see the gas page)"
+				" cycles; a larger batch needs up to " + group(gasIntercept) + " + cycles x " + group(gasMaxPerFuel) + " gas, so " +
+				strconv.Itoa(capCycles) + " cycles can need " + group(gasIntercept+capCycles*gasMaxPerFuel) + ", more than the 1,000,000,000 gnoweb's printed command asks for (see the gas page)"
 		}
 		b.WriteString("  <gno-input name=\"cycles\" value=\"" + strconv.Itoa(defaultCycles) + "\" description=\"" + desc + "\" />\n")
 		b.WriteString("</gno-form>\n\n")
@@ -250,10 +270,9 @@ func writeForkOver(b *strings.Builder, bx *Box) {
 	b.WriteString("</gno-form>\n\n</gno-frame>\n\n")
 }
 
-// writeKeypad prints the fee warning and the 16 Press buttons; every keypad
-// (machine page, shared arcade on the home page) goes through it.
+// writeKeypad prints the 16 Press buttons; every keypad (machine page, shared
+// arcade on the home page) goes through it. The fee warning is signBox, once per page.
 func writeKeypad(b *strings.Builder, bx *Box, r *Rom) {
-	b.WriteString(feeLine() + "\n\n")
 	for i, row := range keypadRows {
 		b.WriteString("|")
 		for _, k := range row {
@@ -344,12 +363,12 @@ func renderRom(id, query string) string {
 	b.WriteString("| Size | " + strconv.Itoa(len(r.Bytes)) + " bytes |\n")
 	b.WriteString("| SHA-256 | `" + r.Hash + "` |\n")
 	b.WriteString("| Uploaded | by " + short(r.Uploader) + " at height " + strconv.FormatInt(r.Height, 10) + " |\n")
-	b.WriteString("| Plays | " + strconv.Itoa(r.Plays) + " |\n")
+	b.WriteString("| Started | " + strconv.Itoa(r.Plays) + " machines with New (forks and the arcade not counted) |\n")
 	b.WriteString("| Status | " + state + " |\n\n")
 	switch {
 	case r.Hidden:
 	case r.Reviewed:
-		b.WriteString(`<gno-button href="` + tx("New", "romID", r.ID) + `" label="New machine from this ROM" /> ` + depositNote() + "\n\n")
+		b.WriteString(`<gno-button href="` + tx("New", "romID", r.ID) + `" label="New machine from this ROM" /> ` + depositNote() + "\n\n" + signBox() + "\n\n")
 	default:
 		b.WriteString("Unreviewed: only its uploader can start a machine from it until the admin reviews it.\n\n")
 	}
@@ -492,32 +511,32 @@ func costLine() string {
 	return depositNote() + " No funds? Get testnet GNOT at the [faucet](" + faucetURL + ")."
 }
 
-// depositNote sits beside every New and Fork button: the storage deposit and
-// the fee warning with the New/Fork/Reset gas pair.
+// depositNote sits beside every New and Fork button: the measured storage deposit.
 func depositNote() string {
-	return "Storage deposit (paid on top of the fee): at most " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT + " GNOT for Fork (measured). " +
-		signWarn("The button", newGasWanted, newGasFee, machineMaxDeposit)
+	return "Storage deposit (paid on top of the fee): at most " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT + " GNOT for Fork (the largest measured deposit plus 5 %)."
 }
 
-// signWarn: every button here opens gnoweb's call page, whose printed gnokey
+// signBox is the one fee warning per page (it used to sit beside every
+// button). Every button here opens gnoweb's call page, whose printed gnokey
 // command pays a fee of 1 GNOT (gnoweb's constant), charged in full whatever
-// the tx uses; wanted/fee/deposit are the measured flags for THIS action.
-func signWarn(what, wanted, fee, deposit string) string {
-	return "**Signing with gnokey?** " + what + " opens gnoweb's call page, whose printed command pays a fee of 1 GNOT (`-gas-fee 1000000ugnot`, charged in full). " +
-		"Use `-gas-wanted " + wanted + " -gas-fee " + fee + "ugnot -max-deposit " + deposit + "ugnot` instead ([gas](" + link("gas") + "))."
+// the tx uses; these are the measured flags. Reset reboots and stores the
+// machine like New, so it takes the New pair; Run takes the press pair.
+func signBox() string {
+	return "**Signing with gnokey?** Every button on this page opens gnoweb's call page, and the command it prints pays a fee of 1 GNOT (`-gas-fee 1000000ugnot`, charged in full). " +
+		"Use the measured flags instead. Keys and Run: `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " + pressMaxDeposit + "ugnot`. " +
+		"New, Fork and Reset: `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee + "ugnot -max-deposit " + machineMaxDeposit + "ugnot` ([gas](" + link("gas") + "))."
 }
 
-// feeLine is the fee warning above a keypad (gasNote has the details): the
-// press pair covers a press or Run of DefaultCycles.
-func feeLine() string { return signWarn("Each key", pressGasWanted, pressGasFee, pressMaxDeposit) }
-
-// resetNote is the fee warning beside a Reset button (Reset reboots and stores the machine, like New).
-func resetNote() string { return signWarn("Reset", newGasWanted, newGasFee, machineMaxDeposit) }
+// warnOnce writes signBox the first time a home-page section with a button asks for it.
+func warnOnce(b *strings.Builder, warned *bool) {
+	if !*warned {
+		b.WriteString(signBox() + "\n\n")
+		*warned = true
+	}
+}
 
 func gasNote(id string) string {
-	return "A keypad link opens gnoweb's call page. The gnokey command it prints asks for `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`, " +
-		"and the chain charges the `-gas-fee` you set in full, not the gas a tx uses: as printed, every press costs 1 GNOT. " +
-		"A press needs far less: the seed ROMs used " + typicalPressGas + " gas, and the costliest ROM measured " + worstPressGas + " at the default batch. " +
+	return "A press needs far less than gnoweb's printed `-gas-wanted 1_000_000_000`: the seed ROMs used " + typicalPressGas + " gas, and the costliest ROM measured " + worstPressGas + " at the default batch. " +
 		"No new frame after a confirmed tx? Check the tx result: an out-of-gas tx reverts and the fee is still charged.\n\n" +
 		"```\ngnokey maketx call \\\n  -pkgpath " + self + " \\\n  -func Press -args " + id + " -args 5 -args " + strconv.Itoa(defaultCycles) + " \\\n" +
 		"  -gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot \\\n  -max-deposit " + pressMaxDeposit + "ugnot \\\n" +
@@ -597,7 +616,10 @@ func rpcHint() string {
 	if runtime.ChainID() == "onyx-1" {
 		return "https://rpc.onyx.testnets.gno.land:443"
 	}
-	return "tcp://127.0.0.1:26657"
+	if runtime.ChainID() == "dev" {
+		return "tcp://127.0.0.1:26657"
+	}
+	return "<RPC of chain " + runtime.ChainID() + ">" // an unknown chain id never prints a localhost RPC
 }
 
 // tx is a gnoweb transaction link ($help page prefilled) to fn in this realm.

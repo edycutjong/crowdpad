@@ -36,7 +36,7 @@ func hero(page, alt string) string {
 func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
 	home := crowdpad.Render("")
-	println("empty:", strings.Contains(home, "computed this. There is no server."), strings.Contains(home, "data:image"))
+	println("empty:", strings.Contains(home, "computed this. No server of ours, no off-chain emulator."), strings.Contains(home, "data:image"))
 
 	maze := crowdpad.Upload(cross(cur), "Maze Walker", "the Crowdpad authors", "CC0-1.0", "vip", "2:▲ 4:◀ 6:▶ 8:▼", mazeHex)
 	waiter := crowdpad.Upload(cross(cur), "Waiter", "team", "CC0-1.0", "vip", "", "f00a1200")
@@ -56,9 +56,9 @@ func main(cur realm) {
 	_, right, _ := strings.Cut(svg, "fill='#B08D57' shape-rendering='crispEdges'><path d='")
 	println("hash glyph 7:", strings.HasPrefix(right, "M0 0h4v1h-4zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM"))
 	println("caption:", strings.Contains(home, "frame `"+fh[:12]+"`"), strings.Contains(home, "1 move in, last tx at height"), strings.Contains(home, "# Crowdpad\n\nA CHIP-8 computer inside a Gno realm. Fork anyone"),
-		strings.Index(home, "computed this. There is no server.") < strings.Index(home, "## The exhibit"))
+		strings.Index(home, "computed this. No server of ours, no off-chain emulator.") < strings.Index(home, "## The exhibit"))
 	println("how:", strings.Count(home, "<gno-columns-sep>"), strings.Contains(home, "</gno-columns>"),
-		strings.Contains(home, "runs 300 CHIP-8 cycles of `p/chip8` (35 opcodes, 4 KB RAM) per keypress by default (a custom press on your own machine: up to 11,090; the shared arcade: at most 300)"))
+		strings.Contains(home, "runs 300 CHIP-8 cycles of `p/chip8` (all 35 opcodes decoded, 4 KB RAM) per keypress by default (a custom press on your own machine: up to 11,090; the shared arcade: at most 300)"))
 	println("share:", strings.Contains(home, "> Crowdpad: Maze Walker, machine "+ex+" at 1 move (frame "+fh[:12]+"). Every frame was computed on-chain. Fork this position and keep playing: "),
 		strings.Contains(home, "/r/nym-crowdpad001/crowdpad/v1:m/"+ex+"\n"))
 	println("machine page share:", strings.Contains(crowdpad.Render("m/"+ex), "Share this position (triple-click the quote to select it):\n\n> Crowdpad: Maze Walker, machine "+ex+" at 1 move"))

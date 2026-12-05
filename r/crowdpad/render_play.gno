@@ -42,7 +42,7 @@ func finishLine(bx *Box, m *chip8.Machine) string {
 // writeExhibit follows the hero: the exhibit's rules, its share line and the
 // board of the ROM it runs (the hero above already shows its frame, with the
 // afterglow of its last move, and the Fork button).
-func writeExhibit(b *strings.Builder) {
+func writeExhibit(b *strings.Builder, warned *bool) {
 	if exhibit == "" {
 		return
 	}
@@ -64,12 +64,13 @@ func writeExhibit(b *strings.Builder) {
 		b.WriteString("The keypad below is the shared arcade. ")
 	}
 	b.WriteString(depositNote() + "\n\n")
+	warnOnce(b, warned)
 	b.WriteString("Share this position (triple-click the quote to select it):\n\n" + shareLine(bx, m))
 	writeBoard(b, r, 3)
 }
 
 // writeSharedBlock is the shared arcade on the home page: screen, status, keypad.
-func writeSharedBlock(b *strings.Builder) {
+func writeSharedBlock(b *strings.Builder, warned *bool) {
 	if shared == "" {
 		return
 	}
@@ -88,8 +89,9 @@ func writeSharedBlock(b *strings.Builder) {
 	b.WriteString(screen(bx, m, "shared arcade") + "\n\n")
 	b.WriteString(statusLine(bx, m) + "\n\n")
 	b.WriteString(sharedRules() + " [Open it](" + link("m/"+bx.ID) + ").\n\n")
+	warnOnce(b, warned)
 	if stopped(m) {
-		b.WriteString("It is **" + stateWord(bx, m) + "**. " + finishLine(bx, m) + resetNote() + "\n\n" +
+		b.WriteString("It is **" + stateWord(bx, m) + "**. " + finishLine(bx, m) + "\n\n" +
 			`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset the arcade" variant="outline caution" />` + "\n\n")
 		return
 	}
@@ -157,7 +159,7 @@ func b64(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) 
 // machine enters the list and again here, after a Hide). A machine touched
 // while its ROM was unreviewed joins the wall on its first touch after review. Each has a thumbnail, its
 // ROM, moves, forks and a Fork button.
-func writeWall(b *strings.Builder) {
+func writeWall(b *strings.Builder, warned *bool) {
 	var shown []*Box
 	for _, id := range recent {
 		v := machines.Get(key(id))
@@ -187,7 +189,7 @@ func writeWall(b *strings.Builder) {
 		forks += ` <gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork" /> |`
 	}
 	b.WriteString("|" + heads + "\n|" + rule + "\n|" + info + "\n|" + forks + "\n\n")
-	b.WriteString(signWarn("A Fork button", newGasWanted, newGasFee, machineMaxDeposit) + "\n\n")
+	warnOnce(b, warned)
 }
 
 // writePreview is the free read-only key preview (A25): a preview keypad of
@@ -270,7 +272,11 @@ func writePreview(b *strings.Builder, bx *Box, m *chip8.Machine, query string) {
 		if done > 1 {
 			after = "after the presses"
 		}
-		b.WriteString("Frame `" + p.FrameHash()[:16] + "` " + after + ", `" + m.FrameHash()[:16] + "` now. Each key is its own transaction on the keypad below (or fork first).\n\n")
+		next := "Each key is its own transaction on the keypad below (or fork first)."
+		if bx.ID == exhibit {
+			next = "Fork this position and press the same key on your fork: the committed frame will have this hash."
+		}
+		b.WriteString("Frame `" + p.FrameHash()[:16] + "` " + after + ", `" + m.FrameHash()[:16] + "` now. " + next + "\n\n")
 	}
 }
 
