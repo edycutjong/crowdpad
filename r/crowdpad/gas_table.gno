@@ -8,7 +8,8 @@ type gasClass struct {
 }
 
 // gasClasses: p1a/gas-vm.tsv, costliest first.
-var gasClasses = []gasClass{
+func gasClasses() []gasClass {
+	return []gasClass{
 	{"DXYN_15_octo_wrap", 131563},
 	{"FX65_X15", 69953},
 	{"FX55_X15", 69680},
@@ -42,6 +43,7 @@ var gasClasses = []gasClass{
 	{"3XNN", 17457},
 	{"00E0", 17112},
 	{"DXYN_15_vip", 10167},
+	}
 }
 
 type gasRow struct {
@@ -50,40 +52,70 @@ type gasRow struct {
 	Extra string
 }
 
-var gasLadder = []gasRow{ // worst-case pure-draw ROM, Run n cycles (dev5 receipts)
-	{"Run 10 cycles", 11098499, ""},
-	{"Run 100 cycles", 22983625, ""},
-	{"Run 300 cycles", 49755036, ""},
-	{"Run 340 cycles", 55247281, ""},
-	{"Run 700 cycles", 103527796, ""},
+func gasLadder() []gasRow { // worst-case pure-draw ROM, Run n cycles (same run)
+	return []gasRow{
+	{"Run 10 cycles", 12302292, ""},
+	{"Run 100 cycles", 24187418, ""},
+	{"Run 300 cycles", 50958829, ""},
+	{"Run 340 cycles", 56451074, ""},
+	{"Run 700 cycles", 104731589, ""},
+	}
 }
 
-var gasTypical = []gasRow{ // the seed ROMs, DefaultCycles per tx (dev5 receipts)
-	{"Press, title card, key 5, 300 cycles", 11750033, ""},
-	{"Press, title card, key C, 300 cycles", 11756978, ""},
-	{"Run, title card, 300 cycles", 9343493, ""},
-	{"Press, Maze Walker, key 8, 300 cycles", 10102434, ""},
-	{"Press, Maze Walker, key 2, 300 cycles", 9550874, ""},
-	{"Press, Maze Walker, key 4, 300 cycles", 12491646, ""},
-	{"Press, Maze Walker, key 6, 300 cycles", 13395943, ""},
+func gasTypical() []gasRow { // the seed ROMs, DefaultCycles per tx (same run)
+	return []gasRow{
+	{"Press, title card, key 5, 300 cycles", 12935315, ""},
+	{"Press, title card, key C, 300 cycles", 12942260, ""},
+	{"Run, title card, 300 cycles", 10527723, ""},
+	{"Press, Maze Walker, key 8, 300 cycles", 11277919, ""},
+	{"Press, Maze Walker, key 2, 300 cycles", 10726359, ""},
+	{"Press, Maze Walker, key 4, 300 cycles", 13667131, ""},
+	{"Press, Maze Walker, key 6, 300 cycles", 14571499, ""},
+	}
 }
 
-var gasTx = []gasRow{ // creating and copying machines (dev5 receipts)
-	{"New (Maze Walker)", 15218615, "8,820 bytes stored"},
-	{"New (Crowdpad Title)", 12422332, "8,380 bytes stored"},
-	{"New (pure-draw ROM, the worst boot)", 51408822, "8,384 bytes stored"},
-	{"Fork (a new address's first machine)", 11181581, "11,334 bytes stored"},
+func gasTx() []gasRow { // creating and copying machines (same run)
+	return []gasRow{
+	{"New (Maze Walker)", 16008261, "9,319 bytes stored"},
+	{"New (Crowdpad Title)", 13313999, "8,403 bytes stored"},
+	{"New (pure-draw ROM, the worst boot)", 52319855, "8,409 bytes stored"},
+	{"Fork (a new address's first machine)", 12356007, "12,406 bytes stored"},
+	}
 }
 
+func gasShared() []gasRow { // the shared arcade and the score-writing press (P1d rehearsal, same run)
+	return []gasRow{
+	{"Press on the shared arcade, worst-case ROM, 300 cycles", 52792523, ""},
+	{"Press on the shared arcade, Maze Walker (a new address)", 16760098, "574 bytes stored"},
+	{"Press on the shared arcade, Maze Walker (another new address)", 17363772, "2,049 bytes stored"},
+	{"The finishing Press (writes the score)", 15003066, "2,490 bytes stored"},
+	}
+}
+
+// Printed on the pages (render.gno, gas.gno), all derived from the receipts with the margins below.
 const (
-	gasMaxPerFuel    = 134432 // constants.txt max_gas_per_fuel: slope of Run 340 -> 700 on the pure-draw ROM (dev1)
-	gasIntercept     = 9392229 // constants.txt intercept
-	gasCallOverhead  = 7629468 // hide-drawwall receipt: a realm call with no machine in it
-	gasPressOne      = 9398724 // press-cycles-1 receipt: Press with cycles=1
-	gasFit300        = 49721829 // intercept + 300 * max_gas_per_fuel
-	gasDirect300     = 49755036 // run-drawwall-300 receipt, measured directly
-	gasDirectOver    = 33207 // direct minus fit at 300 cycles
-	gasWorstPressCap = 50000000 // design budget per Press or Run at DefaultCycles
+	newDepositGNOT = "0.93" // max New storage 9319 B x 100 ugnot
+	forkDepositGNOT = "1.24" // max Fork storage 12406 B x 100 ugnot
+	machineMaxDeposit = "1200000" // the 1.2 GNOT gate (A11); the generator fails if a measured New or Fork exceeds it
+	newGasWanted = "70000000" // max New/Fork gas 52319855 x 1.3, up to the next 10 M
+	newGasFee = "70000" // 1 ugnot per 1,000 gas
+	pressGasWanted = "60000000" // worst default press 52792523 x 1.1, up to the next 10 M
+	pressGasFee = "60000"
+	pressMaxDeposit = "400000" // max Press/Run storage 2490 B x 100 ugnot x 1.6, up to the next 100,000
+	typicalPressGas = "7.4-17.4M" // seed-ROM Press/Run at DefaultCycles, min-max
+	worstPressGas = "52.8M" // costliest ROM at DefaultCycles: max(Run 50958829, shared Press 52792523)
+	gasBudget = 53000000 // design budget per Press or Run at DefaultCycles
 )
 
-const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev1/constants.txt, evidence/realm/gnodev/dev5/receipts.tsv (raw tx output beside it)"
+const (
+	gasMaxPerFuel    = 134113 // constants.txt max_gas_per_fuel: slope of Run 340 -> 700 on the pure-draw ROM
+	gasSharedWorst   = 52792523 // shared-press-drawwall-300 receipt
+	gasIntercept     = 10852654 // constants.txt intercept
+	gasCallOverhead  = 8216179 // hide-drawwall receipt: a realm call with no machine in it
+	gasPressOne      = 10583992 // press-cycles-1 receipt: Press with cycles=1
+	gasFit300        = 51086554 // intercept + 300 * max_gas_per_fuel
+	gasDirect300     = 50958829 // run-drawwall-300 receipt, measured directly
+	gasDirectOver    = -127725 // direct minus fit at 300 cycles
+)
+
+const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev9/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them)"

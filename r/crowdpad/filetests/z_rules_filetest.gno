@@ -84,8 +84,8 @@ func main(cur realm) {
 	page = crowdpad.Render("m/" + f)
 	println(strings.Contains(page, "key 6"), strings.Contains(page, "forked from"), strings.Contains(page, "0 moves"))
 
-	// A machine's fork count is its distinct forkers: the same address forking it
-	// again (new machine, or over its own) counts once, and so does re-forking over the same machine.
+	// Only a fork into a NEW machine counts (it costs a deposit and one of the 4 slots); forking over your own
+	// machine, again and again, does not inflate the counter.
 	crowdpad.Fork(cross(cur), m, f)
 	crowdpad.Fork(cross(cur), m, f)
 	println(strings.Contains(crowdpad.Render("m/"+m), "1 fork "), strings.Contains(crowdpad.Render("m/"+m), "2 forks"))

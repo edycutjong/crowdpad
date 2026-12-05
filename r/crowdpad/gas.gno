@@ -44,7 +44,7 @@ func renderGas() string {
 	b.WriteString("GnoVM meter inside `gno test` (not a chain receipt): `(gas of 5,500 cycles − gas of 500 cycles) / 5,000`, so setup cancels. ")
 	b.WriteString("Costliest first. `DXYN` with the `vip` profile idles to the next frame (display wait), which costs fuel but almost no gas.\n\n")
 	b.WriteString("| Opcode class | Gas per cycle |\n|---|--:|\n")
-	for _, c := range gasClasses {
+	for _, c := range gasClasses() {
 		b.WriteString("| `" + c.Name + "` | " + group(c.PerFuel) + " |\n")
 	}
 	b.WriteString("\n")
@@ -52,17 +52,22 @@ func renderGas() string {
 	b.WriteString("## Ladders (chain receipts)\n\n")
 	b.WriteString("**Draw-heavy, the worst case**: a ROM that does nothing but 15-row wrapping draws, `Run` n cycles.\n\n")
 	b.WriteString("| Batch | Gas |\n|---|--:|\n")
-	for _, r := range gasLadder {
+	for _, r := range gasLadder() {
 		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " |\n")
 	}
 	b.WriteString("\n**Typical**: the seed ROMs, one default batch per tx. Idle cycles cost fuel, not gas, so a ROM waiting for a key sits near the fixed cost.\n\n")
 	b.WriteString("| Transaction | Gas |\n|---|--:|\n")
-	for _, r := range gasTypical {
+	for _, r := range gasTypical() {
 		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " |\n")
+	}
+	b.WriteString("\n**The shared arcade and the press that writes a score** (P1d rehearsal, same run):\n\n")
+	b.WriteString("| Transaction | Gas | Storage |\n|---|--:|---|\n")
+	for _, r := range gasShared() {
+		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " | " + r.Extra + " |\n")
 	}
 	b.WriteString("\n**Creating and copying machines** (boots `DefaultCycles`, stores the machine):\n\n")
 	b.WriteString("| Transaction | Gas | Storage |\n|---|--:|---|\n")
-	for _, r := range gasTx {
+	for _, r := range gasTx() {
 		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " | " + r.Extra + " |\n")
 	}
 	b.WriteString("\nStorage deposit is 100 ugnot per byte: " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT + " GNOT for Fork.\n\n")

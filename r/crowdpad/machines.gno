@@ -161,13 +161,10 @@ func Fork(cur realm, id, into string) string {
 		dst = mustBox(into)
 		mustOwn(dst, who)
 	}
-	// A machine's fork count is its distinct forkers: the same address forking it again (into a new machine
-	// or over its own) does not count again, so alternating sources cannot inflate it.
-	fk := src.ID + ":" + who.String()
-	counted := forkedBy.Get(fk) == nil
-	if counted {
-		forkedBy.Set(fk, true)
-	}
+	// Only a fork into a NEW machine counts: it costs the forker a deposit and one of its 4 slots, and machines are
+	// never deleted, so one address can add at most 4 forks to the counters in total. Forking over one of your own
+	// machines (play on from a different position) reuses a slot and does not count.
+	counted := into == ""
 	dst.RomID = src.RomID
 	f := src.machine().Fork()
 	dst.save(&f)

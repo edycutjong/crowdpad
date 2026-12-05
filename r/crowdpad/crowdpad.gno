@@ -99,7 +99,6 @@ var (
 
 	scores     avl.Tree // rom id -> []*Score, best first, one per address, top maxScores
 	lastShared avl.Tree // address -> height of its last Press on the shared machine
-	forkedBy   avl.Tree // "<source id>:<address>" -> true: a machine's fork count is its distinct forkers
 
 	shared   string // id of the shared arcade machine, "" = none (SetShared)
 	exhibit  string // id of the exhibit machine the home page opens on, "" = none (SetExhibit)

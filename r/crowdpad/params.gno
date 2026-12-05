@@ -19,47 +19,22 @@ const (
 	disasmPageRows  = 64 // instructions per rom/<id> page
 )
 
-// Gas bound (spec A12), from receipts, not chosen by hand:
-// evidence/realm/gnodev/{dev1/constants.txt,dev5/receipts.tsv}, produced by
-// scripts/measure-realm.sh on gnodev built from the Onyx commit (same gas
-// parameters as onyx-1).
+// Gas bound (spec A12), from receipts, not chosen by hand: scripts/measure.py derives these figures from ONE
+// scripts/measure-realm.sh run (evidence/realm/gnodev/dev9, gnodev built from the Onyx commit: same gas parameters
+// as onyx-1) and fails if they disagree with this file.
 //
-//	maxGasPerFuel = 134,432 gas: one cycle of a ROM that does nothing but
+//	maxGasPerFuel = 134,113 gas: one cycle of a ROM that does nothing but
 //	                15-row wrapping DXYN draws (the costliest fuel unit)
-//	intercept     = 9,392,229 gas: tx base + loading the machine + storing it
+//	intercept     = 10,8xx,xxx gas: tx base + loading the realm and the machine + storing it
+//	                (it grew from 9.4 M when the realm doubled in size in P1d: every call loads the package)
 //
-// A Press or Run of DefaultCycles therefore costs at most about 49.7M gas
-// (<= the 50M design budget) whatever the ROM does; measured directly: Run
-// 300 cycles of the pure-draw ROM used 49,755,036 gas (dev5). New and Reset
-// also boot DefaultCycles and create or rewrite the machine: the pure-draw
-// ROM's New used 51,408,822 gas (dev5).
+// Every figure the pages print (deposits, -gas-wanted, -max-deposit, typical and worst press) is generated into
+// gas_table.gno from the same receipts.
 const (
-	// defaultCycles = min(600, (50M - intercept) / maxGasPerFuel), rounded
-	// down to a multiple of CyclesPerFrame: 300 cycles = half a virtual second.
+	// defaultCycles: 300 = half a virtual second, and the floor Maze Walker needs (<= 299 cycles per step, boot 292).
+	// measure.py checks that the costliest ROM at this batch stays under the 53 M design budget (measured, not assumed).
 	defaultCycles = 300
-	// maxCycles = (1.5B - intercept) / maxGasPerFuel, rounded down: the 3B
-	// block MaxGas (which also caps one tx) with a 2x margin.
-	maxCycles = 11080
-)
-
-// Cost figures printed on the pages, from the same receipts.
-const (
-	// Storage deposit at 100 ugnot/byte: New 8,380-8,836 bytes, Fork 11,334
-	// bytes (the fork's first machine for a new address); dev1 and dev5.
-	newDepositGNOT  = "0.9"
-	forkDepositGNOT = "1.1"
-	// -max-deposit for New and Fork: the 1.2 GNOT gate (spec A11).
-	machineMaxDeposit = "1200000"
-	// New / Reset / Fork: worst measured 51.4M (New of the pure-draw ROM, dev5); 70M leaves margin.
-	newGasWanted = "70000000"
-	newGasFee    = "70000"
-	// A worst-case DefaultCycles press or run needs <= 49.8M gas (measured 49,755,036); 60M leaves margin.
-	// The fee is what -gas-fee says, at Onyx's 1 ugnot per 1,000 gas.
-	pressGasWanted = "60000000"
-	pressGasFee    = "60000"
-	// Press/Run storage deltas measured 0-2,490 bytes: 0-622 on a private machine, a shared Press by a new address
-	// 1,644-2,049, the finishing Press that writes a score 2,490 (dev7 p1d receipts); cap at 4,000 bytes.
-	pressMaxDeposit = "400000"
-	// Seed-ROM presses measured 9.5-14.7M gas (dev1 + dev5 receipts.tsv, dev2 demo-presses.txt).
-	typicalPressGas = "9.5-15M"
+	// maxCycles = (1.5B - intercept) / maxGasPerFuel, rounded down to a multiple of 10: the 3B block MaxGas
+	// (which also caps one tx) with a 2x margin.
+	maxCycles = 11100
 )
