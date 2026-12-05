@@ -45,12 +45,15 @@ r700, _ = one("run-drawwall-700")
 slope = round((r700 - r340) / 360)
 intercept = r340 - 340 * slope
 direct300, _ = one("run-drawwall-300")
+ON_ONYX = "/realm/onyx/" in run.as_posix() + "/"
+WHERE = "Onyx (chain id onyx-1)" if ON_ONYX else "gnodev at the Onyx commit 296f29ac3, identical gas params"
+WHERE_PAGE = "from the Onyx testnet itself (chain id onyx-1)" if ON_ONYX else "from gnodev built at the commit Onyx runs, same gas parameters"
 dflt = int(re.search(r"\bdefaultCycles\s*=\s*(\d+)", (root / "r/crowdpad/params.gno").read_text()).group(1))
 maxc = (1_500_000_000 - intercept) // slope // 10 * 10
 consts = {"max_gas_per_fuel": slope, "intercept": intercept, "default_cycles": dflt,
           "worst_press_gas": intercept + dflt * slope, "max_cycles": maxc}
 constants_text = (
-    "# Derived from receipts.tsv of this run (gnodev at the Onyx commit 296f29ac3, identical gas params) by scripts/measure.py\n"
+    "# Derived from receipts.tsv of this run (" + WHERE + ") by scripts/measure.py\n"
     "max_gas_per_fuel\t%d\t(run-drawwall-700 - run-drawwall-340) / 360: one 15-row wrapping DXYN per cycle, octo profile\n"
     "intercept\t%d\trun-drawwall-340 - 340 * max_gas_per_fuel (tx base + Box load/restore + snapshot/store)\n"
     "default_cycles\t%d\tchosen in params.gno: 300 = the floor Maze Walker needs (<= 299 cycles per step); the worst case must stay under the 53,000,000 budget (checked)\n"
@@ -181,7 +184,7 @@ worst = max(direct300, shared_worst)
 if direct300 > BUDGET and "--no-gates" not in sys.argv:
     sys.exit("a private Run of the costliest ROM at DefaultCycles (%d) exceeds the %d budget" % (direct300, BUDGET))
 press_dep = max(int(r["storage_delta_bytes"]) for r in rows("Press", "Run"))
-seed_press = [int(r["gas_used"]) for r in rec if r["func"] in ("Press", "Run") and "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
+seed_press = [int(r["gas_used"]) for r in allr if r["func"] in ("Press", "Run") and "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
 mgas = max(int(r["gas_used"]) for r in rows("New", "Fork", "Reset"))
 press_wanted = ceil_to(worst * 1.1, 10_000_000)
 seed_all = [int(r["gas_used"]) for r in allr if r["func"] in ("Press", "Run") and "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
@@ -233,6 +236,7 @@ w("\tgasDirectOver    = %d // direct minus fit at 300 cycles" % (direct300 - fit
 w(")")
 w("")
 w("const gasRunDir = %s" % gs(str(run.relative_to(root))))
+w("const gasRunWhere = %s // where the chain receipts were measured; scripts/deploy.sh refuses the final Onyx deploy unless this is Onyx" % gs(WHERE_PAGE))
 w("")
 w("const gasSources = %s" % gs(
     "evidence/p1a/gas-vm.tsv, %s/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them), evidence/realm/cooldown/cooldown-gas.tsv" % run.relative_to(root)))

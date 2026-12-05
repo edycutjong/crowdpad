@@ -105,7 +105,7 @@ const (
 	seedGasWanted = "25000000" // max seed-ROM press at DefaultCycles (private, shared, finishing) 17873204 x 1.15, up to the next 5 M
 	seedGasFee = "30000" // floor x 1.2
 	pressMaxDeposit = "400000" // max Press/Run storage 2493 B x 100 ugnot x 1.6, up to the next 100,000
-	typicalPressGas = "11.7-16.1M" // seed-ROM Press/Run at DefaultCycles, min-max
+	typicalPressGas = "11.7-17.9M" // seed-ROM Press/Run at DefaultCycles, min-max
 	worstPressGas = "53.2M" // costliest ROM at DefaultCycles: max(Run 52280510, shared Press 53182756)
 	gasBudget = 53000000 // design budget per Press or Run at DefaultCycles
 	pressHeadroom = "6.8M" // pressGasWanted - worst default press
@@ -125,5 +125,6 @@ const (
 )
 
 const gasRunDir = "evidence/realm/gnodev/dev23"
+const gasRunWhere = "from gnodev built at the commit Onyx runs, same gas parameters" // where the chain receipts were measured; scripts/deploy.sh refuses the final Onyx deploy unless this is Onyx
 
 const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev23/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them), evidence/realm/cooldown/cooldown-gas.tsv"

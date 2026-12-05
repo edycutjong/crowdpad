@@ -33,6 +33,15 @@ esac
 . "$root/scripts/paths.sh"
 NS=$CROWDPAD_NS
 crowdpad_paths "$CH" || exit 2
+# The final realm is immutable, so its :gas page must carry Onyx receipts, not the gnodev rehearsal's.
+# Order: scripts/onyx-first-deploy.sh dev0 -> python3 scripts/measure.py --run evidence/realm/onyx/dev0 ->
+# scripts/test.sh -> commit -> scripts/redeploy.sh onyx final. ALLOW_GNODEV_GAS=1 overrides (the page then says gnodev).
+if [ "$NET" = onyx ] && [ "$CH" = final ] && [ "${ALLOW_GNODEV_GAS:-}" != 1 ] &&
+   ! grep -q '^const gasRunDir = "evidence/realm/onyx/' "$root/r/crowdpad/gas_table.gno"; then
+  echo "refusing the final Onyx deploy: r/crowdpad/gas_table.gno is generated from $(grep -o '^const gasRunDir = "[^"]*"' "$root/r/crowdpad/gas_table.gno" | cut -d'"' -f2), not an Onyx run." >&2
+  echo "run scripts/onyx-first-deploy.sh dev0, then python3 scripts/measure.py --run evidence/realm/onyx/dev0 && scripts/test.sh, commit, and re-run (or set ALLOW_GNODEV_GAS=1)" >&2
+  exit 4
+fi
 RV=$CH
 SRCP=gno.land/p/$NS/chip8/v0   # the import path in the repo
 out="$root/evidence/deploy/$NET/$RV"; mkdir -p "$out"

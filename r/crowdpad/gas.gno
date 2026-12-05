@@ -13,7 +13,7 @@ const repoURL = "https://github.com/edycutjong/crowdpad/tree/main/"
 func renderGas() string {
 	var b strings.Builder
 	b.WriteString("# Crowdpad · gas\n\n")
-	b.WriteString("What a keypress costs, measured. Two kinds of number, never mixed up: **chain receipts** (gas per transaction, from gnodev built at the commit Onyx runs, same gas parameters) and the **GnoVM meter** (gas per CHIP-8 cycle, read inside `gno test`). This page is generated from the receipt files listed at the bottom: `scripts/measure.py` writes `gas_table.gno`, so a number here that is not in a receipt is a bug.\n\n")
+	b.WriteString("What a keypress costs, measured. Two kinds of number, never mixed up: **chain receipts** (gas per transaction, " + gasRunWhere + ") and the **GnoVM meter** (gas per CHIP-8 cycle, read inside `gno test`). This page is generated from the receipt files listed at the bottom: `scripts/measure.py` writes `gas_table.gno`, so a number here that is not in a receipt is a bug.\n\n")
 
 	b.WriteString("## What a transaction costs\n\n")
 	b.WriteString("| | Value |\n|---|--:|\n")
