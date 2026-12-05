@@ -18,12 +18,18 @@ esac
 . "$root/scripts/paths.sh"
 crowdpad_paths "$CH" || exit 2
 out="$root/evidence/deploy/$NET/$CH"; mkdir -p "$out"
-tbl() { grep -oE "^[[:space:]]*$1 = \"[0-9]+\"" "$root/r/crowdpad/gas_table.gno" | grep -oE '[0-9]+' ; }
+tbl() { grep -oE "^[[:space:]]*$1[[:space:]]*=[[:space:]]*\"[0-9]+\"" "$root/r/crowdpad/gas_table.gno" | grep -oE '[0-9]+' || true; }
 NEW_W=$(tbl newGasWanted); NEW_F=$(tbl newGasFee); NEW_D=$(tbl machineMaxDeposit)
 PRESS_W=$(tbl pressGasWanted); PRESS_F=$(tbl pressGasFee); PRESS_D=$(tbl pressMaxDeposit)
 SEED_W=$(tbl seedGasWanted); SEED_F=$(tbl seedGasFee)
 for v in NEW_W NEW_F NEW_D PRESS_W PRESS_F PRESS_D SEED_W SEED_F; do [ -n "${!v}" ] || { echo "gas_table.gno has no value for $v" >&2; exit 1; }; done
-qstr() { "$GNOKEY" query vm/qeval -data "$RPATH.$1" -remote "$RPC" 2>&1 | grep -o 'data: ("[^"]*"' | sed 's/^data: ("//; s/"$//' || true; }
+# qstr <expr>: the string an exported getter returns. A failed query or a reply without a string must stop the
+# script: reading it as "" would make SetShared re-point (and clear) a live shared arcade. Call it as VAR=$(qstr ...)
+# so set -e sees the failure.
+qstr() { local o
+  o=$("$GNOKEY" query vm/qeval -data "$RPATH.$1" -remote "$RPC" 2>&1) || { echo "query $1 failed: $o" >&2; exit 1; }
+  grep -q '^data: ("[^"]*" string)' <<<"$o" || { echo "query $1: no string in the reply: $o" >&2; exit 1; }
+  sed -n 's/^data: ("\([^"]*\)" string).*/\1/p' <<<"$o" | head -1; }
 call() { # call <receipt> <gas-wanted> <fee> <deposit> <func> <args...>: fails unless the receipt says OK!
   local f="$out/open-$1.txt" w=$2 fee=$3 dep=$4 fn=$5; shift 5
   local a=(); for x in "$@"; do a+=(-args "$x"); done
@@ -41,21 +47,25 @@ CYC=$("$GNOKEY" query vm/qeval -data "$RPATH.DefaultCycles()" -remote "$RPC" 2>&
 [ -n "$CYC" ] || { echo "no DefaultCycles() from $RPATH" >&2; exit 1; }
 echo "  Maze Walker is ROM $MAZE; DefaultCycles $CYC"
 
-if [ -n "$(qstr 'SharedID()')" ]; then
-  echo "  shared arcade already open: machine $(qstr 'SharedID()')"
+SH=$(qstr 'SharedID()')
+if [ -n "$SH" ]; then
+  echo "  shared arcade already open: machine $SH"
 else
   call shared "$NEW_W" "$NEW_F" "$NEW_D" SetShared "$MAZE"
-  echo "  shared arcade: machine $(qstr 'SharedID()')"
+  SH=$(qstr 'SharedID()'); echo "  shared arcade: machine $SH"
 fi
 
-if [ -n "$(qstr 'ExhibitID()')" ]; then
-  echo "  exhibit already set: machine $(qstr 'ExhibitID()')"
+EXS=$(qstr 'ExhibitID()')
+if [ -n "$EXS" ]; then
+  echo "  exhibit already set: machine $EXS"
 else
   idf="$out/open-exhibit-id.txt"
+  newf="$out/open-exhibit-new.txt"
   if [ ! -s "$idf" ]; then
-    call exhibit-new "$NEW_W" "$NEW_F" "$NEW_D" New "$MAZE"
-    grep -o '^("[0-9]*" string)' "$out/open-exhibit-new.txt" | grep -o '[0-9]\+' > "$idf"
-    [ -s "$idf" ] || { echo "FAILED: no machine id in $out/open-exhibit-new.txt" >&2; exit 1; }
+    # A New that succeeded earlier (OK! receipt kept) is never sent again: its id is parsed from that receipt.
+    { [ -e "$newf" ] && grep -q '^OK!' "$newf"; } || call exhibit-new "$NEW_W" "$NEW_F" "$NEW_D" New "$MAZE"
+    { grep -o '^("[0-9]*" string)' "$newf" | grep -o '[0-9]\+' || true; } > "$idf"
+    [ -s "$idf" ] || { echo "FAILED: no machine id in $newf" >&2; exit 1; }
   fi
   EX=$(cat "$idf")
   [ -e "$out/open-exhibit-press.txt" ] && grep -q '^OK!' "$out/open-exhibit-press.txt" \
