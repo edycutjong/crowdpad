@@ -1,3 +1,100 @@
 package crowdpad
 
-func renderGas() string { return "# Gas\n" }
+import (
+	"strconv"
+	"strings"
+)
+
+const repoURL = "https://github.com/edycutjong/crowdpad/tree/main/"
+
+// renderGas is the /gas page. Every number comes from gas_table.gno (generated
+// by scripts/measure.py from receipt files) or from params.gno, which the
+// generator checks against the same receipts.
+func renderGas() string {
+	var b strings.Builder
+	b.WriteString("# Crowdpad · gas\n\n")
+	b.WriteString("What a keypress costs, measured. Two kinds of number, never mixed up: **chain receipts** (gas per transaction, from gnodev built at the commit Onyx runs, same gas parameters) and the **GnoVM meter** (gas per CHIP-8 cycle, read inside `gno test`). This page is generated from the receipt files listed at the bottom: `scripts/measure.py` writes `gas_table.gno`, so a number here that is not in a receipt is a bug.\n\n")
+
+	b.WriteString("## What a transaction costs\n\n")
+	b.WriteString("| | Value |\n|---|--:|\n")
+	b.WriteString("| Default cycles per press (`DefaultCycles`) | " + group(defaultCycles) + " |\n")
+	b.WriteString("| Largest batch one tx accepts (`MaxCycles`) | " + group(maxCycles) + " |\n")
+	b.WriteString("| `maxGasPerFuel`: the costliest cycle (a 15-row wrapping `DXYN`) | " + group(gasMaxPerFuel) + " gas |\n")
+	b.WriteString("| Fixed cost of every Press or Run (`intercept`) | " + group(gasIntercept) + " gas |\n")
+	b.WriteString("| Worst case at `DefaultCycles`, measured directly | " + group(gasDirect300) + " gas |\n")
+	b.WriteString("| Design budget per press | " + group(gasWorstPressCap) + " gas |\n")
+	b.WriteString("| Seed ROMs at `DefaultCycles` | " + typicalPressGas + " gas |\n\n")
+	b.WriteString("`DefaultCycles` = min(600, ⌊(50 M − intercept) / `maxGasPerFuel`⌋) rounded down to a multiple of 10: " +
+		"whatever the ROM does, one default press stays under the budget. The straight-line fit `intercept + 300 × maxGasPerFuel` is " +
+		group(gasFit300) + " gas; the direct measurement is " + group(gasDirectOver) + " gas above it, so the gate is the direct number. " +
+		"`MaxCycles` uses the same fit against half of the 3 B block gas limit.\n\n")
+
+	b.WriteString("Recommended gnokey flags: Press or Run `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee +
+		"ugnot -max-deposit " + pressMaxDeposit + "ugnot`; New, Reset or Fork `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee +
+		"ugnot -max-deposit " + machineMaxDeposit + "ugnot`. A gnoweb call link asks for far more by default (`-gas-wanted 1_000_000_000`); edit it down.\n\n")
+
+	b.WriteString("## The fixed cost, itemized\n\n")
+	b.WriteString("| Part | Gas | Receipt |\n|---|--:|---|\n")
+	b.WriteString("| A realm call with no machine in it (tx base, call, one field write) | " + group(gasCallOverhead) + " | `hide-drawwall` |\n")
+	b.WriteString("| Plus loading the machine, running one cycle, storing it | " + group(gasPressOne-gasCallOverhead) + " | `press-cycles-1` minus `hide-drawwall` |\n")
+	b.WriteString("| A one-cycle Press | " + group(gasPressOne) + " | `press-cycles-1` |\n\n")
+	b.WriteString("The split is a difference of two different calls, so read it as a bound, not an accounting: a receipt gives one gas number per transaction.\n\n")
+
+	b.WriteString("## Gas per cycle, by opcode class\n\n")
+	b.WriteString("GnoVM meter inside `gno test` (not a chain receipt): `(gas of 5,500 cycles − gas of 500 cycles) / 5,000`, so setup cancels. ")
+	b.WriteString("Costliest first. `DXYN` with the `vip` profile idles to the next frame (display wait), which costs fuel but almost no gas.\n\n")
+	b.WriteString("| Opcode class | Gas per cycle |\n|---|--:|\n")
+	for _, c := range gasClasses {
+		b.WriteString("| `" + c.Name + "` | " + group(c.PerFuel) + " |\n")
+	}
+	b.WriteString("\n")
+
+	b.WriteString("## Ladders (chain receipts)\n\n")
+	b.WriteString("**Draw-heavy, the worst case**: a ROM that does nothing but 15-row wrapping draws, `Run` n cycles.\n\n")
+	b.WriteString("| Batch | Gas |\n|---|--:|\n")
+	for _, r := range gasLadder {
+		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " |\n")
+	}
+	b.WriteString("\n**Typical**: the seed ROMs, one default batch per tx. Idle cycles cost fuel, not gas, so a ROM waiting for a key sits near the fixed cost.\n\n")
+	b.WriteString("| Transaction | Gas |\n|---|--:|\n")
+	for _, r := range gasTypical {
+		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " |\n")
+	}
+	b.WriteString("\n**Creating and copying machines** (boots `DefaultCycles`, stores the machine):\n\n")
+	b.WriteString("| Transaction | Gas | Storage |\n|---|--:|---|\n")
+	for _, r := range gasTx {
+		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " | " + r.Extra + " |\n")
+	}
+	b.WriteString("\nStorage deposit is 100 ugnot per byte: " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT + " GNOT for Fork.\n\n")
+
+	b.WriteString("## When a transaction runs out\n\n")
+	b.WriteString("- **Out of gas** (`-gas-wanted` too low): the whole tx reverts, no state changes, and the fee is still charged. Raise `-gas-wanted`.\n")
+	b.WriteString("- **OUT OF FUEL** (the batch of cycles ended while the ROM was still running): not an error. Progress is kept and the status line says so; `Run` resumes it.\n\n")
+
+	b.WriteString("## No allocations in the hot loop\n\n")
+	b.WriteString("`go test` (`conformance/allocs_test.go`, log `evidence/p1d/allocs.log`) runs three ROMs under both profiles (a pure-draw loop, an ALU loop, a key-wait loop) and requires 0 allocations per 1,000 cycles. Measured under Go: GnoVM has no allocation counter, so this is a property of the source, not a GnoVM gas figure.\n\n")
+
+	b.WriteString("## Receipts\n\n")
+	b.WriteString("Sources: " + gasSources + ".\n\n")
+	b.WriteString("- [`evidence/p1a/gas-vm.tsv`](" + repoURL + "evidence/p1a/gas-vm.tsv): the per-class table\n")
+	b.WriteString("- [`evidence/realm/gnodev/dev1/constants.txt`](" + repoURL + "evidence/realm/gnodev/dev1/constants.txt): `maxGasPerFuel`, intercept, `DefaultCycles`, `MaxCycles`\n")
+	b.WriteString("- [`evidence/realm/gnodev/dev5/receipts.tsv`](" + repoURL + "evidence/realm/gnodev/dev5/receipts.tsv): every transaction above, with the raw `gnokey` output beside it\n\n")
+	b.WriteString("[Home](" + link("") + ")\n\n---\n\n" + footer())
+	return b.String()
+}
+
+// group formats n with thousands separators: 49755036 -> "49,755,036".
+func group(n int) string {
+	s := strconv.Itoa(n)
+	neg := strings.HasPrefix(s, "-")
+	if neg {
+		s = s[1:]
+	}
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	if neg {
+		return "-" + s
+	}
+	return s
+}

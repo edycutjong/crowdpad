@@ -1,0 +1,10 @@
+=== RUN   TestHotLoopAllocations
+    allocs_test.go:42: draw-wrap/vip: 0 allocations per Run(1000)
+    allocs_test.go:42: draw-wrap/octo: 0 allocations per Run(1000)
+    allocs_test.go:42: alu-loop/vip: 0 allocations per Run(1000)
+    allocs_test.go:42: alu-loop/octo: 0 allocations per Run(1000)
+    allocs_test.go:42: key-wait/vip: 0 allocations per Run(1000)
+    allocs_test.go:42: key-wait/octo: 0 allocations per Run(1000)
+--- PASS: TestHotLoopAllocations (0.00s)
+PASS
+ok  	crowdpad.local/conformance	0.008s

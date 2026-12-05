@@ -28,6 +28,8 @@ jobs:
           echo "GNOROOT=$RUNNER_TEMP/gno" >> "$GITHUB_ENV"
       - name: Test under both runners
         run: scripts/test.sh
+      - name: The /gas page table matches its receipts
+        run: python3 scripts/measure.py --check
       - name: Mutation check
         run: scripts/mutate.sh
 

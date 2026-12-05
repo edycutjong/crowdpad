@@ -471,7 +471,7 @@ func gasNote(id string) string {
 }
 
 func footer() string {
-	return "Crowdpad · CHIP-8 in a Gno realm · [source](" + link("") + "$source) · interpreter `p/chip8` (pure, importable)\n"
+	return "Crowdpad · CHIP-8 in a Gno realm · [gas](" + link("gas") + ") · [source](" + link("") + "$source) · interpreter `p/chip8` (pure, importable)\n"
 }
 
 // link returns an absolute gnoweb path into this realm: "" = home,
