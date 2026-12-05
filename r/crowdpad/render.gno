@@ -205,6 +205,13 @@ func renderMachine(id, query string) string {
 	}
 	if bx.ForkedFrom != "" {
 		b.WriteString(" · forked from [machine " + bx.ForkedFrom + "](" + link("m/"+bx.ForkedFrom) + ")")
+		if v := machines.Get(key(bx.ForkedFrom)); v != nil { // credit the author of the position
+			if src := v.(*Box); isShared(src) {
+				b.WriteString(" (the shared arcade)")
+			} else {
+				b.WriteString(" by " + short(src.Owner))
+			}
+		}
 	}
 	if r != nil {
 		b.WriteString(" · ROM [" + sanitize.InlineText(r.Name) + "](" + link("rom/"+r.ID) + "), " + sanitize.InlineText(r.Licence))

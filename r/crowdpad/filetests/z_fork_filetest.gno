@@ -55,7 +55,7 @@ func main(cur realm) {
 	f := crowdpad.Fork(cross(cur), a, "")
 	println("fork", f, "same frame:", crowdpad.FrameHash(f) == ha)
 	page := crowdpad.Render("m/" + f)
-	println(strings.Contains(page, "forked from [machine 1]"), strings.Contains(page, "2 moves"))
+	println(strings.Contains(page, "forked from [machine 1]"), strings.Contains(page, "2 moves"), strings.Contains(page, ") by `"+alice.String()[:8]+"…"))
 	println(fails(func() { crowdpad.Press(cross(cur), a, 8, 100) }))
 
 	for _, k := range []int{4, 2, 6, 8} { // the first key that is not a wall
@@ -93,7 +93,7 @@ func main(cur realm) {
 
 // Output:
 // fork 2 same frame: true
-// true true
+// true true true
 // crowdpad: machine 1 belongs to g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh; fork it to play your own copy
 // bob moved on: true alice untouched: true
 // true
