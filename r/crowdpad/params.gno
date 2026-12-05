@@ -20,12 +20,12 @@ const (
 )
 
 // Gas bound (spec A12), from receipts, not chosen by hand: scripts/measure.py derives these figures from ONE
-// scripts/measure-realm.sh run (evidence/realm/gnodev/dev9, gnodev built from the Onyx commit: same gas parameters
+// scripts/measure-realm.sh run (evidence/realm/gnodev/dev10, gnodev built from the Onyx commit: same gas parameters
 // as onyx-1) and fails if they disagree with this file.
 //
 //	maxGasPerFuel = 134,113 gas: one cycle of a ROM that does nothing but
 //	                15-row wrapping DXYN draws (the costliest fuel unit)
-//	intercept     = 10,8xx,xxx gas: tx base + loading the realm and the machine + storing it
+//	intercept     = 10,856,352 gas: tx base + loading the realm and the machine + storing it
 //	                (it grew from 9.4 M when the realm doubled in size in P1d: every call loads the package)
 //
 // Every figure the pages print (deposits, -gas-wanted, -max-deposit, typical and worst press) is generated into

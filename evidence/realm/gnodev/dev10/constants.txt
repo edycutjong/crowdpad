@@ -1,0 +1,7 @@
+# Derived from receipts.tsv of this run (gnodev at the Onyx commit 296f29ac3, identical gas params) by scripts/measure.py
+max_gas_per_fuel	134113	(run-drawwall-700 - run-drawwall-340) / 360: one 15-row wrapping DXYN per cycle, octo profile
+intercept	10856352	run-drawwall-340 - 340 * max_gas_per_fuel (tx base + Box load/restore + snapshot/store)
+default_cycles	300	chosen in params.gno: 300 = the floor Maze Walker needs (<= 299 cycles per step); the worst case must stay under the 53,000,000 budget (checked)
+worst_press_gas	51090252	intercept + default_cycles * max_gas_per_fuel
+max_cycles	11100	floor((1,500,000,000 - intercept) / max_gas_per_fuel) rounded down to a multiple of 10
+direct_300	50962527	run-drawwall-300, measured directly

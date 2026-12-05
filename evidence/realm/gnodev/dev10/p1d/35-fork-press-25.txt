@@ -1,0 +1,12 @@
+# 2026-12-05T00:24:48Z Press 7 6 300 (key crowdpad-player2)
+Enter password.
+
+
+
+OK!
+GAS WANTED: 70000000
+GAS USED:   15725470
+HEIGHT:     549
+EVENTS:     []
+INFO:       
+TX HASH:    nwdctBG/UJlzeGRHn3iu2k8JKLW+02MA8phlg3E3YCg=

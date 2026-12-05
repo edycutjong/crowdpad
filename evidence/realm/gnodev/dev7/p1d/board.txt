@@ -1,2 +1,0 @@
-height: 0
-data: ("1 g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn 69 30 3\n" string)
