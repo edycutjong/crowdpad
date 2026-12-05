@@ -71,7 +71,9 @@ if exists "$PPATH"; then echo "  $PPATH already deployed: skipped"; else
 fi
 # 3. realm (skip if that path is already deployed, even if still parked waiting for the gpao oracle).
 pkgstatus() { "$GNOKEY" query vm/qpkgmeta_json -data "$1" -remote "$RPC" 2>&1 | tr -d ' ' | grep -o '"status":"[a-z]*"' || true; }
-if exists "$RPATH" || [ -n "$(pkgstatus "$RPATH")" ]; then echo "  $RPATH already deployed ($(pkgstatus "$RPATH")): skipped"; else
+# vm/qpkgmeta_json says "absent" for a path nothing was deployed to; any other status (e.g. parked, live) means it exists.
+st=$(pkgstatus "$RPATH")
+if exists "$RPATH" || { [ -n "$st" ] && [ "$st" != '"status":"absent"' ]; }; then echo "  $RPATH already deployed ($st): skipped"; else
   tx addpkg-crowdpad addpkg -pkgpath "$RPATH" -pkgdir "$stage/r" -gas-fee 200000ugnot -gas-wanted 200000000 -max-deposit 20000000ugnot
 fi
 # 4. Wait for live (Onyx parks new packages until the gpao oracle enables them).
@@ -87,17 +89,21 @@ echo -e "net\t$NET\nchip8\t$PPATH\nrealm\t$RPATH\nlive_wait_s\t$(( $(date +%s) -
 # 5. Admin probe (every channel): the realm's admin must be the deployer key.
 "$GNOKEY" query vm/qeval -data "$RPATH.Admin()" -remote "$RPC" 2>&1 | grep -v rthc_ | tee "$out/probe-admin.txt"
 grep -q "$CROWDPAD_DEPLOYER" "$out/probe-admin.txt" || { echo "PROBE FAILED: $RPATH.Admin() is not $CROWDPAD_DEPLOYER" >&2; exit 1; }
-# 6. The deployed realm is byte-for-byte the staged copy (vm/qfile returns a file's body).
+# 6. The deployed realm is byte-for-byte the staged copy. vm/qfile prints "height: 0", then "data: " + the file's
+#    bytes + one newline (checked on gnodev at the Onyx commit, 2026-12-05).
 : > "$out/verify-bytes.txt"
 for f in "$stage"/r/*.gno; do
   n=$(basename "$f")
-  "$GNOKEY" query vm/qfile -data "$RPATH/$n" -remote "$RPC" 2>/dev/null | python3 -c '
-import sys
-raw = sys.stdin.read()
-body = raw.split("data: ", 1)[1] if "data: " in raw else ""
-sys.stdout.write(body)' > "$stage/deployed-$n"
-  if cmp -s <(sed -e '$a\' "$f") <(sed -e '$a\' "$stage/deployed-$n"); then echo -e "$n\tsame\t$(shasum -a 256 < "$f" | cut -c1-16)" >> "$out/verify-bytes.txt"
-  else echo -e "$n\tDIFFERENT" >> "$out/verify-bytes.txt"; fi
+  "$GNOKEY" query vm/qfile -data "$RPATH/$n" -remote "$RPC" > "$stage/qfile-$n" 2>&1 || true
+  python3 - "$f" "$stage/qfile-$n" "$n" >> "$out/verify-bytes.txt" <<'PYV'
+import hashlib, sys
+staged = open(sys.argv[1], "rb").read()
+raw = open(sys.argv[2], "rb").read()
+head = b"height: 0\ndata: "
+body = raw[len(head):-1] if raw.startswith(head) and raw.endswith(b"\n") else None
+same = body == staged
+print("%s\t%s\t%s" % (sys.argv[3], "same" if same else "DIFFERENT", hashlib.sha256(staged).hexdigest()[:16]))
+PYV
 done
 cat "$out/verify-bytes.txt"
 ! grep -q DIFFERENT "$out/verify-bytes.txt" || { echo "VERIFY FAILED: deployed realm files differ from the staged copy" >&2; exit 1; }

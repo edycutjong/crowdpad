@@ -8,13 +8,13 @@ Inputs (all committed under evidence/):
   realm/gnodev/<run>/p1d/receipts.tsv     (optional) the P1d rehearsal of the same run: shared presses, the finishing press
 The derived constants are also written to realm/gnodev/<run>/constants.txt.
 Fails if defaultCycles / maxCycles in r/crowdpad/params.gno disagree with the formulas in the spec (A12) applied to the run.
-  scripts/measure.py [--run evidence/realm/gnodev/dev10] [--check]    --check: fail if gas_table.gno is stale instead of writing it
+  scripts/measure.py [--run evidence/realm/gnodev/dev12] [--check]    --check: fail if gas_table.gno is stale instead of writing it
 """
 import csv, re, sys, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 ev = root / "evidence"
-run = ev / "realm/gnodev/dev10"
+run = ev / "realm/gnodev/dev12"
 if "--run" in sys.argv:
     run = (root / sys.argv[sys.argv.index("--run") + 1]).resolve()
 

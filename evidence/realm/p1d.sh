@@ -62,7 +62,7 @@ call shared-fork-into-p2 $P2 Fork "$EX" "$SH" >/dev/null                        
 # 3. player2 forks the exhibit position and finishes the maze on the fork
 FK=$(call fork-exhibit $P2 Fork "$EX" "")
 for i in $(seq 14 $((${#KEYS[@]}-1))); do call fork-press-$i $P2 Press "$FK" "${KEYS[$i]}" 300 >/dev/null; done
-call fork-press-after-finish $P2 Press "$FK" 6 300 >/dev/null                      # no-op on a Halted machine
+call fork-press-after-finish $P2 Press "$FK" 6 300 >/dev/null                      # expect FAIL: a Halted machine refuses presses (a2a r03)
 q "Scoreboard(\"$MAZE\")" | tee "$out/board.txt"
 # 4. render budget: every route, bytes and wall time (vm/qrender)
 echo -e "route\tbytes\tseconds" > "$out/render-budget.tsv"

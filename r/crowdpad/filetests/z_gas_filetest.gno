@@ -18,24 +18,24 @@ func main(cur realm) {
 		"| Default cycles per press (`DefaultCycles`) | 300 |",
 		"| Largest batch one tx accepts (`MaxCycles`) | 11,100 |",
 		"| `maxGasPerFuel`: the costliest cycle (a 15-row wrapping `DXYN`) | 134,113 gas |",
-		"| Fixed cost of every Press or Run (`intercept`) | 10,856,352 gas |",
-		"a private `Run` of the costliest ROM, measured directly | 50,962,527 gas |",
-		"| The same ROM as a first press on the shared arcade | 52,796,373 gas |",
-		"| Design budget per press | 53,000,000 gas |",
+		"| Fixed cost of every Press or Run (`intercept`) | 11,207,690 gas |",
+		"a private `Run` of the costliest ROM, measured directly | 51,313,865 gas |",
+		"| The same ROM as a first press on the shared arcade (adds the cooldown write) | 53,074,265 gas |",
+		"| Design budget that `DefaultCycles` must fit: the private `Run` above | 53,000,000 gas |",
 		"| `DXYN_15_octo_wrap` | 131,563 |",
-		"| A one-cycle Press | 10,587,690 |",
-		"| Press on the shared arcade, worst-case ROM, 300 cycles | 52,796,373 |",
+		"| A one-cycle Press | 10,939,032 |",
+		"| Press on the shared arcade, worst-case ROM, 300 cycles | 53,074,265 |",
 		"| The finishing Press (writes the score) |",
 		"| New (pure-draw ROM, the worst boot) |",
 		"**Out of gas**",
 		"**OUT OF FUEL**",
 		"0 allocations per 1,000 cycles",
-		"evidence/realm/gnodev/dev10/{constants.txt,receipts.tsv,p1d/receipts.tsv}",
+		"evidence/realm/gnodev/dev12/{constants.txt,receipts.tsv,p1d/receipts.tsv}",
 		"-gas-wanted 60000000 -gas-fee 60000ugnot -max-deposit 400000ugnot",
-		"`-gas-wanted 20000000 -gas-fee 20000ugnot` is enough",
+		"`-gas-wanted 25000000 -gas-fee 25000ugnot` is enough",
 		"The fee is the `-gas-fee` you set, paid whole",
-		"[`evidence/realm/gnodev/dev10/constants.txt`]",
-		"[`evidence/realm/gnodev/dev10/p1d/receipts.tsv`]",
+		"[`evidence/realm/gnodev/dev12/constants.txt`]",
+		"[`evidence/realm/gnodev/dev12/p1d/receipts.tsv`]",
 	} {
 		println(strings.Contains(p, want), want)
 	}
@@ -49,23 +49,23 @@ func main(cur realm) {
 // true | Default cycles per press (`DefaultCycles`) | 300 |
 // true | Largest batch one tx accepts (`MaxCycles`) | 11,100 |
 // true | `maxGasPerFuel`: the costliest cycle (a 15-row wrapping `DXYN`) | 134,113 gas |
-// true | Fixed cost of every Press or Run (`intercept`) | 10,856,352 gas |
-// true a private `Run` of the costliest ROM, measured directly | 50,962,527 gas |
-// true | The same ROM as a first press on the shared arcade | 52,796,373 gas |
-// true | Design budget per press | 53,000,000 gas |
+// true | Fixed cost of every Press or Run (`intercept`) | 11,207,690 gas |
+// true a private `Run` of the costliest ROM, measured directly | 51,313,865 gas |
+// true | The same ROM as a first press on the shared arcade (adds the cooldown write) | 53,074,265 gas |
+// true | Design budget that `DefaultCycles` must fit: the private `Run` above | 53,000,000 gas |
 // true | `DXYN_15_octo_wrap` | 131,563 |
-// true | A one-cycle Press | 10,587,690 |
-// true | Press on the shared arcade, worst-case ROM, 300 cycles | 52,796,373 |
+// true | A one-cycle Press | 10,939,032 |
+// true | Press on the shared arcade, worst-case ROM, 300 cycles | 53,074,265 |
 // true | The finishing Press (writes the score) |
 // true | New (pure-draw ROM, the worst boot) |
 // true **Out of gas**
 // true **OUT OF FUEL**
 // true 0 allocations per 1,000 cycles
-// true evidence/realm/gnodev/dev10/{constants.txt,receipts.tsv,p1d/receipts.tsv}
+// true evidence/realm/gnodev/dev12/{constants.txt,receipts.tsv,p1d/receipts.tsv}
 // true -gas-wanted 60000000 -gas-fee 60000ugnot -max-deposit 400000ugnot
-// true `-gas-wanted 20000000 -gas-fee 20000ugnot` is enough
+// true `-gas-wanted 25000000 -gas-fee 25000ugnot` is enough
 // true The fee is the `-gas-fee` you set, paid whole
-// true [`evidence/realm/gnodev/dev10/constants.txt`]
-// true [`evidence/realm/gnodev/dev10/p1d/receipts.tsv`]
+// true [`evidence/realm/gnodev/dev12/constants.txt`]
+// true [`evidence/realm/gnodev/dev12/p1d/receipts.tsv`]
 // true true
 // true true

@@ -22,8 +22,9 @@ func renderGas() string {
 	b.WriteString("| `maxGasPerFuel`: the costliest cycle (a 15-row wrapping `DXYN`) | " + group(gasMaxPerFuel) + " gas |\n")
 	b.WriteString("| Fixed cost of every Press or Run (`intercept`) | " + group(gasIntercept) + " gas |\n")
 	b.WriteString("| Worst case at `DefaultCycles`, a private `Run` of the costliest ROM, measured directly | " + group(gasDirect300) + " gas |\n")
-	b.WriteString("| The same ROM as a first press on the shared arcade | " + group(gasSharedWorst) + " gas |\n")
-	b.WriteString("| Design budget per press | " + group(gasBudget) + " gas |\n")
+	b.WriteString("| The same ROM as a first press on the shared arcade (adds the cooldown write) | " + group(gasSharedWorst) + " gas |\n")
+	b.WriteString("| Design budget that `DefaultCycles` must fit: the private `Run` above | " + group(gasBudget) + " gas |\n")
+	b.WriteString("| Recommended `-gas-wanted` for any press (covers both rows above) | " + group(atoiOr0(pressGasWanted)) + " gas |\n")
 	b.WriteString("| Seed ROMs at `DefaultCycles` | " + typicalPressGas + " gas |\n\n")
 	diff, side := gasDirectOver, "above"
 	if diff < 0 {
@@ -38,7 +39,7 @@ func renderGas() string {
 		"The straight-line fit `intercept + 300 × maxGasPerFuel` is " + group(gasFit300) + " gas; the direct measurement is " +
 		group(diff) + " gas " + side + " it, so the gate is the direct number. " +
 		"`MaxCycles` uses the same fit against half of the 3 B block gas limit. " +
-		"The fixed cost grew from 9.4 M to " + group(gasIntercept) + " when the realm doubled in size in P1d, because every call loads the package.\n\n")
+		"The fixed cost grows with the realm's size, because every call loads the package: 9.4 M before the shared arcade, score board and wall were added, " + group(gasIntercept) + " now.\n\n")
 
 	b.WriteString("The fee is the `-gas-fee` you set, paid whole whatever the tx uses (the storage deposit is separate, paid on top and refunded for freed bytes). " +
 		"For the seed ROMs `-gas-wanted " + seedGasWanted + " -gas-fee " + seedGasFee + "ugnot` is enough; for an unknown ROM use the safe pair below.\n\n")
@@ -102,6 +103,14 @@ func renderGas() string {
 }
 
 // group formats n with thousands separators: 49755036 -> "49,755,036".
+func atoiOr0(s string) int {
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
 func group(n int) string {
 	s := strconv.Itoa(n)
 	neg := strings.HasPrefix(s, "-")

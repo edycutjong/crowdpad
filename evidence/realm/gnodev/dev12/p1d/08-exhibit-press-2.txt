@@ -1,0 +1,12 @@
+# 2026-12-05T01:26:09Z Press 6 8 300 (key crowdpad-deployer)
+Enter password.
+
+
+
+OK!
+GAS WANTED: 60000000
+GAS USED:   16099172
+HEIGHT:     77
+EVENTS:     []
+INFO:       
+TX HASH:    jZO05xy37PM1G9R6CD4i7cAFJrmfQWp4XkN+g5HXv+8=
