@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest a ROM, quirk, realm function or doc change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: Gas or storage cost you expect, if any

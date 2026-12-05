@@ -1,0 +1,19 @@
+== go test ./conformance (oracles 1-2, ROMs 1-2, golden check)
+--- PASS: TestHotLoopAllocations (0.00s)
+--- PASS: TestGolden (0.73s)
+--- PASS: TestMazeWalkerSolution (0.00s)
+--- PASS: TestOracle1 (0.02s)
+--- PASS: TestOracle2ROMs (1.71s)
+--- PASS: TestOracle2Random (19.56s)
+--- PASS: TestOracle2Directed (0.04s)
+--- PASS: TestTitleROM (0.00s)
+--- PASS: TestMazeROM (0.00s)
+--- PASS: TestMazeRandomWalk (0.04s)
+PASS
+ok  	crowdpad.local/conformance	22.111s
+== gno test ./conformance/golden
+--- PASS: ./conformance/golden/corax89_filetest.gno (elapsed: 0.01s, gas: 15486603)
+--- PASS: ./conformance/golden/maze_filetest.gno (elapsed: 0.09s, gas: 294565400)
+--- PASS: ./conformance/golden/title_filetest.gno (elapsed: 0.02s, gas: 44769263)
+ok      ./conformance/golden 	0.75s
+evidence: /Users/edycu/Hackathon/dorahacks/dorahacks-gnome-tavern/crowdpad/build/evidence/conformance/conformance.md

@@ -1,0 +1,358 @@
+== gno test ./p/chip8
+=== RUN   TestProfiles
+--- PASS: TestProfiles (0.00s)
+--- GAS:  743399
+=== RUN   TestLoad
+--- PASS: TestLoad (0.00s)
+--- GAS:  817268
+=== RUN   TestRomSeed
+--- PASS: TestRomSeed (0.00s)
+--- GAS:  512861
+=== RUN   TestCXNNDeterministic
+--- PASS: TestCXNNDeterministic (0.00s)
+--- GAS:  791503
+=== RUN   TestTimers
+--- PASS: TestTimers (0.00s)
+--- GAS:  22743022
+=== RUN   TestDisplayWait
+--- PASS: TestDisplayWait (0.00s)
+--- GAS:  4405093
+=== RUN   TestFuelNeverOvershot
+--- PASS: TestFuelNeverOvershot (0.01s)
+--- GAS:  33848324
+=== RUN   TestPressFX0A
+--- PASS: TestPressFX0A (0.00s)
+--- GAS:  2938296
+=== RUN   TestSetKeyLatch
+--- PASS: TestSetKeyLatch (0.00s)
+--- GAS:  561301
+=== RUN   TestHoldWindow
+--- PASS: TestHoldWindow (0.00s)
+--- GAS:  16953104
+=== RUN   TestFork
+--- PASS: TestFork (0.00s)
+--- GAS:  14572241
+=== RUN   TestStaleLatchCleared
+--- PASS: TestStaleLatchCleared (0.00s)
+--- GAS:  859804
+=== RUN   TestStickyStops
+--- PASS: TestStickyStops (0.00s)
+--- GAS:  535096
+=== RUN   TestUnknownOpcodesTrap
+--- PASS: TestUnknownOpcodesTrap (0.00s)
+--- GAS:  2391143
+=== RUN   TestFrameHash
+--- PASS: TestFrameHash (0.00s)
+--- GAS:  1925414
+=== RUN   TestSVG
+--- PASS: TestSVG (0.00s)
+--- GAS:  6580333
+=== RUN   TestDisasm
+--- PASS: TestDisasm (0.00s)
+--- GAS:  1945261
+=== RUN   TestSnapshotRoundTrip
+--- PASS: TestSnapshotRoundTrip (0.21s)
+--- GAS:  753074910
+=== RUN   TestRestoreRejects
+--- PASS: TestRestoreRejects (0.00s)
+--- GAS:  31886472
+=== RUN   TestGoldenWorkload
+--- PASS: TestGoldenWorkload (0.07s)
+--- GAS:  241165857
+=== RUN   TestOpcodeTable
+--- PASS: TestOpcodeTable (0.00s)
+--- GAS:  15427634
+=== RUN   TestOpcodeCoverage
+opcode table: 98 cases over 35 opcodes, min 2 per opcode
+--- PASS: TestOpcodeCoverage (0.00s)
+--- GAS:  1381748
+ok      ./p/chip8 	1.10s
+== gno lint + gno test ./r/crowdpad (realm filetests)
+crowdpad: key must be 0-15 (hex keypad 0-F), got 16
+crowdpad: key must be 0-15 (hex keypad 0-F), got -1
+crowdpad: cycles must be 1-11090 (default 300), got 0
+crowdpad: cycles must be 1-11090 (default 300), got 11091
+crowdpad: no machine with id "99"
+crowdpad: no ROM with id "77"
+crowdpad: no ROM with id "77"
+crowdpad: licence is required
+crowdpad: name is required
+crowdpad: profile must be "vip" or "octo"
+crowdpad: romHex is not valid hex
+crowdpad: a ROM must be 2-3584 bytes, got 1
+crowdpad: a ROM must be 2-3584 bytes, got 3585
+crowdpad: keyMap entries look like 2:^ (hex key, colon, 1-4 characters), got "G:up"
+crowdpad: keyMap names key 2 twice
+crowdpad: keyMap entries look like 2:^ (hex key, colon, 1-4 characters), got "2:toolong"
+crowdpad: name has a control character or '|'
+crowdpad: these bytes are already registered as ROM 2
+unreviewed 3 true false
+false
+crowdpad: only the admin can review or hide ROMs
+crowdpad: g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh has uploaded 10 ROMs (the cap)
+true
+crowdpad: ROM 1 is hidden by the admin
+false
+true
+true
+false false false true
+1
+true
+true
+true
+true
+true
+true
+true false false
+true true
+crowdpad: only the admin can call SetTeam
+true true true
+live row linked: true
+stopped page reset warning: true
+reset row: true true
+fork 2 same frame: true
+true true true
+crowdpad: machine 1 belongs to g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh; fork it to play your own copy
+bob moved on: true alice untouched: true
+true
+into own: true true 2
+crowdpad: cannot fork machine 3 over itself
+4
+crowdpad: g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu already owns 4 machines (the cap); Reset one to load another ROM
+crowdpad: g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu already owns 4 machines (the cap); fork over one of them with into=<its id>
+crowdpad: machine 3 belongs to g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu; fork it to play your own copy
+true true
+true
+true # Crowdpad · gas
+true | Default cycles per press (`DefaultCycles`) | 300 |
+true | Largest batch one tx accepts (`MaxCycles`) | 11,090 |
+true | `maxGasPerFuel`: the costliest cycle (a 15-row wrapping `DXYN`) | 134,113 gas |
+true | Fixed cost of every Press or Run (`intercept`) | 12,087,791 gas |
+true a private `Run` of the costliest ROM, measured directly | 52,193,966 gas |
+true | The same ROM as a first press on the shared arcade (adds the cooldown write) | 53,096,181 gas |
+true | Design budget that `DefaultCycles` must fit: the private `Run` above | 53,000,000 gas |
+true | `DXYN_15_octo_wrap` | 131,563 |
+true | A one-cycle Press | 11,671,228 |
+true | Press on the shared arcade, worst-case ROM, 300 cycles | 53,096,181 |
+true | The finishing Press (writes the score) |
+true | New (pure-draw ROM, the worst boot) |
+true **Out of gas**
+true **OUT OF FUEL**
+true 0 allocations per 1,000 cycles
+true evidence/realm/gnodev/dev18/{constants.txt,receipts.tsv,p1d/receipts.tsv}
+true -gas-wanted 60000000 -gas-fee 72000ugnot -max-deposit 400000ugnot
+true `-gas-wanted 25000000 -gas-fee 30000ugnot` is enough
+true The fee is the `-gas-fee` you set, paid whole
+true [`evidence/realm/gnodev/dev18/constants.txt`]
+true [`evidence/realm/gnodev/dev18/p1d/receipts.tsv`]
+true true
+true true
+admin is the deployer: true
+1 2
+crowdpad: no machine with id "000000000001"
+crowdpad: no machine with id "01"
+crowdpad: no machine with id "+1"
+crowdpad: no ROM with id "01"
+crowdpad: no ROM with id "01"
+crowdpad: cannot fork machine 1 over itself
+true true
+true
+true true true
+true 1,2
+crowdpad: only the admin can call Relabel
+crowdpad: profile must be "vip" or "octo"
+Key loop CC0-1.0 octo 4 true
+true
+I past 0xFFF: true
+out of fuel: true true true
+running page warnings: true true 2
+custom press scope: true true
+machine 1 rom 2
+boot: WAITING FOR KEY true
+after 5 presses: true
+after Run: true
+true
+true
+true
+true
+true
+true
+true
+true
+1
+ok
+ok
+ok
+16
+ok
+ok
+ok
+ok
+ok
+ok
+ok
+true false
+crowdpad: ROM 3 is unreviewed: only its uploader can run it until the admin reviews it
+crowdpad: ROM 3 is unreviewed: only its uploader can run it until the admin reviews it
+crowdpad: name has an invisible or direction-changing character
+crowdpad: keyMap label has an invisible or direction-changing character
+true false
+crowdpad: machine 1 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
+crowdpad: machine 1 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
+true true true
+true
+false
+false false true
+true false
+true true
+crowdpad: ROM 2 is hidden by the admin; its machines cannot be forked
+no shared yet: true 2
+crowdpad: no machine with id "9"
+crowdpad: only the admin can call SetShared
+crowdpad: only the admin can call SetCooldown
+crowdpad: cooldown must be 0-1000 blocks, got 1001
+crowdpad: no ROM with id "99"
+shared: true 1
+crowdpad: slow down: 2 more block(s) until g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh can press the shared arcade again
+crowdpad: slow down: 1 more block(s) until g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh can press the shared arcade again
+moves: true
+cooldown: 3
+repointed: true true true
+crowdpad: the exhibit must be a machine the admin owns (so only the admin can advance it); machine 1 is owned by g1tvk7y6ezr0lkmfj30t85e99wzfff0c5mnaa69h
+exhibit: true
+crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead
+crowdpad: the shared arcade takes at most 300 cycles per press, got 301
+crowdpad: machine 1 is the shared arcade: anyone can press it, nobody owns it; fork it to play your own copy
+crowdpad: the shared arcade is still running: Reset opens once it is HALTED or TRAPPED
+true true
+crowdpad: the shared arcade is HALTED: reset it first (anyone can Reset it)
+crowdpad: the shared arcade is HALTED: reset it first (anyone can Reset it)
+crowdpad: the shared arcade can only be reset to its current ROM 1; the admin re-points it with SetShared
+true true
+true 2
+2 true
+crowdpad: machine 5 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
+finished fork stays put: true true
+fork credit: true true
+true
+true true true true true
+shared form never offers the private cap: true
+true false true
+true
+true
+reset clears Scored: true
+tie: fewer moves first: true true
+top 10 only: 10
+hidden finish records nothing: true true
+crowdpad: ROM 5 must be reviewed and not hidden to run as the shared arcade
+crowdpad: ROM 4 must be reviewed and not hidden to run as the shared arcade
+crowdpad: the admin hid the shared arcade's ROM; it waits for a new SetShared
+true
+trapped reset ok: true
+true
+cooldown 0 never blocks
+true
+hidden exhibit ROM: true true
+crowdpad: only the admin can call SetExhibit
+hidden shared ROM: true true
+home keypad fee line: true true true
+stopped arcade reset warning: true true
+empty wall: true
+order after 3 New: 3 2 1
+press moves a to the front: 1 3 2
+one entry per machine: 1 3 2
+capped at 4: 5 4 1 3 (ids 1 2 3 4 5 )
+hidden ROM, wall: true
+preview labelled: true true
+preview changed nothing: true true true
+bad key: true true
+preview keypad: 16
+no preview param: true
+stopped: true true true
+unreviewed machine off the wall: true 6 5 4 1
+run moves b to the front: 2 6 5 4
+reset moves d to the front: 4 2 6 5
+preview same frame: true after-press frame: true
+preview huge: true
+chain: true true true true
+chain escaped comma: true
+chain full: true true
+chain of 4: true links extending it: 0 keypad: 16
+chain refused: true true true
+unreviewed presses keep the wall: 4 2 6 5
+four maze machines in front: 3 4 2 1
+hide them, the next one shows: 6
+wall fork warning: true
+=== RUN   ./r/crowdpad/z_errors_filetest.gno
+--- PASS: ./r/crowdpad/z_errors_filetest.gno (elapsed: 0.11s, gas: 191896374, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+106784b)
+=== RUN   ./r/crowdpad/z_finish_filetest.gno
+--- PASS: ./r/crowdpad/z_finish_filetest.gno (elapsed: 0.10s, gas: 167366379, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+58395b)
+=== RUN   ./r/crowdpad/z_fork_filetest.gno
+--- PASS: ./r/crowdpad/z_fork_filetest.gno (elapsed: 0.16s, gas: 424429939, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63709b)
+=== RUN   ./r/crowdpad/z_gas_filetest.gno
+--- PASS: ./r/crowdpad/z_gas_filetest.gno (elapsed: 0.11s, gas: 469013048)
+=== RUN   ./r/crowdpad/z_ids_filetest.gno
+--- PASS: ./r/crowdpad/z_ids_filetest.gno (elapsed: 0.14s, gas: 338805505, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+70848b)
+=== RUN   ./r/crowdpad/z_play_filetest.gno
+--- PASS: ./r/crowdpad/z_play_filetest.gno (elapsed: 0.12s, gas: 250941454, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
+=== RUN   ./r/crowdpad/z_readonly_filetest.gno
+--- PASS: ./r/crowdpad/z_readonly_filetest.gno (elapsed: 0.05s, gas: 3039788, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+15991b)
+=== RUN   ./r/crowdpad/z_render_filetest.gno
+--- PASS: ./r/crowdpad/z_render_filetest.gno (elapsed: 0.21s, gas: 824703828, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
+=== RUN   ./r/crowdpad/z_rules_filetest.gno
+--- PASS: ./r/crowdpad/z_rules_filetest.gno (elapsed: 0.19s, gas: 641188220, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63313b)
+=== RUN   ./r/crowdpad/z_shared_filetest.gno
+--- PASS: ./r/crowdpad/z_shared_filetest.gno (elapsed: 0.29s, gas: 911297807, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+265411b)
+=== RUN   ./r/crowdpad/z_wall_filetest.gno
+--- PASS: ./r/crowdpad/z_wall_filetest.gno (elapsed: 0.44s, gas: 1781092058, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+112173b)
+ok      ./r/crowdpad 	2.84s
+== the /gas table matches its receipts
+gas_table.gno and constants.txt are current
+== go vet + go test (mirror of p/chip8)
+=== RUN   TestProfiles
+--- PASS: TestProfiles (0.00s)
+=== RUN   TestLoad
+--- PASS: TestLoad (0.00s)
+=== RUN   TestRomSeed
+--- PASS: TestRomSeed (0.00s)
+=== RUN   TestCXNNDeterministic
+--- PASS: TestCXNNDeterministic (0.00s)
+=== RUN   TestTimers
+--- PASS: TestTimers (0.00s)
+=== RUN   TestDisplayWait
+--- PASS: TestDisplayWait (0.00s)
+=== RUN   TestFuelNeverOvershot
+--- PASS: TestFuelNeverOvershot (0.00s)
+=== RUN   TestPressFX0A
+--- PASS: TestPressFX0A (0.00s)
+=== RUN   TestSetKeyLatch
+--- PASS: TestSetKeyLatch (0.00s)
+=== RUN   TestHoldWindow
+--- PASS: TestHoldWindow (0.00s)
+=== RUN   TestFork
+--- PASS: TestFork (0.00s)
+=== RUN   TestStaleLatchCleared
+--- PASS: TestStaleLatchCleared (0.00s)
+=== RUN   TestStickyStops
+--- PASS: TestStickyStops (0.00s)
+=== RUN   TestUnknownOpcodesTrap
+--- PASS: TestUnknownOpcodesTrap (0.00s)
+=== RUN   TestFrameHash
+--- PASS: TestFrameHash (0.00s)
+=== RUN   TestSVG
+--- PASS: TestSVG (0.00s)
+=== RUN   TestDisasm
+--- PASS: TestDisasm (0.00s)
+=== RUN   TestSnapshotRoundTrip
+--- PASS: TestSnapshotRoundTrip (0.00s)
+=== RUN   TestRestoreRejects
+--- PASS: TestRestoreRejects (0.00s)
+=== RUN   TestGoldenWorkload
+--- PASS: TestGoldenWorkload (0.00s)
+=== RUN   TestOpcodeTable
+--- PASS: TestOpcodeTable (0.00s)
+=== RUN   TestOpcodeCoverage
+    opcodes_test.go:542: opcode table: 98 cases over 35 opcodes, min 2 per opcode
+--- PASS: TestOpcodeCoverage (0.00s)
+PASS
+ok  	crowdpad.local/chip8	0.011s

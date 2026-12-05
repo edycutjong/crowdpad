@@ -238,6 +238,8 @@ scripts/render-budget.sh            # every page stays under its size and gas bu
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs gno at the Onyx commit and runs the same scripts.
 
+CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. A local run of all of it (55 tests passing under `gno test` and `go test`, 35/35 mutants caught, gitleaks clean over 70 commits) is logged in [`evidence/p3/`](evidence/p3/).
+
 ## 📖 Writing a ROM
 
 A ROM is a CHIP-8 program of 2 to 3,584 bytes (4,096 minus the 512-byte start address). Write it in [Octo](https://github.com/JohnEarnest/Octo) and assemble with `node octo/octo game.8o game.ch8` (see [`scripts/roms.sh`](scripts/roms.sh)). The two ROMs in [`roms/`](roms/) are worked examples with comments.
