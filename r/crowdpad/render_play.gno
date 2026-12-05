@@ -115,3 +115,84 @@ func svgImg(fb, prev [chip8.Height]uint64, alt string) string {
 }
 
 func b64(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
+
+// writeWall is the positions wall (A23): the last maxWall machines touched
+// (New, Fork, Press, Run, Reset), most recent first, one entry per machine,
+// only those whose ROM is reviewed and not hidden. Each has a thumbnail, its
+// ROM, moves, forks and a Fork button.
+func writeWall(b *strings.Builder) {
+	var shown []*Box
+	for _, id := range recent {
+		v := machines.Get(key(id))
+		if v == nil {
+			continue
+		}
+		bx := v.(*Box)
+		if r := romOf(bx); r == nil || !r.Reviewed || r.Hidden {
+			continue
+		}
+		shown = append(shown, bx)
+	}
+	b.WriteString("## Positions wall: the last moves\n\n")
+	if len(shown) == 0 {
+		b.WriteString("No machine yet. Start the first one below.\n\n")
+		return
+	}
+	var heads, rule, info, forks string
+	for _, bx := range shown {
+		m := bx.machine()
+		heads += " " + svgImg(m.FB, bx.prevFB(), "machine "+bx.ID) + " |"
+		rule += ":-:|"
+		info += " [" + bx.ID + "](" + link("m/"+bx.ID) + ") " + romName(romOf(bx)) + " · " + plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + " |"
+		forks += ` <gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork" /> |`
+	}
+	b.WriteString("|" + heads + "\n|" + rule + "\n|" + info + "\n|" + forks + "\n\n")
+}
+
+// writePreview is the free read-only key preview (A25): a preview keypad of
+// plain links, and, when ?preview=k is set, the frame Press(k, DefaultCycles)
+// would produce, computed here on a copy of the machine, beside the committed
+// frame. Nothing is written; no wallet, no funds.
+func writePreview(b *strings.Builder, bx *Box, m *chip8.Machine, query string) {
+	b.WriteString("### Try a key first, free\n\n")
+	if stopped(m) {
+		b.WriteString("This machine is stopped, so no key changes it.\n\n")
+		return
+	}
+	b.WriteString("Pick a key: this page shows the frame it would produce. It is computed by this node's VM when the page renders, not a transaction.\n\n")
+	for i, row := range keypadRows {
+		b.WriteString("|")
+		for _, k := range row {
+			b.WriteString(" [" + hexDigit(k) + "](" + link("m/"+bx.ID+"?preview="+strconv.Itoa(k)) + ") |")
+		}
+		b.WriteString("\n")
+		if i == 0 {
+			b.WriteString("|:-:|:-:|:-:|:-:|\n")
+		}
+	}
+	b.WriteString("\n")
+	pv := queryValue(query, "preview")
+	if pv == "" {
+		return
+	}
+	k, err := strconv.Atoi(pv)
+	if err != nil || k < 0 || k > 15 {
+		b.WriteString("Preview: the key must be 0-15.\n\n")
+		return
+	}
+	p := bx.machine()
+	committed := m.FB
+	_, st := p.Press(uint8(k), defaultCycles)
+	b.WriteString("**Preview of key " + hexDigit(k) + ": computed by this node's VM, not a transaction.**\n\n")
+	b.WriteString("| Committed frame | If you press " + hexDigit(k) + " |\n|:-:|:-:|\n")
+	b.WriteString("| " + svgImg(committed, committed, "committed frame") + " | " + svgImg(p.FB, committed, "preview of key "+hexDigit(k)) + " |\n\n")
+	same := p.FrameHash() == m.FrameHash()
+	switch {
+	case same && st == chip8.WaitingKey:
+		b.WriteString("Same frame: the ROM is waiting for a key it would not act on, or the key changes nothing visible.\n\n")
+	case same:
+		b.WriteString("Same frame: this key changes nothing you can see right now.\n\n")
+	default:
+		b.WriteString("Frame `" + p.FrameHash()[:16] + "` after the press, `" + m.FrameHash()[:16] + "` now. Press it for real with the keypad below (or fork first).\n\n")
+	}
+}

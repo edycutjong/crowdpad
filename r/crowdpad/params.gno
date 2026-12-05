@@ -10,6 +10,7 @@ const (
 	maxLicenceLen = 40
 	maxKeyMapLen  = 96
 
+	maxWall         = 4  // machines on the home page's positions wall (A23)
 	maxScores       = 10 // entries kept per ROM board
 	defaultCooldown = 2  // blocks between one address's presses on the shared machine
 	maxCooldown     = 1000

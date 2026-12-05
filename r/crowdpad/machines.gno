@@ -33,7 +33,7 @@ func New(cur realm, romID string) string {
 	r.Plays++
 	machines.Set(key(b.ID), b)
 	byOwner.Set(who.String(), append(ids, b.ID))
-	latest = b.ID
+	markLatest(b.ID)
 	return b.ID
 }
 
@@ -122,7 +122,7 @@ func Reset(cur realm, id, romID string) {
 	b.ForkedFrom = ""
 	b.Scored = false
 	boot(b, r, who)
-	latest = b.ID
+	markLatest(b.ID)
 }
 
 // Fork copies machine id, exactly as it stands (memory, registers, screen,
@@ -176,7 +176,7 @@ func Fork(cur realm, id, into string) string {
 	if counted {
 		src.Forks++
 	}
-	latest = dst.ID
+	markLatest(dst.ID)
 	return dst.ID
 }
 
@@ -225,5 +225,5 @@ func touch(b *Box, who address, used int64, st chip8.Status) {
 	b.LastUsed = used
 	b.LastStatus = st
 	b.Moves++
-	latest = b.ID
+	markLatest(b.ID)
 }

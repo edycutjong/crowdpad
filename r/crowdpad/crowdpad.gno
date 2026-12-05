@@ -104,7 +104,8 @@ var (
 	exhibit  string // id of the exhibit machine the home page opens on, "" = none (SetExhibit)
 	cooldown int64  = defaultCooldown // blocks between one address's presses on the shared machine
 
-	latest string // id of the machine touched last (New, Fork, Press, Run, Reset)
+	latest string   // id of the machine touched last (New, Fork, Press, Run, Reset)
+	recent []string // the last maxWall machines touched, most recent first (positions wall, A23)
 	self   string // this realm's package path, from init (links and printed commands)
 )
 
@@ -213,6 +214,20 @@ func clip(s string, n int) string {
 		return s[:n]
 	}
 	return s
+}
+
+// markLatest records that machine id was just touched: move-to-front, one
+// entry per machine, at most maxWall entries.
+func markLatest(id string) {
+	latest = id
+	out := make([]string, 0, maxWall)
+	out = append(out, id)
+	for _, r := range recent {
+		if r != id && len(out) < maxWall {
+			out = append(out, r)
+		}
+	}
+	recent = out
 }
 
 func height() int64 { return runtime.ChainHeight() }

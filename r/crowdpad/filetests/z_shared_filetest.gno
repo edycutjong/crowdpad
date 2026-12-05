@@ -87,7 +87,7 @@ func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	println(fails(func() { crowdpad.Run(cross(cur), sh, 100) }))
 	println(fails(func() { crowdpad.Press(cross(cur), sh, 3, crowdpad.DefaultCycles()+1) }))
-	println(fails(func() { crowdpad.Fork(cross(cur), sh, sh) }))
+	println(fails(func() { crowdpad.Fork(cross(cur), team, sh) }))
 	println(fails(func() { crowdpad.Reset(cross(cur), sh, "") }))
 	crowdpad.Press(cross(cur), sh, 3, 100)
 	println(crowdpad.Scoreboard(rom) != "", strings.Contains(crowdpad.Scoreboard(rom), " 3 1 "+sh))
@@ -153,7 +153,7 @@ func main(cur realm) {
 // exhibit: true
 // crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead
 // crowdpad: the shared arcade takes at most 300 cycles per press, got 301
-// crowdpad: cannot fork machine 1 over itself
+// crowdpad: machine 1 is the shared arcade: anyone can press it, nobody owns it; fork it to play your own copy
 // crowdpad: the shared arcade is still running: Reset opens once it is HALTED or TRAPPED
 // true true
 // crowdpad: the shared arcade is HALTED: reset it first (anyone can Reset it)

@@ -1,0 +1,30 @@
+# 2026-12-05T00:02:19Z Fork 1 1 (key crowdpad-player2)
+Enter password.
+GAS WANTED: 70000000
+GAS USED:   5095369
+HEIGHT:     0
+EVENTS:     []
+INFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 5350138
+TX HASH:    
+--= Error =--
+Data: crowdpad: cannot fork machine 1 over itself
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"crowdpad: cannot fork machine 1 over itself", args:[]interface {}(nil)}
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: crowdpad: cannot fork machine 1 over itself
+Stacktrace:
+panic: crowdpad: cannot fork machine 1 over itself
+Fork at gno.land/r/nym-crowdpad001/dev6/crowdpad/v1/machines.gno:156
+
+
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:88
+    1  gno/tm2/pkg/errors/errors.go:103
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567
+    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521
+    4  toolchain/runtime/panic.go:783
+    5  gno/gnovm/pkg/gnolang/machine.go:1891
+... 28 more lines elided,events:[]
+--= /Error =--
+

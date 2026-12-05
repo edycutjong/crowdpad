@@ -63,7 +63,7 @@ func main(cur realm) {
 	id := crowdpad.New(cross(cur), title)
 	crowdpad.Press(cross(cur), id, 5, crowdpad.DefaultCycles())
 	home = crowdpad.Render("")
-	has(home, "## Latest move", "![machine 1 screen](data:image/svg+xml;base64,", "key 5 read", "label=\"Fork this position\"")
+	has(home, "## Positions wall", "![machine 1](data:image/svg+xml;base64,", "label=\"Fork\"")
 
 	m := crowdpad.Render("m/" + id)
 	has(m, "### Owner controls", "| <gno-button", "label=\"C\"", "<gno-select name=\"key\" value=\"5\" selected=\"true\" />", "|:-:|:-:|:-:|:-:|", "### Registers", "```\nV0 ", "  V1 ", "\nstack",

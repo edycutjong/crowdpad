@@ -70,7 +70,7 @@ if exists "$PPATH"; then echo "  $PPATH already deployed: skipped"; else
   tx addpkg-chip8 addpkg -pkgpath "$PPATH" -pkgdir "$stage/p" -gas-fee 60000ugnot -gas-wanted 60000000 -max-deposit 10000000ugnot
 fi
 # 3. realm.
-tx addpkg-crowdpad addpkg -pkgpath "$RPATH" -pkgdir "$stage/r" -gas-fee 80000ugnot -gas-wanted 80000000 -max-deposit 20000000ugnot
+tx addpkg-crowdpad addpkg -pkgpath "$RPATH" -pkgdir "$stage/r" -gas-fee 200000ugnot -gas-wanted 200000000 -max-deposit 20000000ugnot
 # 4. Wait for live (Onyx parks new packages until the gpao oracle enables them).
 t0=$(date +%s); live=no
 for i in $(seq 1 ${LIVE_POLLS:-120}); do

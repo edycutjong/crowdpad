@@ -1,0 +1,118 @@
+// PKGPATH: gno.land/r/nym-crowdpad001/crowdpad/v1/filetests/z_wall
+
+// The positions wall (A23: the 4 most recently touched machines, move-to-front,
+// one entry per machine, reviewed ROMs only) and the read-only key preview
+// (A25: a copy of the machine runs inside Render; nothing is stored).
+package z_wall
+
+import (
+	"strings"
+	"testing"
+
+	"gno.land/p/nt/testutils/v0"
+
+	crowdpad "gno.land/r/nym-crowdpad001/crowdpad/v1"
+)
+
+var (
+	alice = testutils.TestAddress("alice")
+	bob   = testutils.TestAddress("bob")
+)
+
+const mazeHex = "00e0a35e603c611cd014660067006a6322b42324fe0a886089704e0279ff4e0879014e0478ff4e067801222e12146f0f8f854f0000ee6f078f954f0000ee80808063819081738011400000ee8c808d902312f065617f8012400100ee8b0023248680879023243a007aff4b02133a227200ee63034e0212984e0812988c604e047cff4e067c018d707dff22d87d0173ff43001296128a00ee8d704e027dff4e087d018c607cff22d87c0173ff430012b212a600ee8d707dff62038c607cff630322d87c0173ff430012cc12c07d0172ff420012d612ba00ee6f0f8fc54f0000ee6f078fd54f0000ee2312f06561808102310000ee618080112312f055308100ee80c0800e800e81d0811e811ea364d01400eea36b81d0811e811e811e811e81c4f11e00ee8060800e800e70018170811e811e7101a362d01200ee00e0a35e601e6107d014a368fa33f265631b640ef129d3457305f229d34581a06001135c60909060c0c0f0f0f0f00000000000000100000000000100000000000001010001000101010001000101010100000000000001000000010000000001000001010101010001010101010100010000000000000000010000000000000000010101010101000100010100010101000000000000010000000100000000010000010101000000010000000101000102"
+
+// A finished-at-boot ROM (V0 = 1, jump to itself): a stopped machine.
+const stopHex = "60011202"
+
+func fails(f func()) string {
+	{
+		r := revive(f)
+		if r == nil {
+			{
+				return "no panic"
+			}
+		}
+		return r.(string)
+	}
+}
+
+// wall returns the machine ids on the home page's positions wall, left to right.
+func wall() string {
+	home := crowdpad.Render("")
+	_, after, _ := strings.Cut(home, "## Positions wall")
+	before, _, _ := strings.Cut(after, "\n## ")
+	const marker = "](/r/nym-crowdpad001/crowdpad/v1:m/"
+	out := ""
+	rest := before
+	for {
+		k := strings.Index(rest, marker)
+		if k < 0 {
+			break
+		}
+		rest = rest[k+len(marker):]
+		out += rest[:1] + " "
+	}
+	return strings.TrimSpace(out)
+}
+
+func main(cur realm) {
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	maze := crowdpad.Upload(cross(cur), "Maze Walker", "test", "CC0-1.0", "vip", "2:^ 4:< 6:> 8:v", mazeHex)
+	stop := crowdpad.Upload(cross(cur), "Stopper", "test", "CC0-1.0", "vip", "", "60011202")
+	println("empty wall:", strings.Contains(crowdpad.Render(""), "No machine yet"))
+
+	testing.SetRealm(testing.NewUserRealm(alice))
+	a := crowdpad.New(cross(cur), maze)
+	b := crowdpad.New(cross(cur), maze)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	c := crowdpad.New(cross(cur), maze)
+	println("order after 3 New:", wall())
+	testing.SetRealm(testing.NewUserRealm(alice))
+	crowdpad.Press(cross(cur), a, 6, crowdpad.DefaultCycles())
+	println("press moves a to the front:", wall())
+	crowdpad.Press(cross(cur), a, 6, crowdpad.DefaultCycles())
+	println("one entry per machine:", wall())
+	d := crowdpad.New(cross(cur), maze)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	e := crowdpad.Fork(cross(cur), a, "")
+	println("capped at 4:", wall(), "(ids", a, b, c, d, e, ")")
+
+	// Unreviewed ROMs never reach the wall.
+	testing.SetRealm(testing.NewUserRealm(bob))
+	u := crowdpad.Upload(cross(cur), "Mine", "bob", "CC0-1.0", "vip", "", "60021202")
+	_ = u
+	// Hiding a ROM removes its machines from the wall.
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	crowdpad.Hide(cross(cur), maze, true)
+	println("hidden ROM, wall:", strings.Contains(crowdpad.Render(""), "No machine yet"))
+	crowdpad.Hide(cross(cur), maze, false)
+
+	// Preview: shows the frame a key would make; stores nothing.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	hash := crowdpad.FrameHash(a)
+	p := crowdpad.Render("m/" + a + "?preview=6")
+	println("preview labelled:", strings.Contains(p, "computed by this node's VM, not a transaction"), strings.Contains(p, "If you press 6"))
+	println("preview changed nothing:", crowdpad.FrameHash(a) == hash, strings.Contains(crowdpad.Render("m/"+a), "2 moves"), strings.Contains(p, "2 moves"))
+	println("bad key:", strings.Contains(crowdpad.Render("m/"+a+"?preview=16"), "must be 0-15"), strings.Contains(crowdpad.Render("m/"+a+"?preview=x"), "must be 0-15"))
+	println("preview keypad:", strings.Count(p, "m/"+a+"?preview="))
+	println("no preview param:", !strings.Contains(crowdpad.Render("m/"+a), "If you press"))
+	// A stopped machine: no preview keypad.
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	s := crowdpad.New(cross(cur), stop)
+	sp := crowdpad.Render("m/" + s + "?preview=3")
+	println("stopped:", strings.Contains(sp, "HALTED"), strings.Contains(sp, "no key changes it"), !strings.Contains(sp, "If you press"))
+}
+
+// Output:
+// empty wall: true
+// order after 3 New: 3 2 1
+// press moves a to the front: 1 3 2
+// one entry per machine: 1 3 2
+// capped at 4: 5 4 1 3 (ids 1 2 3 4 5 )
+// hidden ROM, wall: true
+// preview labelled: true true
+// preview changed nothing: true true true
+// bad key: true true
+// preview keypad: 16
+// no preview param: true
+// stopped: true true true

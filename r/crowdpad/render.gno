@@ -20,8 +20,8 @@ var keypadRows = [4][4]int{{1, 2, 3, 0xC}, {4, 5, 6, 0xD}, {7, 8, 9, 0xE}, {0xA,
 
 // Render serves the realm's pages:
 //
-//	""                 home: latest move, start a machine, ROM gallery
-//	"m/<id>"           a machine: screen, status, fork, keypad, registers
+//	""                 home: exhibit, shared arcade, positions wall, start a machine, gallery
+//	"m/<id>[?preview=k]" a machine: screen, status, fork, preview, keypad, registers
 //	"rom/<id>[?page=]" a ROM: metadata, disassembly, hexdump
 //	"owner?addr=g1..." an address's machines
 //	"gas"              measured gas: per opcode class, per tx, receipts
@@ -31,7 +31,7 @@ func Render(path string) string {
 	case route == "":
 		return renderHome(query)
 	case strings.HasPrefix(route, "m/"):
-		return renderMachine(strings.TrimPrefix(route, "m/"))
+		return renderMachine(strings.TrimPrefix(route, "m/"), query)
 	case strings.HasPrefix(route, "rom/"):
 		return renderRom(strings.TrimPrefix(route, "rom/"), query)
 	case route == "owner":
@@ -52,20 +52,7 @@ func renderHome(query string) string {
 	writeExhibit(&b)
 	writeSharedBlock(&b)
 
-	if v := machines.Get(key(latest)); latest != "" && latest != exhibit && latest != shared && v != nil {
-		b.WriteString("## Latest move\n\n")
-		bx := v.(*Box)
-		r := romOf(bx)
-		m := bx.machine()
-		b.WriteString(screen(bx, m, "machine "+bx.ID) + "\n\n")
-		b.WriteString(statusLine(bx, m) + "\n\n")
-		b.WriteString("Machine [" + bx.ID + "](" + link("m/"+bx.ID) + ") · " + romName(r) + " · " +
-			plural(bx.Moves, "move") + " · " + plural(bx.Forks, "fork") + "\n\n")
-		b.WriteString(`<gno-button href="` + link("m/"+bx.ID) + `" label="Open machine ` + bx.ID + `" variant="outline" /> ` +
-			`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" />` + "\n\n")
-	} else if latest == "" {
-		b.WriteString("No machine yet. Start the first one below.\n\n")
-	}
+	writeWall(&b)
 
 	b.WriteString("## Start your own machine\n\n")
 	b.WriteString("Pick a ROM. `New` creates a machine you own and boots it to its first frame. " + costLine() + "\n\n")
@@ -140,7 +127,7 @@ func renderGallery(b *strings.Builder, query string) {
 
 // --- machine ---
 
-func renderMachine(id string) string {
+func renderMachine(id, query string) string {
 	v := machines.Get(key(id))
 	ok := v != nil
 	if !ok {
@@ -157,6 +144,7 @@ func renderMachine(id string) string {
 
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` +
 		"Anyone can fork: you get your own copy of this exact state and play on. " + depositNote() + "\n\n")
+	writePreview(&b, bx, m, query)
 
 	sh := isShared(bx)
 	if sh {
