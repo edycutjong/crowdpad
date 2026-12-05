@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crowdpad · architecture</title>
+<meta name="description" content="A gnoweb keypad link becomes a signed Press transaction; the crowdpad realm restores the machine from its box, runs a batch of CHIP-8 cycles in the pure chip8 package, saves the snapshot back, and Render returns the new frame to gnoweb as an afterglow SVG.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<!-- Generated from the code at commit d42fb7b. -->
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#14110D;--bezel:#2A2219;--brass:#B08D57;--ink:#EFE6D6;--ink-dim:#9C8F7A;--soft:#887B67;--phosphor:#FFB000;
+--font-body:'IBM Plex Sans', system-ui, sans-serif;--font-mono:'IBM Plex Mono', ui-monospace, monospace}
+html{background:var(--bg)}
+body{font-family:var(--font-body);color:var(--ink);background:var(--bg);padding:48px 32px 64px;line-height:1.55}
+.frame{max-width:1096px;margin:0 auto}
+.eyebrow{font-family:var(--font-mono);font-weight:500;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-bottom:.5rem}
+h1{font-family:var(--font-mono);font-weight:500;font-size:clamp(1.6rem,2.4vw + .8rem,2.3rem);line-height:1.15;margin-bottom:.75rem}
+.lede{color:var(--ink-dim);max-width:72ch;margin-bottom:2rem}
+.diagram-container{width:100%;overflow-x:auto;border:1px solid rgba(176,141,87,.28);border-radius:6px}
+.diagram-container svg{width:100%;min-width:1096px;display:block}
+.hint{display:none;font-family:var(--font-mono);font-size:.8rem;color:var(--ink-dim);margin:.5rem 0 0}
+@media (max-width:1159px){.hint{display:block}}
+figcaption{font-family:var(--font-mono);font-size:.8rem;color:var(--ink-dim);margin-top:.75rem}
+section{max-width:84ch;margin-top:3rem}
+h2{font-family:var(--font-mono);font-weight:500;font-size:1.3rem;margin-bottom:1rem}
+ol,ul{padding-left:1.4rem}
+li{margin-bottom:.7rem}
+li::marker{font-family:var(--font-mono);color:var(--phosphor)}
+code{font-family:var(--font-mono);font-size:.9em;color:var(--ink);background:var(--bezel);padding:.05em .3em;border-radius:2px;overflow-wrap:break-word}
+strong{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .75rem .55rem 0;border-bottom:1px solid rgba(176,141,87,.28)}
+td:first-child{white-space:nowrap}
+th{font-family:var(--font-mono);font-weight:500;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+a{color:var(--ink);text-decoration-color:var(--brass);text-underline-offset:3px}
+a:hover,a:focus-visible{color:var(--phosphor);text-decoration-color:var(--phosphor)}
+a:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
+.fine{font-size:.85rem;color:var(--ink-dim);margin-top:2.5rem;max-width:84ch}
+@media (max-width:600px){body{padding:32px 16px 48px}table{font-size:.85rem}td:first-child{white-space:normal;min-width:7.5em}}
+@media print{.diagram-container{overflow-x:visible}.diagram-container svg{min-width:0}}
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">Crowdpad · docs</p>
+<h1>Architecture, as built</h1>
+<p class="lede">A CHIP-8 computer that lives in a Gno realm. The interpreter is a pure package; the realm keeps each machine in a box; gnoweb, gno.land's stock web front end, shows it. Crowdpad has no backend of its own: every frame is computed inside a transaction and read back through the realm's <code>Render</code>.</p>
+<figure>
+<div class="diagram-container">
+<svg viewBox="0 0 1096 924" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+<title id="architecture-title">Crowdpad architecture: every keypress is a transaction</title>
+<desc id="architecture-desc">A gnoweb keypad link becomes a signed Press transaction; the crowdpad realm restores the machine from its box, runs a batch of CHIP-8 cycles in the pure chip8 package, saves the snapshot back, and Render returns the new frame to gnoweb as an afterglow SVG.</desc>
+<defs>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.9" fill="rgba(176,141,87,0.10)"/></pattern>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#EFE6D6"/></marker>
+<marker id="arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9C8F7A"/></marker>
+</defs>
+<rect width="1096" height="924" fill="#14110D"/>
+<rect width="1096" height="924" fill="url(#dots)"/>
+<text x="40" y="48" fill="#887B67" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">CROWDPAD · ARCHITECTURE, AS BUILT</text>
+<path d="M43.64 66.91V96H61.82V92.36H47.27V81.45H58.18V77.82H47.27V70.55H61.82V66.91ZM69.09 74.18V85.09H72.73V74.18ZM83.64 74.18V85.09H87.27V74.18ZM76.36 92.36V85.09H72.73V92.36ZM76.36 92.36V96H80V92.36ZM80 85.09V92.36H83.64V85.09ZM98.18 74.18V77.82H109.09V74.18ZM94.55 77.82V92.36H98.18V85.09H112.73V77.82H109.09V81.45H98.18V77.82ZM98.18 92.36V96H109.09V92.36ZM109.09 88.73V92.36H112.73V88.73ZM127.27 74.18H120V77.82H123.64V92.36H120V96H134.55V92.36H127.27V81.45H130.91V77.82H127.27ZM138.18 74.18H130.91V77.82H138.18ZM145.45 74.18V85.09H149.09V74.18ZM160 74.18V85.09H163.64V74.18ZM152.73 92.36V99.64H156.36V92.36ZM152.73 99.64H145.45V103.27H152.73ZM156.36 85.09V92.36H160V85.09ZM149.09 85.09V92.36H152.73V85.09ZM196.36 66.91V96H200V88.73H207.27V81.45H203.64V85.09H200V66.91ZM210.91 74.18V77.82H214.55V74.18ZM207.27 77.82V81.45H210.91V77.82ZM207.27 88.73V92.36H210.91V88.73ZM210.91 92.36V96H214.55V92.36ZM225.45 74.18V77.82H236.36V74.18ZM221.82 77.82V92.36H225.45V85.09H240V77.82H236.36V81.45H225.45V77.82ZM225.45 92.36V96H236.36V92.36ZM236.36 88.73V92.36H240V88.73ZM247.27 74.18V85.09H250.91V74.18ZM261.82 74.18V85.09H265.45V74.18ZM254.55 92.36V99.64H258.18V92.36ZM254.55 99.64H247.27V103.27H254.55ZM258.18 85.09V92.36H261.82V85.09ZM250.91 85.09V92.36H254.55V85.09ZM272.73 74.18V103.27H276.36V92.36H280V88.73H276.36V81.45H280V77.82H276.36V74.18ZM280 74.18V77.82H287.27V74.18ZM287.27 77.82V92.36H290.91V77.82ZM280 92.36V96H287.27V92.36ZM305.45 74.18H298.18V77.82H301.82V92.36H298.18V96H312.73V92.36H305.45V81.45H309.09V77.82H305.45ZM316.36 74.18H309.09V77.82H316.36ZM327.27 74.18V77.82H338.18V74.18ZM323.64 77.82V92.36H327.27V85.09H341.82V77.82H338.18V81.45H327.27V77.82ZM327.27 92.36V96H338.18V92.36ZM338.18 88.73V92.36H341.82V88.73ZM363.64 92.36H352.73V96H363.64ZM352.73 92.36V88.73H349.09V92.36ZM363.64 74.18H352.73V77.82H363.64ZM349.09 77.82V81.45H352.73V77.82ZM352.73 81.45V85.09H363.64V81.45ZM363.64 85.09V92.36H367.27V85.09ZM363.64 77.82V81.45H367.27V77.82ZM389.09 92.36H378.18V96H389.09ZM378.18 92.36V88.73H374.55V92.36ZM389.09 74.18H378.18V77.82H389.09ZM374.55 77.82V81.45H378.18V77.82ZM378.18 81.45V85.09H389.09V81.45ZM389.09 85.09V92.36H392.73V85.09ZM389.09 77.82V81.45H392.73V77.82ZM432.73 77.82V92.36H425.45V96H443.64V92.36H436.36V74.18H425.45V77.82ZM432.73 66.91V70.55H436.36V66.91ZM465.45 92.36H454.55V96H465.45ZM454.55 92.36V88.73H450.91V92.36ZM465.45 74.18H454.55V77.82H465.45ZM450.91 77.82V81.45H454.55V77.82ZM454.55 81.45V85.09H465.45V81.45ZM465.45 85.09V92.36H469.09V85.09ZM465.45 77.82V81.45H469.09V77.82ZM501.82 85.09V92.36H505.45V85.09ZM505.45 92.36V96H512.73V92.36ZM512.73 88.73V92.36H516.36V96H520V77.82H516.36V81.45H505.45V85.09H516.36V88.73ZM505.45 74.18V77.82H516.36V74.18ZM556.36 66.91V74.18H552.73V77.82H556.36V92.36H560V77.82H570.91V74.18H560V66.91ZM560 92.36V96H567.27V92.36ZM567.27 88.73V92.36H570.91V88.73ZM585.45 74.18H578.18V77.82H581.82V92.36H578.18V96H592.73V92.36H585.45V81.45H589.09V77.82H585.45ZM596.36 74.18H589.09V77.82H596.36ZM603.64 85.09V92.36H607.27V85.09ZM607.27 92.36V96H614.55V92.36ZM614.55 88.73V92.36H618.18V96H621.82V77.82H618.18V81.45H607.27V85.09H618.18V88.73ZM607.27 74.18V77.82H618.18V74.18ZM629.09 74.18V96H632.73V81.45H636.36V77.82H632.73V74.18ZM636.36 74.18V77.82H643.64V74.18ZM643.64 77.82V96H647.27V77.82ZM669.09 92.36H658.18V96H669.09ZM658.18 92.36V88.73H654.55V92.36ZM669.09 74.18H658.18V77.82H669.09ZM654.55 77.82V81.45H658.18V77.82ZM658.18 81.45V85.09H669.09V81.45ZM669.09 85.09V92.36H672.73V85.09ZM669.09 77.82V81.45H672.73V77.82ZM680 85.09V92.36H683.64V85.09ZM683.64 92.36V96H690.91V92.36ZM690.91 88.73V92.36H694.55V96H698.18V77.82H694.55V81.45H683.64V85.09H694.55V88.73ZM683.64 74.18V77.82H694.55V74.18ZM709.09 74.18V77.82H720V74.18ZM705.45 77.82V92.36H709.09V77.82ZM709.09 92.36V96H720V92.36ZM720 77.82V81.45H723.64V77.82ZM720 88.73V92.36H723.64V88.73ZM734.55 66.91V74.18H730.91V77.82H734.55V92.36H738.18V77.82H749.09V74.18H738.18V66.91ZM738.18 92.36V96H745.45V92.36ZM745.45 88.73V92.36H749.09V88.73ZM763.64 77.82V92.36H756.36V96H774.55V92.36H767.27V74.18H756.36V77.82ZM763.64 66.91V70.55H767.27V66.91ZM785.45 74.18V77.82H796.36V74.18ZM796.36 77.82V92.36H800V77.82ZM781.82 77.82V92.36H785.45V77.82ZM785.45 92.36V96H796.36V92.36ZM807.27 74.18V96H810.91V81.45H814.55V77.82H810.91V74.18ZM814.55 74.18V77.82H821.82V74.18ZM821.82 77.82V96H825.45V77.82ZM840 88.73V96H843.64V88.73Z" fill="#EFE6D6" aria-hidden="true"/>
+<rect data-zone="chain" x="352" y="120" width="704" height="764" rx="8" fill="rgba(239,230,214,0.02)" stroke="rgba(176,141,87,0.28)" stroke-width="1"/>
+<rect data-zone="realm" x="372" y="160" width="268" height="704" rx="8" fill="rgba(239,230,214,0.025)" stroke="rgba(176,141,87,0.45)" stroke-width="1"/>
+<rect data-zone="package" x="756" y="160" width="284" height="540" rx="8" fill="rgba(239,230,214,0.025)" stroke="rgba(176,141,87,0.45)" stroke-width="1"/>
+<text x="40" y="146" fill="#887B67" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">OFF-CHAIN · PLAYER</text>
+<text x="368" y="146" fill="#9C8F7A" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">ON-CHAIN · A TX RUNS ON EVERY VALIDATOR · A RENDER ON ONE NODE</text>
+<text x="388" y="186" fill="#9C8F7A" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">REALM · PERSISTENT STATE</text>
+<text x="388" y="206" fill="#9C8F7A" font-size="13" font-weight="400" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">r/nym-crowdpad001/crowdpad/v1</text>
+<text x="772" y="186" fill="#9C8F7A" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">PACKAGE · STDLIB ONLY</text>
+<text x="772" y="206" fill="#9C8F7A" font-size="13" font-weight="400" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">p/nym-crowdpad001/chip8/v0</text>
+<path data-conn="tx-link" d="M 144,484 L 144,600" fill="none" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<g data-label="tx-link"><rect x="152" y="532" width="92" height="20" rx="2" fill="#14110D"/><text x="198" y="546" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em"><tspan font-weight="600">1</tspan> TX LINK</text></g>
+<path data-conn="msgcall" d="M 248,648 L 392,648" fill="none" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<g data-label="msgcall"><rect x="268" y="620" width="108" height="20" rx="2" fill="#14110D"/><text x="322" y="634" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em"><tspan font-weight="600">2</tspan> SIGNED TX</text></g>
+<path data-conn="restore" d="M 620,424 L 776,424" fill="none" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<g data-label="restore"><rect x="652" y="396" width="92" height="20" rx="2" fill="#14110D"/><text x="698" y="410" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em"><tspan font-weight="600">3</tspan> RESTORE</text></g>
+<path data-conn="press" d="M 620,648 L 776,648" fill="none" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<g data-label="press"><rect x="632" y="620" width="136" height="20" rx="2" fill="#14110D"/><text x="700" y="634" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em"><tspan font-weight="600">4</tspan> PRESS(KEY,N)</text></g>
+<path data-conn="snapshot" d="M 776,460 L 620,460" fill="none" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<g data-label="snapshot"><rect x="648" y="468" width="100" height="20" rx="2" fill="#14110D"/><text x="698" y="482" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em"><tspan font-weight="600">5</tspan> SNAPSHOT</text></g>
+<path data-conn="read" d="M 452,388 L 452,332" fill="none" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<g data-label="read"><rect x="460" y="352" width="108" height="20" rx="2" fill="#14110D"/><text x="514" y="366" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em"><tspan font-weight="600">6</tspan> SNAP+PREV</text></g>
+<path data-conn="qrender" d="M 392,278 L 248,278" fill="none" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<g data-label="qrender"><rect x="264" y="248" width="116" height="20" rx="2" fill="#14110D"/><text x="322" y="262" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em"><tspan font-weight="600">7</tspan> VM/QRENDER</text></g>
+<path data-conn="svg" d="M 620,278 L 776,278" fill="none" stroke="#9C8F7A" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<g data-label="svg"><rect x="636" y="248" width="124" height="20" rx="2" fill="#14110D"/><text x="698" y="262" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SVG(FB, PREV)</text></g>
+<path data-conn="rom" d="M 504,732 L 504,676" fill="none" stroke="#9C8F7A" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<g data-label="rom"><rect x="512" y="696" width="92" height="20" rx="2" fill="#14110D"/><text x="558" y="710" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ROM BYTES</text></g>
+<path data-conn="fork" d="M 560,552 L 560,496" fill="none" stroke="#9C8F7A" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<g data-label="fork"><rect x="428" y="512" width="124" height="20" rx="2" fill="#14110D"/><text x="490" y="526" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">FORK(ID,INTO)</text></g>
+<g data-node="page" data-src="r/crowdpad/render.gno: renderMachine, writeKeypad, tx">
+<rect x="40" y="160" width="208" height="324" rx="6" fill="#14110D"/>
+<rect data-role="bounds" x="40" y="160" width="208" height="324" rx="6" fill="rgba(156,143,122,0.10)" stroke="#887B67" stroke-width="1"/>
+<rect x="48" y="168" width="44" height="16" rx="2" fill="none" stroke="rgba(136,123,103,0.70)" stroke-width="0.8"/>
+<text x="70" y="180" fill="#9C8F7A" font-size="11" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PAGE</text>
+<text x="52" y="210" fill="#EFE6D6" font-size="18" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif">gnoweb page</text>
+<text x="52" y="232" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">…/crowdpad/v1:m/&lt;id&gt;</text>
+<svg data-frame="maze-25" x="48" y="248" width="192" height="96" viewBox="0 0 64 32" shape-rendering="crispEdges" aria-hidden="true"><rect width='64' height='32' fill='#14110D'/><path fill='none' stroke='#8C5A14' stroke-width='.24' d='M49.12 17.12h1.76v.76h-1.76zM49.12 18.12h1.76v.76h-1.76z'/><path fill='#FFB000' d='M12 0h4v1h-4zM12 1h4v1h-4zM12 2h4v1h-4zM12 3h4v1h-4zM0 4h8v1h-8zM12 4h4v1h-4zM0 5h8v1h-8zM12 5h4v1h-4zM0 6h8v1h-8zM12 6h4v1h-4zM0 7h8v1h-8zM12 7h4v1h-4zM4 12h20v1h-20zM28 12h24v1h-24zM4 13h20v1h-20zM28 13h24v1h-24zM4 14h20v1h-20zM28 14h24v1h-24zM4 15h20v1h-20zM28 15h24v1h-24zM28 16h4v1h-4zM28 17h4v1h-4zM28 18h4v1h-4zM28 19h4v1h-4zM0 20h24v1h-24zM28 20h4v1h-4zM36 20h8v1h-8zM48 20h8v1h-8zM0 21h24v1h-24zM28 21h4v1h-4zM36 21h8v1h-8zM48 21h8v1h-8zM0 22h24v1h-24zM28 22h4v1h-4zM36 22h8v1h-8zM48 22h8v1h-8zM0 23h24v1h-24zM28 23h4v1h-4zM36 23h8v1h-8zM48 23h8v1h-8zM20 24h4v1h-4zM36 24h4v1h-4zM20 25h4v1h-4zM36 25h4v1h-4zM20 26h4v1h-4zM36 26h4v1h-4zM20 27h4v1h-4zM36 27h4v1h-4zM28 28h4v1h-4zM61 28h2v1h-2zM28 29h4v1h-4zM60 29h1v1h-1zM63 29h1v1h-1zM28 30h4v1h-4zM60 30h1v1h-1zM63 30h1v1h-1zM28 31h4v1h-4zM61 31h2v1h-2z'/><path fill='#FFF1C9' d='M56 12h4v1h-4zM56 13h4v1h-4zM56 14h4v1h-4zM56 15h4v1h-4zM53 17h2v1h-2zM53 18h2v1h-2zM56 20h4v1h-4zM56 21h4v1h-4zM56 22h4v1h-4zM56 23h4v1h-4z'/></svg><rect x="48" y="248" width="192" height="96" fill="none" stroke="rgba(176,141,87,0.60)" stroke-width="1"/><text x="48" y="364" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace">300 cycles · key 6 read</text><rect x="52" y="376" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M71.5 384V389H69.5V390H74.5V389H72.5V382H71.5V383H69.5V384Z" fill="#9C8F7A" aria-hidden="true"/><rect x="100" y="376" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M117.5 388V390H122.5V389H118.5V388ZM121.5 383V382H118.5V383ZM121.5 383V385H122.5V383ZM118.5 387V388H119.5V387ZM117.5 383V384H118.5V383ZM120.5 385V386H121.5V385ZM119.5 386V387H120.5V386Z" fill="#9C8F7A" aria-hidden="true"/><rect x="148" y="376" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M165.5 383V384H166.5V383ZM166.5 382V383H169.5V382ZM169.5 383V385H170.5V383ZM167.5 385V386H169.5V385ZM169.5 386V389H170.5V386ZM169.5 389H166.5V390H169.5ZM166.5 389V388H165.5V389Z" fill="#9C8F7A" aria-hidden="true"/><rect x="196" y="376" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M213.5 383V389H214.5V383ZM214.5 389V390H217.5V389ZM217.5 388V389H218.5V388ZM214.5 382V383H217.5V382ZM217.5 383V384H218.5V383Z" fill="#9C8F7A" aria-hidden="true"/><rect x="52" y="400" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M72.5 406V407H73.5V411H70.5V409H69.5V412H73.5V414H74.5V406ZM71.5 407V408H72.5V407ZM70.5 408V409H71.5V408Z" fill="#9C8F7A" aria-hidden="true"/><rect x="100" y="400" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M117.5 406V410H121.5V409H118.5V407H122.5V406ZM121.5 410V413H122.5V410ZM121.5 413H118.5V414H121.5ZM118.5 413V412H117.5V413Z" fill="#9C8F7A" aria-hidden="true"/><rect x="148" y="400" width="40" height="20" rx="2" fill="rgba(239,230,214,0.10)" stroke="#EFE6D6" stroke-width="1.4"/><path d="M166.5 406V407H169.5V406ZM165.5 407V413H166.5V410H169.5V409H166.5V407ZM169.5 410V413H170.5V410ZM166.5 413V414H169.5V413ZM169.5 407V408H170.5V407Z" fill="#EFE6D6" aria-hidden="true"/><rect x="196" y="400" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M213.5 406V414H217.5V413H214.5V407H217.5V406ZM217.5 407V413H218.5V407Z" fill="#9C8F7A" aria-hidden="true"/><rect x="52" y="424" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M70.5 435V438H71.5V435ZM71.5 434V435H72.5V434ZM72.5 433V434H73.5V433ZM73.5 431V433H74.5V430H69.5V431Z" fill="#9C8F7A" aria-hidden="true"/><rect x="100" y="424" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M117.5 431V433H118.5V431ZM121.5 431V430H118.5V431ZM121.5 431V433H122.5V431ZM118.5 433V434H121.5V433ZM121.5 434V437H122.5V434ZM117.5 434V437H118.5V434ZM121.5 437H118.5V438H121.5Z" fill="#9C8F7A" aria-hidden="true"/><rect x="148" y="424" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M169.5 437H166.5V438H169.5ZM166.5 437V436H165.5V437ZM169.5 434H166.5V435H169.5V437H170.5V431H169.5ZM166.5 434V431H165.5V434ZM166.5 430V431H169.5V430Z" fill="#9C8F7A" aria-hidden="true"/><rect x="196" y="424" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M213.5 430V438H218.5V437H214.5V434H217.5V433H214.5V431H218.5V430Z" fill="#9C8F7A" aria-hidden="true"/><rect x="52" y="448" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M69.5 456V462H70.5V459H73.5V462H74.5V456H73.5V458H70.5V456ZM71.5 454V455H72.5V454ZM70.5 455V456H71.5V455ZM72.5 455V456H73.5V455Z" fill="#9C8F7A" aria-hidden="true"/><rect x="100" y="448" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M117.5 455V461H118.5V459H119.5V458H118.5V455ZM118.5 461V462H121.5V461ZM118.5 454V455H121.5V454ZM121.5 455V456H120.5V457H121.5V461H122.5V455ZM119.5 457V458H120.5V457Z" fill="#9C8F7A" aria-hidden="true"/><rect x="148" y="448" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M165.5 454V462H169.5V461H166.5V458H169.5V457H166.5V455H169.5V454ZM169.5 458V461H170.5V458ZM169.5 455V457H170.5V455Z" fill="#9C8F7A" aria-hidden="true"/><rect x="196" y="448" width="40" height="20" rx="2" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><path d="M213.5 454V462H214.5V458H217.5V457H214.5V455H218.5V454Z" fill="#9C8F7A" aria-hidden="true"/>
+</g>
+<g data-node="signer" data-src="external: gnokey (gno.land); used by scripts/open-final.sh">
+<rect x="40" y="600" width="208" height="96" rx="6" fill="#14110D"/>
+<rect data-role="bounds" x="40" y="600" width="208" height="96" rx="6" fill="rgba(156,143,122,0.10)" stroke="#887B67" stroke-width="1"/>
+<rect x="48" y="608" width="36" height="16" rx="2" fill="none" stroke="rgba(136,123,103,0.70)" stroke-width="0.8"/>
+<text x="66" y="620" fill="#9C8F7A" font-size="11" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">KEY</text>
+<text x="52" y="650" fill="#EFE6D6" font-size="18" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif">Player signs</text>
+<text x="52" y="672" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">gnokey maketx call</text>
+
+</g>
+<g data-node="render" data-src="r/crowdpad/render.gno: Render, renderMachine, screen">
+<rect x="392" y="224" width="228" height="108" rx="6" fill="#14110D"/>
+<rect data-role="bounds" x="392" y="224" width="228" height="108" rx="6" fill="#2A2219" stroke="#B08D57" stroke-width="1"/>
+<rect x="400" y="232" width="44" height="16" rx="2" fill="none" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/>
+<text x="422" y="244" fill="#B08D57" font-size="11" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">VIEW</text>
+<text x="404" y="274" fill="#EFE6D6" font-size="18" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif">Page renderer</text>
+<text x="404" y="296" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">Render(path)</text>
+<text x="404" y="314" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">m/&lt;id&gt; · rom/&lt;id&gt; · gas</text>
+
+</g>
+<g data-node="machines" data-src="r/crowdpad/crowdpad.gno: machines, Box, Box.machine, Box.save">
+<rect x="392" y="388" width="228" height="108" rx="6" fill="#14110D"/>
+<rect data-role="bounds" x="392" y="388" width="228" height="108" rx="6" fill="rgba(239,230,214,0.05)" stroke="#9C8F7A" stroke-width="1"/>
+<rect x="400" y="396" width="52" height="16" rx="2" fill="none" stroke="rgba(156,143,122,0.55)" stroke-width="0.8"/>
+<text x="426" y="408" fill="#9C8F7A" font-size="11" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+<text x="404" y="438" fill="#EFE6D6" font-size="18" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif">Machine boxes</text>
+<text x="404" y="460" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">machines avl.Tree</text>
+<text x="404" y="478" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">*Box: Snap, Prev, Owner</text>
+
+</g>
+<g data-node="entry" data-src="r/crowdpad/machines.gno: New, Press, Run, Reset, Fork; mustOwn, isShared">
+<rect x="392" y="552" width="228" height="124" rx="6" fill="#14110D"/>
+<rect data-role="bounds" x="392" y="552" width="228" height="124" rx="6" fill="#2A2219" stroke="#B08D57" stroke-width="1"/>
+<rect x="400" y="560" width="28" height="16" rx="2" fill="none" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/>
+<text x="414" y="572" fill="#B08D57" font-size="11" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">TX</text>
+<text x="404" y="602" fill="#EFE6D6" font-size="18" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif">Crossing functions</text>
+<text x="404" y="624" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">Press(id, key, cycles)</text>
+<text x="404" y="642" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">owner-only unless shared</text>
+<text x="404" y="660" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">New, Run, Reset, Fork</text>
+
+</g>
+<g data-node="registry" data-src="r/crowdpad/crowdpad.gno: roms, Rom; registry.gno: Upload">
+<rect x="392" y="732" width="228" height="108" rx="6" fill="#14110D"/>
+<rect data-role="bounds" x="392" y="732" width="228" height="108" rx="6" fill="rgba(239,230,214,0.05)" stroke="#9C8F7A" stroke-width="1"/>
+<rect x="400" y="740" width="52" height="16" rx="2" fill="none" stroke="rgba(156,143,122,0.55)" stroke-width="0.8"/>
+<text x="426" y="752" fill="#9C8F7A" font-size="11" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+<text x="404" y="782" fill="#EFE6D6" font-size="18" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif">ROM registry</text>
+<text x="404" y="804" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">roms avl.Tree</text>
+<text x="404" y="822" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">*Rom: Bytes, Licence</text>
+
+</g>
+<g data-node="svg" data-src="p/chip8/svg.gno: SVG">
+<rect x="776" y="224" width="244" height="108" rx="6" fill="#14110D"/>
+<rect data-role="bounds" x="776" y="224" width="244" height="108" rx="6" fill="#2A2219" stroke="#B08D57" stroke-width="1"/>
+<rect x="784" y="232" width="44" height="16" rx="2" fill="none" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/>
+<text x="806" y="244" fill="#B08D57" font-size="11" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PURE</text>
+<text x="788" y="274" fill="#EFE6D6" font-size="18" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif">Afterglow screen</text>
+<text x="788" y="296" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">SVG(fb, prev)</text>
+<text x="788" y="314" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">drawn · persisted · erased</text>
+
+</g>
+<g data-node="interp" data-src="p/chip8/chip8.gno: Machine, Press, Step, Fork; snapshot.gno: Snapshot, Restore; quirks.gno: Quirks; disasm.gno: opcodes">
+<rect x="776" y="388" width="244" height="288" rx="6" fill="#14110D"/>
+<rect data-role="bounds" x="776" y="388" width="244" height="288" rx="6" fill="rgba(255,176,0,0.08)" stroke="#FFB000" stroke-width="1.4"/>
+<rect x="784" y="396" width="44" height="16" rx="2" fill="none" stroke="rgba(255,176,0,0.55)" stroke-width="0.8"/>
+<text x="806" y="408" fill="#FFB000" font-size="11" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PURE</text>
+<text x="788" y="438" fill="#EFE6D6" font-size="18" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif">CHIP-8 interpreter</text>
+<text x="788" y="460" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">Press(k, n) → Step(fuel)</text>
+<text x="788" y="478" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">Snapshot · Restore · Fork</text>
+<text x="788" y="496" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">35 opcodes · Quirks</text>
+<text x="788" y="514" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">V0–VF · I · PC · SP</text>
+<text x="788" y="532" fill="#9C8F7A" font-size="14" font-family="'IBM Plex Mono', ui-monospace, monospace">Stack · DT · ST · FB 64×32</text>
+<text x="788" y="558" fill="#9C8F7A" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" letter-spacing="0.12em">MEM · 4096 BYTES</text><rect x="788" y="592" width="220" height="16" fill="#2A2219" stroke="rgba(176,141,87,0.55)" stroke-width="0.8"/><rect x="792.30" y="592" width="4.30" height="16" fill="#EFE6D6"/><rect x="815.50" y="592" width="192.50" height="16" fill="rgba(255,176,0,0.22)" stroke="#FFB000" stroke-width="0.8"/><line x1="815.50" y1="586" x2="815.50" y2="592" stroke="#FFB000" stroke-width="0.8"/><text x="815.50" y="582" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace">0x200 program ≤ 3,584 B</text><line x1="792.30" y1="608" x2="792.30" y2="614" stroke="#EFE6D6" stroke-width="0.8"/><text x="788" y="628" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace">0x000 · font 0x050</text><text x="1008" y="628" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="end">0xFFF</text>
+</g>
+<text x="40" y="732" fill="#887B67" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">LEGEND · ARROWS FOLLOW THE DATA</text>
+<rect x="40" y="749" width="16" height="12" rx="2" fill="rgba(255,176,0,0.08)" stroke="#FFB000" stroke-width="1"/>
+<text data-legend="1" x="64" y="760" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Sans', system-ui, sans-serif">Focal: the interpreter</text>
+<rect x="40" y="769" width="16" height="12" rx="2" fill="#2A2219" stroke="#B08D57" stroke-width="1"/>
+<text data-legend="1" x="64" y="780" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Sans', system-ui, sans-serif">Function</text>
+<rect x="40" y="789" width="16" height="12" rx="2" fill="rgba(239,230,214,0.05)" stroke="#9C8F7A" stroke-width="1"/>
+<text data-legend="1" x="64" y="800" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Sans', system-ui, sans-serif">Realm state</text>
+<rect x="40" y="809" width="16" height="12" rx="2" fill="rgba(156,143,122,0.10)" stroke="#887B67" stroke-width="1"/>
+<text data-legend="1" x="64" y="820" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Sans', system-ui, sans-serif">Player side</text>
+<line x1="40" y1="835" x2="68" y2="835" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+<text data-legend="1" x="76" y="840" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Sans', system-ui, sans-serif">One keypress, steps 1–7</text>
+<line x1="40" y1="855" x2="68" y2="855" stroke="#9C8F7A" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+<text data-legend="1" x="76" y="860" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Sans', system-ui, sans-serif">Side path</text>
+<rect x="40" y="869" width="12" height="12" fill="#FFF1C9"/>
+<rect x="56" y="869" width="12" height="12" fill="#FFB000"/>
+<rect x="72.5" y="869.5" width="11" height="11" fill="none" stroke="#8C5A14" stroke-width="1.4"/>
+<text data-legend="1" x="92" y="880" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Sans', system-ui, sans-serif">Pixels the last tx drew · kept · erased</text>
+<line x1="776" y1="728" x2="776" y2="828" stroke="rgba(176,141,87,0.55)" stroke-width="1.5"/>
+<text x="788" y="744" fill="#9C8F7A" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">GAS · ONE TX, 300 CYCLES</text>
+<text x="788" y="772" fill="#EFE6D6" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">11.6–16.0M gas</text>
+<text x="909.2" y="772" fill="#9C8F7A" font-size="13" font-weight="400" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">seed ROMs</text>
+<text x="788" y="794" fill="#EFE6D6" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">53.1M gas</text>
+<text x="909.2" y="794" fill="#9C8F7A" font-size="13" font-weight="400" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">costliest ROM</text>
+<text x="788" y="822" fill="#9C8F7A" font-size="13" font-weight="400" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">measured · table at …/v1:gas</text>
+</svg>
+</div>
+<p class="hint">The figure scrolls sideways. Full-size image: <a href="architecture.png">architecture.png</a>. The same steps are written out below.</p>
+<figcaption>Steps 1–7 are one keypress. Every arrow, numbered or not, points the way the data moves: ROM BYTES runs from the registry into <code>New</code> and <code>Reset</code>. The screen in the page box is a real frame that <code>Render</code> returned on a local gnodev chain: Maze Walker after key 6.</figcaption>
+</figure>
+
+<section>
+<h2>One keypress, step by step</h2>
+<ol>
+<li><strong>Tx link.</strong> Each of the 16 keypad buttons on <code>m/&lt;id&gt;</code> is a gnoweb transaction link to <code>Press</code>, with the machine id, the key and <code>cycles</code> = 300 (<code>defaultCycles</code>) filled in (<code>writeKeypad</code> and <code>tx</code> in <a href="../r/crowdpad/render.gno"><code>r/<wbr>crowdpad/<wbr>render.gno</code></a>).</li>
+<li><strong>Signed tx.</strong> The player's key signs a call to <code>Press(cur, id, key, cycles)</code>; this repo's scripts send it with <code>gnokey maketx call</code>. The validators run it in GnoVM. <code>Press</code> accepts only the machine's owner, except on the shared arcade, where anyone may press, subject to a per-address cooldown.</li>
+<li><strong>Restore.</strong> <code>Press</code> loads the machine's <code>Box</code> and restores its snapshot into a <code>chip8.Machine</code> (<code>Box.machine</code> → <code>Restore</code>). The machine is a value type with fixed-size arrays only, so the realm can persist it, copy it and snapshot it.</li>
+<li><strong>Press.</strong> It keeps the current screen as <code>Prev</code> and calls <code>m.Press(key, cycles)</code>: the key is held for a short window, released, and the batch runs up to <code>cycles</code> CHIP-8 cycles inside this one transaction (<a href="../r/crowdpad/machines.gno"><code>r/<wbr>crowdpad/<wbr>machines.gno</code></a>, <a href="../p/chip8/chip8.gno"><code>p/<wbr>chip8/<wbr>chip8.gno</code></a>).</li>
+<li><strong>Snapshot.</strong> <code>b.save(m)</code> writes <code>m.Snapshot()</code> back into the <code>Box</code>. The new screen is now chain state.</li>
+<li><strong>Read.</strong> A page view runs <code>Render(&quot;m/&lt;id&gt;&quot;)</code>, which restores the same <code>Box</code> and reads its screen and <code>Prev</code>.</li>
+<li><strong>Render.</strong> gnoweb fetches the page with the node's <code>vm/qrender</code> query, so this step runs on that one node, not in a transaction. The screen is <code>chip8.SVG(FB, Prev)</code> as a base64 image: white-hot pixels the last transaction drew, amber pixels it kept, hollow pixels it erased (<code>screen</code> in <code>render.gno</code>, <a href="../p/chip8/svg.gno"><code>p/<wbr>chip8/<wbr>svg.gno</code></a>). Under the screen, the keypad links start the next turn.</li>
+</ol>
+</section>
+
+<section>
+<h2>Side paths</h2>
+<ul>
+<li><strong>ROM bytes.</strong> <code>New</code> and <code>Reset</code> boot a machine from the ROM registry: <code>boot</code> loads <code>r.Bytes</code> with the ROM's quirk profile and runs one <code>defaultCycles</code> batch, so a new machine already shows its first frame.</li>
+<li><strong>Fork.</strong> <code>Fork(id, into)</code> copies a machine exactly as it stands (<code>src.machine().Fork()</code>) into a box the caller owns. The fork's frame hash equals the source's.</li>
+<li><strong>Screen.</strong> <code>chip8.SVG</code> is pure (<code>strings</code>, <code>strconv</code>, <code>math/bits</code>): one path per pixel state, computed from <code>FB</code> and <code>Prev</code>.</li>
+<li><strong>Gas.</strong> At the default 300-cycle batch, one transaction used 11.6–16.0M gas with the seed ROMs and 53.1M with the costliest ROM measured. The realm prints the full table on its own page (<code>…/v1:gas</code>); the numbers in <a href="../r/crowdpad/gas_table.gno"><code>r/<wbr>crowdpad/<wbr>gas_table.gno</code></a> are generated by <code>scripts/<wbr>measure.py</code> from the transaction receipts under <code>evidence/<wbr></code>.</li>
+</ul>
+</section>
+
+<section>
+<h2>Where each box lives</h2>
+<table>
+<thead><tr><th>Box</th><th>File</th><th>Identifiers</th></tr></thead>
+<tbody>
+<tr><td>gnoweb page</td><td><a href="../r/crowdpad/render.gno"><code>r/<wbr>crowdpad/<wbr>render.gno</code></a></td><td><code>renderMachine</code>, <code>writeKeypad</code>, <code>tx</code></td></tr>
+<tr><td>Player signs</td><td>gno.land's <code>gnokey</code>, not this repo</td><td>called by <code>scripts/<wbr>open-final.sh</code></td></tr>
+<tr><td>Crossing functions</td><td><a href="../r/crowdpad/machines.gno"><code>r/<wbr>crowdpad/<wbr>machines.gno</code></a></td><td><code>New</code>, <code>Press</code>, <code>Run</code>, <code>Reset</code>, <code>Fork</code></td></tr>
+<tr><td>Machine boxes</td><td><a href="../r/crowdpad/crowdpad.gno"><code>r/<wbr>crowdpad/<wbr>crowdpad.gno</code></a></td><td><code>machines</code>, <code>Box</code>, <code>Box.machine</code>, <code>Box.save</code></td></tr>
+<tr><td>ROM registry</td><td><a href="../r/crowdpad/crowdpad.gno"><code>r/<wbr>crowdpad/<wbr>crowdpad.gno</code></a>, <a href="../r/crowdpad/registry.gno"><code>registry.gno</code></a></td><td><code>roms</code>, <code>Rom</code>, <code>Upload</code></td></tr>
+<tr><td>Page renderer</td><td><a href="../r/crowdpad/render.gno"><code>r/<wbr>crowdpad/<wbr>render.gno</code></a></td><td><code>Render</code>, <code>renderMachine</code>, <code>screen</code></td></tr>
+<tr><td>CHIP-8 interpreter</td><td><a href="../p/chip8/chip8.gno"><code>p/<wbr>chip8/<wbr>chip8.gno</code></a>, <a href="../p/chip8/snapshot.gno"><code>snapshot.gno</code></a>, <a href="../p/chip8/quirks.gno"><code>quirks.gno</code></a></td><td><code>Machine</code>, <code>Press</code>, <code>Step</code>, <code>Snapshot</code>, <code>Restore</code>, <code>Fork</code>, <code>Quirks</code></td></tr>
+<tr><td>Gas note</td><td><a href="../r/crowdpad/gas_table.gno"><code>r/<wbr>crowdpad/<wbr>gas_table.gno</code></a>, <a href="../r/crowdpad/gas.gno"><code>gas.gno</code></a></td><td><code>typicalPressGas</code>, <code>worstPressGas</code>, <code>renderGas</code></td></tr>
+<tr><td>Afterglow screen</td><td><a href="../p/chip8/svg.gno"><code>p/<wbr>chip8/<wbr>svg.gno</code></a></td><td><code>SVG</code></td></tr>
+</tbody>
+</table>
+</section>
+
+<p class="fine">Drawn from the code at commit <code>d42fb7b</code>. Type: IBM Plex Sans and IBM Plex Mono (Google Fonts). The diagram's title and key labels are Departure Mono by Helena Zhang (SIL Open Font License 1.1), set as outlines.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Crowdpad — a signed keypress advanced the frame: the cell it erased is a hollow afterglow, the cell it drew burns white-hot">
+  <!-- Crowdpad mark. Geometry = the top-left 8x8 CHIP-8 pixels of Maze Walker frame 01 as the realm rendered it
+       (the realm's own SVG output for that step): hollow 2x2 at (1,1) = erased by this tx, white-hot 2x2 at (5,1) = drawn by it,
+       phosphor 8x4 at (0,4) = the wall, unchanged. 64 px per CHIP-8 pixel → exactly 2 px per pixel at a 16 px favicon. -->
+  <defs>
+    <clipPath id="cp-plate"><rect width="512" height="512" rx="88"/></clipPath>
+    <linearGradient id="cp-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--phosphor, #FFB000)"/>
+      <stop offset="100%" stop-color="var(--phosphor-deep, #E89400)"/>
+    </linearGradient>
+    <linearGradient id="cp-hot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="var(--accent, #FFF1C9)"/>
+      <stop offset="100%" stop-color="var(--accent, #FFF1C9)"/>
+    </linearGradient>
+    <linearGradient id="cp-ghost" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="var(--primary, #8C5A14)"/>
+      <stop offset="100%" stop-color="var(--primary, #8C5A14)"/>
+    </linearGradient>
+    <pattern id="cp-scan" width="8" height="8" patternUnits="userSpaceOnUse"><rect y="6" width="8" height="2" fill="#000" opacity="0.10"/></pattern>
+    <filter id="cp-bloom" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <g clip-path="url(#cp-plate)">
+    <rect width="512" height="512" fill="var(--bg, #14110D)"/>
+    <rect x="0" y="256" width="512" height="256" fill="url(#cp-wall)"/>
+    <rect x="320" y="64" width="128" height="128" fill="url(#cp-hot)" opacity="0.55" filter="url(#cp-bloom)"/>
+    <rect x="80" y="80" width="96" height="96" fill="none" stroke="url(#cp-ghost)" stroke-width="32"/>
+    <rect x="320" y="64" width="128" height="128" fill="url(#cp-hot)"/>
+    <rect width="512" height="512" fill="url(#cp-scan)"/>
+  </g>
+  <rect x="2" y="2" width="508" height="508" rx="86" fill="none" stroke="var(--brass, #B08D57)" stroke-opacity="0.45" stroke-width="4"/>
+</svg>

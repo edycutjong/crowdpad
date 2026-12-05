@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Crowdpad — A signed keypress lands on the frame: erased pixels drop to hollow afterglow, drawn pixels burn white-hot. The mark is Maze Walker's first step: the player cell erased to a hollow ghost, the new cell drawn white-hot, the wall unchanged.">
+<!-- STORYBOARD (dur 6s — must equal this file's single master dur)
+  Geometry = top-left 8x8 CHIP-8 pixels of Maze Walker frame 01 (the realm's own SVG output for that step), 64 px per pixel.
+  0-20%   steady state: plate, phosphor wall, the player cell at (1,1) lit — frame 00 as the exhibit renders Prev (poster)
+  20-34%  trigger:      the signed press arrives; a white-hot scan line runs down the screen         data-story="beat-2"
+  34-55%  mechanism:    A signed keypress lands on the frame: erased pixels drop to hollow afterglow, drawn pixels burn white-hot.  data-story="beat-3"
+  55-88%  resolution:   the hollow ghost and the white-hot cell persist; the new cell's bloom breathes   data-story="beat-3"
+  88-100% seam:         ghost + hot cell fade out, the (1,1) cell fades back in by 94%; 94-100% = the poster
+-->
+<style>
+  .pop { transform-box: fill-box; transform-origin: center; animation: pop 6s infinite; }
+  @keyframes pop { 0%, 37% { transform: scale(0.6); } 40% { transform: scale(1.08); } 44%, 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+  <clipPath id="ia-plate"><rect width="512" height="512" rx="88"/></clipPath>
+  <linearGradient id="ia-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFB000"/><stop offset="100%" stop-color="#E89400"/></linearGradient>
+  <linearGradient id="ia-scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF1C9" stop-opacity="0"/><stop offset="70%" stop-color="#FFF1C9" stop-opacity="0.55"/><stop offset="100%" stop-color="#FFF1C9" stop-opacity="0.95"/></linearGradient>
+  <pattern id="ia-lines" width="8" height="8" patternUnits="userSpaceOnUse"><rect y="6" width="8" height="2" fill="#000" opacity="0.10"/></pattern>
+  <filter id="ia-bloom" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="20"/></filter>
+</defs>
+<g clip-path="url(#ia-plate)">
+  <rect width="512" height="512" fill="#14110D"/>
+  <rect x="0" y="256" width="512" height="256" fill="url(#ia-wall)"/>
+  <rect x="64" y="64" width="128" height="128" fill="#FFB000">
+    <animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;0.36;0.38;0.88;0.94;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="80" y="80" width="96" height="96" fill="none" stroke="#8C5A14" stroke-width="32" opacity="0" data-story="beat-3">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.36;0.40;0.88;0.94;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="320" y="64" width="128" height="128" fill="#FFF1C9" filter="url(#ia-bloom)" opacity="0" data-story="beat-3">
+    <animate attributeName="opacity" values="0;0;0.95;0.45;0.75;0.45;0;0" keyTimes="0;0.37;0.40;0.55;0.70;0.85;0.94;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="384" cy="128" r="10" fill="none" stroke="#FFF1C9" stroke-width="6" opacity="0" data-story="beat-3">
+    <animate attributeName="r" values="10;10;150;150" keyTimes="0;0.38;0.54;1" dur="6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;0.8;0;0" keyTimes="0;0.38;0.40;0.54;1" dur="6s" repeatCount="indefinite"/>
+  </circle>
+  <rect class="pop" x="320" y="64" width="128" height="128" fill="#FFF1C9" opacity="0" data-story="beat-3">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.37;0.39;0.88;0.94;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="0" y="-48" width="512" height="48" fill="url(#ia-scan)" opacity="0" data-story="beat-2">
+    <animate attributeName="y" values="-48;-48;512;512" keyTimes="0;0.20;0.35;1" dur="6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.20;0.22;0.33;0.35;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect width="512" height="512" fill="url(#ia-lines)"/>
+</g>
+<rect x="2" y="2" width="508" height="508" rx="86" fill="none" stroke="#B08D57" stroke-opacity="0.45" stroke-width="4"/>
+</svg>

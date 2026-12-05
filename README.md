@@ -1,0 +1,296 @@
+<div align="center">
+  <img src="docs/assets/icon.svg" alt="Crowdpad icon" width="144">
+  <h1>Crowdpad 🕹️</h1>
+  <p><em>A CHIP-8 computer that runs inside a Gno realm. Every keypress is a transaction, and the validators compute the next frame.</em></p>
+  <img src="docs/assets/readme-hero-animated.svg" alt="Crowdpad — A signed keypress lands on the frame: erased pixels drop to hollow afterglow, drawn pixels burn white-hot." width="100%">
+
+  <p><strong>No server, no database, no off-chain emulator.</strong> The interpreter is a pure Gno package (<code>p/chip8</code>), the screen is a realm <code>Render()</code> page, and the keypad is a row of transaction links.</p>
+
+  <br/>
+
+  [![Source](https://img.shields.io/badge/💻_Source-GitHub-181717?style=for-the-badge)](https://github.com/edycutjong/crowdpad)
+  [![Built for Gnome Tavern](https://img.shields.io/badge/DoraHacks-Gnome_Tavern-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/gnome-tavern/detail)
+
+  <br/>
+
+  ![Gno](https://img.shields.io/badge/Gno.land-Onyx_testnet-black?style=flat)
+  ![Interpreter](https://img.shields.io/badge/CHIP--8-34_of_35_opcodes_run-4c1?style=flat)
+  ![Conformance](https://img.shields.io/badge/conformance-9%2F9_%C2%B7_32%2F32-4c1?style=flat)
+  [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+  [![CI](https://github.com/edycutjong/crowdpad/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/crowdpad/actions/workflows/ci.yml)
+
+</div>
+
+---
+
+> **Status of this README.** Everything below was measured on **gnodev built from gnolang/gno commit `296f29ac3`, the commit the Onyx testnet runs**, with Onyx's gas parameters. The first Onyx deploy is waiting on testnet funds, so no Onyx receipts are in the repo yet and every number says where it was measured. Run `scripts/onyx-first-deploy.sh dev0` to put the realm on Onyx once the deployer key is funded.
+
+## 📸 See it in Action
+
+Maze Walker, four steps in a row, drawn from the realm's own `Render()` SVG on gnodev, with the gas of each step printed on the image. That run's raw receipts are not in this repo; the committed receipts are in [`evidence/realm/gnodev/`](evidence/realm/gnodev/).
+
+<p align="center">
+  <img src="docs/assets/readme-hero.png" alt="Maze Walker on a Crowdpad machine: four consecutive signed keypresses, each moving the player one cell" width="100%">
+</p>
+
+The chain of events behind one frame, with every box naming code in this repo ([`docs/architecture.html`](docs/architecture.html) has the step-by-step version):
+
+<p align="center">
+  <img src="docs/architecture.png" alt="Crowdpad architecture: a gnoweb page with the machine's screen and a 16-key keypad, a signed transaction, the r/crowdpad realm, and the p/chip8 interpreter" width="100%">
+</p>
+
+## 💡 The Problem & Solution
+
+### The Problem
+
+Blockchains are said to be bad at running programs that react to a human in real time. Most "on-chain games" hold a few numbers and leave the actual computing to a browser or a server. You can't tell whether the chain ran the game or only recorded what a client said had happened.
+
+### The Solution
+
+Crowdpad runs a whole CHIP-8 computer (4 KB of RAM, 16 registers, a 64×32 screen) on the chain.
+
+- **One keypress is one transaction.** `Press(id, key, cycles)` holds a key, releases it, and runs a batch of CHIP-8 cycles. The validators compute the frames, and the realm stores the machine.
+- **The screen is `Render()`.** gnoweb draws the 64×32 frame as an SVG, with a short afterglow on pixels that just changed, and the keypad is sixteen transaction links.
+- **Anyone can fork a game.** `Fork(id, into)` copies a machine exactly as it stands (memory, registers, screen, timers, RNG state), so you can take over someone's mid-run position and try the other route.
+- **The interpreter is a library.** `p/chip8` is pure Gno with no realm state, so any other realm can `import` it.
+
+## 🏗️ Architecture & Tech Stack
+
+| Layer | What | Where |
+|---|---|---|
+| Interpreter | CHIP-8 core: fetch, decode, 34 executing opcodes, quirk profiles, `Press`/`Run`, `Fork`, `Snapshot`/`Restore`, disassembler, SVG | [`p/chip8/`](p/chip8/) (`gno.land/p/nym-crowdpad001/chip8/v0`) |
+| Realm | ROM registry (AVL tree, licence field), private machines (4 per address), shared arcade with cooldown, exhibit and score board, `/gas` page | [`r/crowdpad/`](r/crowdpad/) (`gno.land/r/nym-crowdpad001/crowdpad/v1`) |
+| UI | gnoweb itself: `Render()` markdown, an SVG screen, `txlink` buttons | no web server in this repo |
+| ROMs | Two original ROMs in Octo assembly, CC0-1.0 | [`roms/`](roms/) |
+| Tests | `gno test` and `go test` on the same files, realm filetests, third-party conformance oracles, mutation checks | [`p/chip8/*_test.gno`](p/chip8/), [`r/crowdpad/filetests/`](r/crowdpad/filetests/), [`conformance/`](conformance/) |
+
+Gno, `gnodev` and `gnokey` are built from gnolang/gno at the Onyx commit `296f29ac3` (`v1.8.1-rc.1`). The target is Onyx testnet (chain id `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`).
+
+### Pages the realm serves
+
+| Path | Page |
+|---|---|
+| `…/crowdpad/v1` | home: the exhibit, the shared arcade, the positions wall, start a machine, the ROM gallery |
+| `…/crowdpad/v1:m/<id>` | a machine: screen, status, fork, key preview, keypad, registers |
+| `…/crowdpad/v1:rom/<id>` | a ROM: metadata, disassembly, hexdump |
+| `…/crowdpad/v1:owner?addr=g1…` | an address's machines |
+| `…/crowdpad/v1:gas` | measured gas, generated from receipts |
+
+## ⛓️ Live Deployment
+
+Not on Onyx yet (see the status note at the top). The deploy is scripted and idempotent, and rehearsed on gnodev at the Onyx commit (`evidence/deploy/gnodev/`):
+
+```bash
+scripts/onyx-first-deploy.sh dev0                 # funds check, deploy to a rehearsal path, receipts
+scripts/deploy.sh onyx final && scripts/seed.sh onyx final && scripts/open-final.sh onyx final
+```
+
+Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad001/crowdpad/v1`. Deployed Gno packages can't be changed, so a defect means a new versioned path. Reading any page needs no wallet. Playing needs a funded testnet key.
+
+## 🚀 Getting Started
+
+### Quickstart (once the realm is on Onyx)
+
+1. **Get testnet GNOT** at the [faucet](https://faucet.gno.land). A first machine needs about 1.03 GNOT of storage deposit, and each press needs gas fees (see [the gas table](#-engineering-rigor)).
+2. **Open the realm in gnoweb** at `onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1` and pick a ROM under *Start your own machine*. `New` creates a machine you own and boots it to its first frame.
+3. **Press a key.** Each key on the machine page is a link to gnoweb's call page. It prints the `gnokey` command, or you can send it yourself:
+
+```bash
+gnokey maketx call \
+  -pkgpath gno.land/r/nym-crowdpad001/crowdpad/v1 \
+  -func Press -args <machine-id> -args 6 -args 300 \
+  -gas-wanted 60000000 -gas-fee 72000ugnot \
+  -max-deposit 400000ugnot \
+  -broadcast -chainid onyx-1 \
+  -remote https://rpc.onyx.testnets.gno.land:443 \
+  YOURKEY
+```
+
+The next frame is on the machine page when the transaction confirms. On gnodev, a fresh key got from nothing to a rendered first frame after its first keypress in 2.29 to 3.15 seconds in three runs ([`evidence/realm/gnodev/dev5/onboard.tsv`](evidence/realm/gnodev/dev5/onboard.tsv)). That is gnodev's block time, not Onyx's.
+
+> The `gnokey` command printed by gnoweb's call page asks for `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`, and the chain charges the whole `-gas-fee` you set. As printed, every press costs 1 GNOT. The flags above are the measured ones, and the machine page prints them too.
+
+### Run it all locally
+
+Needs Go 1.25+ and `gno` built from gnolang/gno at `296f29ac3` (`GNOROOT` pointing at that checkout).
+
+```bash
+git clone https://github.com/edycutjong/crowdpad && cd crowdpad
+scripts/test.sh          # gno test + gno lint + realm filetests + /gas check + go test on the mirror
+scripts/conformance.sh   # the third-party oracles (needs a C compiler)
+scripts/mutate.sh        # 35 deliberate bugs against the tests
+```
+
+### Use the interpreter from your own realm
+
+Everything below compiled and ran against the package (`go run`, on the Go mirror of `p/chip8`). It returned `WAITING FOR KEY` followed by the frame hash. In a realm, the import path is `gno.land/p/nym-crowdpad001/chip8/v0`.
+
+```go
+import chip8 "gno.land/p/nym-crowdpad001/chip8/v0"
+
+func demo(rom []byte) string {
+	q, _ := chip8.Profile("vip")                 // "vip" or "octo": the quirk presets
+	m, err := chip8.New(rom, q, chip8.RomSeed(rom)) // a *Machine; the seed feeds CXNN
+	if err != nil { panic(err) }
+	m.Run(300)                                   // 300 cycles, no key held
+	used, st := m.Press(6, 300)                  // hold key 6, release, run the rest of 300 cycles
+	_ = used                                     // st is Running, WaitingKey, Halted, Trapped or OutOfFuel
+	return st.String() + " " + m.FrameHash()     // m.Pixel(x, y) reads the 64x32 screen
+}
+```
+
+`m.Fork()` copies the machine, `m.Snapshot()` and `m.Restore(b)` serialise it, and `chip8.SVG(m.FB, prev)` draws the frame.
+
+## 📊 Engineering Rigor
+
+### Tests
+
+| Suite | Count | How to run |
+|---|---|---|
+| `p/chip8` unit tests | 22 tests, run under **both** `gno test` and `go test` (same files); the opcode table has 98 cases over 35 opcodes, at least 2 per opcode | `scripts/test.sh` |
+| `r/crowdpad` realm filetests | 11 files, all pass ([`gno-test-realm.log`](evidence/p1a/gno-test-realm.log)) | `scripts/test.sh` |
+| Conformance | 9 of 9 self-checking ROM cases, 32 of 32 differential traces (below) | `scripts/conformance.sh` |
+| Mutation check | 35 deliberate bugs, 35 caught by the unit tests ([`mutation-unit.log`](evidence/conformance/mutation-unit.log)) | `scripts/mutate.sh` |
+
+### Conformance
+
+No reference emulator was written by us. Oracle 1 is third-party **self-checking test ROMs**, whose verdict is their own screen, compared pixel for pixel with the screenshot their author published. Oracle 2 is a third-party emulator ([c-octo](https://github.com/JohnEarnest/c-octo), MIT), traced instruction by instruction. The full tables are in [`evidence/conformance/conformance.md`](evidence/conformance/conformance.md), generated from a real run.
+
+| Oracle | What it runs | Result |
+|---|---|---|
+| 1: test ROMs, `vip` profile | Timendus chip8-test-suite v4.3 (logo, IBM logo, corax+, flags, quirks, keypad ×3) and corax89's `test_opcode` | **9 / 9** match their upstream image, 0 of 2,048 pixels differ in every case |
+| 2: differential traces vs c-octo | the same ROMs plus our two ROMs, under both profiles, plus hand-written divergence cases (D rows: known differences from c-octo, each stopped on purpose) | **32 / 32** identical (registers, `I`, stack depth, timers, screen before every instruction) |
+
+Not covered: the oracles don't compare the whole of memory, or `Run`/`Press` batching (oracle 1 and the unit tests cover those), and the CXNN stream is checked only for consistency, not as independent evidence of randomness. [`evidence/conformance/README.md`](evidence/conformance/README.md) lists what the oracles miss.
+
+### Opcodes and quirks
+
+`p/chip8` decodes all 35 CHIP-8 opcode patterns: 34 execute and `0NNN` (a native machine-code call) traps, the way Octo refuses it.
+
+| Group | Opcodes |
+|---|---|
+| Flow | `1NNN` `2NNN` `00EE` `BNNN` `3XNN` `4XNN` `5XY0` `9XY0` `EX9E` `EXA1` |
+| Registers and ALU | `6XNN` `7XNN` `8XY0`–`8XY7` `8XYE` `CXNN` |
+| Memory and screen | `00E0` `ANNN` `DXYN` `FX1E` `FX29` `FX33` `FX55` `FX65` |
+| Timers and input | `FX07` `FX0A` `FX15` `FX18` |
+
+SCHIP and XO-CHIP opcodes trap (`FaultUnknownOpcode`, or `FaultMachineCode` for their `00xx` ones). Other faults: stack overflow (16 levels) and return with an empty stack.
+
+CHIP-8 interpreters disagree on six behaviours, so each is a flag in `Quirks`. Two profiles are built in (values from Octo's presets, [`p/chip8/quirks.gno`](p/chip8/quirks.gno)). Only `vip` is confirmed by the test ROMs.
+
+| Quirk | `vip` | `octo` | When true |
+|---|---|---|---|
+| `VFReset` | true | false | `8XY1`/`8XY2`/`8XY3` set `VF = 0` |
+| `MemIncI` | true | true | `FX55`/`FX65` leave `I = I + X + 1` |
+| `DisplayWait` | true | false | `DXYN` waits for the next frame (one sprite per frame) |
+| `Clipping` | true | false | sprite pixels past an edge are dropped (false: they wrap) |
+| `ShiftVY` | true | true | `8XY6`/`8XYE` shift `VY` into `VX` |
+| `JumpVX` | false | false | `BXNN` jumps to `XNN + VX` (false: `NNN + V0`) |
+| `CyclesPerFrame` | 10 | 10 | 600 cycles = 1 virtual second (timers tick at 60 Hz) |
+
+### Gas
+
+Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev18/`](evidence/realm/gnodev/dev18/). dev19, the deployed bytes, matched all 26 receipts in gas and storage. **These are gnodev numbers. Onyx receipts will replace them after the first Onyx deploy.**
+
+| Transaction | Gas | Storage written |
+|---|--:|--:|
+| `Press` / `Run`, title card, 300 cycles | 11,612,644 to 14,031,540 | |
+| `Press`, Maze Walker, 300 cycles | 11,813,332 to 17,786,660 (further into the maze costs more) | |
+| `Press` on the shared arcade, Maze Walker (second run) | 17,665,438 | 2,049 B |
+| The finishing `Press` (writes the score) | 15,396,110 | 2,493 B |
+| `New` (Maze Walker) | 16,617,450 | 9,747 B |
+| `New` (title card) | 13,929,894 | 8,406 B |
+| `Fork`, a new address's first machine | 12,638,369 | 11,362 B |
+| `Press` of the **costliest possible ROM** at the default batch, shared arcade | 53,096,181 | |
+
+Costs are linear in cycles: a fixed 12,087,791 gas per call plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
+
+| Opcode class (per cycle, GnoVM) | Gas |
+|---|--:|
+| `DXYN` 15 rows, wrapping (`octo`) | 131,563 |
+| `DXYN` 15 rows, `vip` | 10,167 |
+| `FX65` / `FX55`, X = 15 | 69,953 / 69,680 |
+| `FX33`, `8XYE`, `8XY7`, `8XY6` | 29,840, 28,191, 27,996, 27,637 |
+| ALU `8XY0`–`8XY5` | 23,384 to 27,498 |
+| Flow, `6XNN`, `7XNN`, `ANNN`, `1NNN`, `2NNN`+`00EE`, `3XNN`, `4XNN` | 17,457 to 19,071 |
+| `00E0` | 17,112 |
+
+Per-class numbers are from [`evidence/p1a/gas-vm.tsv`](evidence/p1a/gas-vm.tsv). The whole table, with the flags the gnoweb page prints, is on the realm's `:gas` page.
+
+### Honest limits
+
+1. **Not yet on Onyx.** All gas, deposit and timing figures come from gnodev at the Onyx commit, not from Onyx. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, [`evidence/day0/`](evidence/day0/)) but not measured under Crowdpad transactions. Onyx's code-submission policy at that sample was `inert` (new packages wait for an approval before they run), which gnodev does not enforce.
+2. **Wallets.** gnoweb at this commit has no wallet button, only the printed `gnokey` command. Signing from the Adena browser wallet has not been verified.
+3. **CHIP-8 only.** SCHIP and XO-CHIP programs trap. Only the `vip` profile is confirmed by the test ROMs, and `octo` is checked against c-octo only.
+4. **One key per transaction.** There is no input between transactions, and the game clock advances only when someone sends one.
+5. **Oracle gaps.** See the conformance section: memory is not compared whole, and the oracles do not see stack depth beyond c-octo's own 12.
+
+
+## 🧪 Testing & CI
+
+```bash
+scripts/test.sh                     # everything in one command
+gno test -v ./p/chip8               # interpreter, in the GnoVM
+gno test -v ./r/crowdpad            # realm filetests
+python3 scripts/measure.py --check  # the /gas page matches its receipts
+scripts/render-budget.sh            # every page stays under its size and gas budget
+```
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs gno at the Onyx commit and runs the same scripts.
+
+## 📖 Writing a ROM
+
+A ROM is a CHIP-8 program of 2 to 3,584 bytes (4,096 minus the 512-byte start address). Write it in [Octo](https://github.com/JohnEarnest/Octo) and assemble with `node octo/octo game.8o game.ch8` (see [`scripts/roms.sh`](scripts/roms.sh)). The two ROMs in [`roms/`](roms/) are worked examples with comments.
+
+**The input contract.** A keypress is one transaction, so the contract is a little different from a keyboard:
+
+- `Press(id, key, cycles)` holds the key down for `min(cycles, 6 frames)` (60 cycles at the default clock), releases it, then runs the rest of the batch. Keys are `0` to `F`.
+- While the key is down, `EX9E`/`EXA1` see it. A program waiting in `FX0A` latches the key, and the **release completes the wait**, so one transaction is one key event.
+- Wait for input with `FX0A` between steps. An idle machine then costs no cycles, and `Run` can resume it.
+- Display: 64×32. Between transactions the machine does not run, so animations advance only inside a batch (`DefaultCycles` = 300, half a virtual second).
+
+**The finish convention** (the score board): on reaching its goal, set `v0 = 1` and `v1 = score` (0 to 255), then jump to yourself (`1NNN` to its own address). The realm reads this as a finished game, records the score for the score board. Maze Walker scores `99 − steps`.
+
+**Upload it:**
+
+```bash
+gnokey maketx call -pkgpath gno.land/r/nym-crowdpad001/crowdpad/v1 -func Upload \
+  -args "My Game" -args "Your Name" -args "CC0-1.0" -args "vip" -args "2:^ 4:< 6:> 8:v" \
+  -args "$(xxd -p -c 99999 game.ch8)" \
+  -gas-wanted 60000000 -gas-fee 72000ugnot -max-deposit 400000ugnot \
+  -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 YOURKEY
+```
+
+The arguments are: name, author, **licence (required)**, profile (`vip` or `octo`), an optional key map (up to 16 entries of `<hex key>:<label of 1 to 4 characters>`, 96 bytes in all), and the ROM as hex. Each address may upload 10 ROMs. The same bytes register once. Uploads by anyone but the admin start **unreviewed**: listed as text only, and only the uploader can start a machine from them until the admin reviews them.
+
+Only ROMs you wrote, or ones with an explicit permissive licence, belong in the registry. Do not upload commercial ROM packs.
+
+## 📁 Project Structure
+
+```
+p/chip8/        the interpreter (pure Gno): chip8.gno, quirks.gno, snapshot.gno, disasm.gno, svg.gno + tests
+r/crowdpad/     the realm: registry, machines, shared arcade, render pages, generated gas table, filetests
+roms/           title + Maze Walker (Octo sources and assembled bytes, CC0-1.0)
+conformance/    third-party oracles and their runner (go test); third_party/ keeps each upstream licence
+bench/          gas ladder and SVG benchmarks
+scripts/        test, conformance, mutation, deploy, seed, measure, render-budget
+evidence/       every receipt and log the numbers above come from
+docs/           architecture diagram (html + png) and assets
+```
+
+## 🗺️ Roadmap
+
+- [x] `p/chip8`: 34 opcodes + trap for `0NNN`, two quirk profiles, 98-case opcode table
+- [x] Third-party conformance: 9/9 and 32/32
+- [x] Realm: registry, private machines, `Fork`, shared arcade, exhibit and score board, `/gas`
+- [x] Rehearsed deploy on gnodev at the Onyx commit
+- [ ] First deploy to Onyx, with Onyx receipts in place of the gnodev figures
+- [ ] A third original ROM
+
+## 📄 License
+
+Code: MIT, see [`LICENSE`](LICENSE). The original ROMs in [`roms/`](roms/) are CC0-1.0. Third-party test material in `conformance/third_party/` keeps its own licence and is used only by the tests, never deployed or uploaded: Timendus chip8-test-suite (GPL-3.0), corax89 chip8-test-rom (MIT), c-octo (MIT).
+
+## 🙏 Acknowledgments
+
+[Octo](https://github.com/JohnEarnest/Octo) and c-octo by John Earnest (MIT) for the assembler, the quirk presets and the differential oracle. [Timendus](https://github.com/Timendus/chip8-test-suite) and [corax89](https://github.com/corax89/chip8-test-rom) for the test ROMs. The Gno.land team for gnoweb, `txlink` and `gnodev`. Departure Mono and IBM Plex Sans, used in the assets and the architecture page.
