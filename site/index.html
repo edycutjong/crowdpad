@@ -327,13 +327,10 @@ footer a{color:var(--ink-dim)}footer a:hover{color:var(--ink)}
     <div class="copy">
       <div class="lbl cp-label stg" style="--i:0">CHIP-8 in a Gno realm · gnodev today, Onyx next</div>
       <h1 class="d"><span class="ln">A tiny computer</span> <span class="ln">that <span class="cp-hl">waits</span></span> <span class="ln"><span class="cp-hl">on-chain</span></span> <span class="ln">for your move<span class="cp-cursor" aria-hidden="true"></span></span></h1>
-      <p class="sub stg" style="--i:2">Crowdpad is a CHIP-8 computer inside a Gno realm. On gnodev, built at Onyx's commit, each keypress is a signed transaction: the chain runs <b>300 CHIP-8 cycles</b>, stores the machine, and <code>Render()</code> draws the frame. Anyone can <b>fork</b> a machine where it stands and play on. Your browser re-checks the recorded run: <b><span data-tally>31 / 31</span> frames</b> match the hashes the realm printed.</p>
+      <p class="sub stg" style="--i:2">Crowdpad is a CHIP-8 computer inside a Gno realm. On gnodev today, each keypress is a signed transaction: the chain runs <b>300 CHIP-8 cycles</b>, stores the machine, and <code>Render()</code> draws the frame. Anyone can <b>fork</b> a machine where it stands. Your browser re-checks the recorded run: <b><span data-tally>31 / 31</span> frames</b> match the hashes the realm printed.</p>
       <div class="cta stg" style="--i:3">
-        <a class="btn" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>Source on GitHub</a>
-        <a class="btn" href="deck/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 2h14v9H1zm1.5 1.5v6h11v-6zM7 12h2v1.5h3V15H4v-1.5h3z"/></svg>Pitch deck</a>
-        <span class="status"><span class="cp-lamp idle"></span>Onyx deploy: scripted and rehearsed, waiting on testnet funds</span>
+        <a class="btn lit" href="deck/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 2h14v9H1zm1.5 1.5v6h11v-6zM7 12h2v1.5h3V15H4v-1.5h3z"/></svg>Pitch deck</a><a class="btn" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>Source on GitHub</a><span class="status"><span class="cp-lamp idle"></span>Onyx deploy: scripted and rehearsed, waiting on testnet funds</span>
       </div>
-      <p class="proof stg" style="--i:4">gnodev built at Onyx's commit <b>296f29ac3</b> · <b>p/chip8</b> compiled to WebAssembly · the on-chain game's state lives only in the realm</p>
     </div>
     <div class="rig">
       <div class="rig-top"><span id="rig-state">EXHIBIT · Maze Walker · step 20</span><span>run dev20 · block 1011</span></div>
@@ -495,9 +492,7 @@ Frame `6279342f9adbd3b1`</pre>
     <h2 class="d">The machine is <span class="cp-hl">waiting</span><span class="cp-cursor" aria-hidden="true"></span></h2>
     <p>Read the interpreter, run the tests, or flip through the deck. Once Crowdpad is on Onyx, the button below opens the realm itself.</p>
     <div class="cta">
-      <a class="btn" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>Source on GitHub</a>
-      <a class="btn" href="deck/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 2h14v9H1zm1.5 1.5v6h11v-6zM7 12h2v1.5h3V15H4v-1.5h3z"/></svg>Pitch deck</a>
-      <span class="status"><span class="cp-lamp idle"></span>Onyx deploy: scripted and rehearsed, waiting on testnet funds</span>
+      <a class="btn lit" href="deck/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 2h14v9H1zm1.5 1.5v6h11v-6zM7 12h2v1.5h3V15H4v-1.5h3z"/></svg>Pitch deck</a><a class="btn" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>Source on GitHub</a><span class="status"><span class="cp-lamp idle"></span>Onyx deploy: scripted and rehearsed, waiting on testnet funds</span>
     </div>
   </div>
 </section>
@@ -609,7 +604,7 @@ Frame `6279342f9adbd3b1`</pre>
     c.restore(snap); moves = 0; // play on from the exhibit, not from where the check ended (step 30)
     var ex = results[D.exhibit];
     show(ex.svg, D.run[D.exhibit].height, ex.hash);
-    say('<span class="' + (ok === results.length ? 'ok' : 'bad') + '">' + ok + ' / ' + results.length + ' frames match the realm\'s hashes</span> · now at the exhibit, step ' + D.exhibit);
+    say('<span class="' + (ok === results.length ? 'ok' : 'bad') + '">' + ok + ' / ' + results.length + ' frames match the realm\'s hashes</span> · exhibit: step ' + D.exhibit);
     if (topEl) topEl.innerHTML = '<span class="live">YOUR MOVE</span> · local fork of step ' + D.exhibit;
     padEl && padEl.classList.add('on');
     $$('.cp-key', padEl).forEach(function (k) { if (k.classList.contains('live')) k.removeAttribute('aria-disabled'); });
