@@ -1,0 +1,30 @@
+# 2026-12-05T07:19:53Z New 2 (key crowdpad-deployer)
+Enter password.
+GAS WANTED: 70000000
+GAS USED:   5713076
+HEIGHT:     0
+EVENTS:     []
+INFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 5998730
+TX HASH:    
+--= Error =--
+Data: crowdpad: g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg already owns 4 machines (the cap); Reset one to load another ROM
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"crowdpad: g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg already owns 4 machines (the cap); Reset one to load another ROM", args:[]interface {}(nil)}
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: crowdpad: g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg already owns 4 machines (the cap); Reset one to load another ROM
+Stacktrace:
+panic: crowdpad: g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg already owns 4 machines (the cap); Reset one to load another ROM
+New at gno.land/r/nym-crowdpad001/crowdpad/v1/machines.gno:23
+
+
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:88
+    1  gno/tm2/pkg/errors/errors.go:103
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567
+    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521
+    4  toolchain/runtime/panic.go:783
+    5  gno/gnovm/pkg/gnolang/machine.go:1891
+... 28 more lines elided,events:[]
+--= /Error =--
+

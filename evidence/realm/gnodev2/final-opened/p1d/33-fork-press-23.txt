@@ -1,0 +1,30 @@
+# 2026-12-05T07:20:07Z Press crowdpad: g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg already owns 4 machines (the cap); Reset one to load another ROM  (key crowdpad-player2) 6 300 (key crowdpad-player2)
+Enter password.
+GAS WANTED: 60000000
+GAS USED:   3827509
+HEIGHT:     0
+EVENTS:     []
+INFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 4018885
+TX HASH:    
+--= Error =--
+Data: crowdpad: no machine with id "crowdpad: g187uq7s9g"
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"crowdpad: no machine with id \"crowdpad: g187uq7s9g\"", args:[]interface {}(nil)}
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: crowdpad: no machine with id "crowdpad: g187uq7s9g"
+Stacktrace:
+panic: crowdpad: no machine with id "crowdpad: g187uq7s9g"
+mustBox at gno.land/r/nym-crowdpad001/crowdpad/v1/crowdpad.gno:55
+Press at gno.land/r/nym-crowdpad001/crowdpad/v1/machines.gno:48
+
+
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:88
+    1  gno/tm2/pkg/errors/errors.go:103
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567
+    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521
+    4  toolchain/runtime/panic.go:783
+... 29 more lines elided,events:[]
+--= /Error =--
+

@@ -1,0 +1,15 @@
+# 2026-12-05T07:22:53Z Upload Crowdpad Title (title.ch8, sha256 02d90a316b54deb7d17a232f5dc8a1a3bcccea02eee6739405d939bcbfd8ae4a)
+Enter password.
+("1" string)
+
+
+OK!
+GAS WANTED: 60000000
+GAS USED:   13797397
+HEIGHT:     143
+STORAGE DELTA:  6985 bytes
+STORAGE FEE:    698500ugnot
+TOTAL TX COST:  758500ugnot
+EVENTS:     [{"bytes_delta":6985,"fee_delta":{"denom":"ugnot","amount":698500},"pkg_path":"gno.land/r/nym-crowdpad001/dev31/crowdpad/v1"}]
+INFO:       
+TX HASH:    8z3RnXtdx4v4tmZdOIeEqfb9WvWnfi5KxizUXdqEduU=
