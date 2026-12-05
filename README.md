@@ -116,9 +116,11 @@ The next frame is on the machine page when the transaction confirms. On gnodev, 
 
 ### Run it all locally
 
-Needs Go 1.25+ and `gno` built from gnolang/gno at `296f29ac3` (`GNOROOT` pointing at that checkout).
+Needs Go 1.25+ and `gno` built from gnolang/gno at `296f29ac3` (`GNOROOT` pointing at that checkout), the way CI installs it:
 
 ```bash
+git clone https://github.com/gnolang/gno ~/gno && git -C ~/gno checkout 296f29ac3
+(cd ~/gno && go install ./gnovm/cmd/gno) && export GNOROOT=~/gno
 git clone https://github.com/edycutjong/crowdpad && cd crowdpad
 scripts/test.sh          # gno test + gno lint + realm filetests + exhibit replay check + /gas check + go test on the mirror
 scripts/conformance.sh   # the third-party oracles (needs a C compiler)

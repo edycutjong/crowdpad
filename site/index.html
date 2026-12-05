@@ -16,6 +16,7 @@
 <meta property="og:image" content="https://crowdpad-gno.vercel.app/assets/og-image.png?v=78b9ed6c83">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@edycutjong">
 <meta name="twitter:image" content="https://crowdpad-gno.vercel.app/assets/og-image.png?v=78b9ed6c83">
 <script>document.documentElement.classList.add("armed");setTimeout(function(){var h=document.documentElement;h.classList.add("settled");h.classList.remove("armed","play")},3500);</script>
 <link rel="preload" href="assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -146,9 +147,8 @@ code{font:400 .9em "IBM Plex Mono",monospace;color:var(--ink);background:#221b13
 .armed .stg{opacity:0;transform:translateY(14px)}
 .play .stg{animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*90ms)}
 @keyframes rise{to{opacity:1;transform:none}}
-.armed .cp-monitor{opacity:.0}
 .play .cp-monitor{animation:poweron 1.1s cubic-bezier(.3,.7,.2,1) .25s forwards}
-@keyframes poweron{0%{opacity:0;filter:brightness(2.4) saturate(.4);transform:scale(.985)}35%{opacity:1}100%{opacity:1;filter:none;transform:none}}
+@keyframes poweron{0%{filter:brightness(.35) saturate(.5);transform:scale(.99)}30%{filter:brightness(1.9) saturate(.6)}100%{filter:none;transform:none}}
 .settled .stg,.settled .cp-monitor{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
 
 /* receipts */
@@ -309,7 +309,7 @@ footer a{color:var(--ink-dim)}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="copy">
       <div class="lbl cp-label stg" style="--i:0">CHIP-8 inside a Gno realm · Gnome Tavern</div>
-      <h1 class="d stg" style="--i:1"><span class="ln">A tiny computer</span> <span class="ln">that <span class="cp-hl">waits on-chain</span></span> <span class="ln">for your move<span class="cp-cursor" aria-hidden="true"></span></span></h1>
+      <h1 class="d"><span class="ln">A tiny computer</span> <span class="ln">that <span class="cp-hl">waits on-chain</span></span> <span class="ln">for your move<span class="cp-cursor" aria-hidden="true"></span></span></h1>
       <p class="sub stg" style="--i:2">Crowdpad is a CHIP-8 computer inside a Gno realm. Each keypress is a signed transaction: the chain runs <b>300 CHIP-8 cycles</b>, stores the machine, and <code>Render()</code> draws the frame. Anyone can <b>fork</b> a position and play on. This page re-computes a recorded gnodev run in your browser: <b><span data-tally>31 / 31</span> frames</b> match the frame hashes the realm printed.</p>
       <div class="cta stg" style="--i:3">
         <a class="btn" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>Source on GitHub</a>
