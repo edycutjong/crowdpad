@@ -65,6 +65,17 @@ if [ -n "$EXS" ]; then
 else
   idf="$out/open-exhibit-id.txt"
   newf="$out/open-exhibit-new.txt"
+  # A cached id must still be one of the deployer's machines on THIS chain: after a testnet reset (or on a fresh gnodev)
+  # the old receipts describe a chain that is gone, so they move aside to stale-<time>/ and the exhibit is made again.
+  if [ -s "$idf" ]; then
+    mine=$("$GNOKEY" query vm/qeval -data "$RPATH.MachinesOf(\"$CROWDPAD_DEPLOYER\")" -remote "$RPC" 2>&1) \
+      || { echo "query MachinesOf failed: $mine" >&2; exit 1; }
+    if ! grep -q "(\"$(cat "$idf")\" string)" <<<"$mine"; then
+      st="$out/stale-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$st"
+      mv "$out"/open-exhibit-* "$st"/
+      echo "  cached exhibit machine $(cat "$st/open-exhibit-id.txt") is not on this chain (reset?): receipts moved to ${st#$root/}"
+    fi
+  fi
   if [ ! -s "$idf" ]; then
     # A New that succeeded earlier (OK! receipt kept) is never sent again: its id is parsed from that receipt.
     { [ -e "$newf" ] && grep -q '^OK!' "$newf"; } || call exhibit-new "$NEW_W" "$NEW_F" "$NEW_D" New "$MAZE"

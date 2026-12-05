@@ -1,0 +1,119 @@
+  addpkg-chip8: GAS USED:   50790834
+  addpkg-chip8: HEIGHT:     1439
+  addpkg-chip8: STORAGE DELTA:  29714 bytes
+  addpkg-chip8: STORAGE FEE:    2971400ugnot
+  addpkg-chip8: EVENTS:     [{"bytes_delta":29714,"fee_delta":{"denom":"ugnot","amount":2971400},"pkg_path":"gno.land/p/nym-crowdpad001/chip8/v0"}]
+  addpkg-chip8: TX HASH:    5KpyCVSBmufmpCSbWfclbnrM9HUEkr8wiuj8Dpp/1ZI=
+  addpkg-crowdpad: GAS USED:   137062972
+  addpkg-crowdpad: HEIGHT:     1441
+  addpkg-crowdpad: STORAGE DELTA:  125701 bytes
+  addpkg-crowdpad: STORAGE FEE:    12570100ugnot
+  addpkg-crowdpad: EVENTS:     [{"bytes_delta":125701,"fee_delta":{"denom":"ugnot","amount":12570100},"pkg_path":"gno.land/r/nym-crowdpad001/crowdpad/v1"}]
+  addpkg-crowdpad: TX HASH:    +BYXNBAYxI2FdrLTJ6AouGCljXuYVRIEs+z7reI7XD4=
+net	gnodev
+chip8	gno.land/p/nym-crowdpad001/chip8/v0
+realm	gno.land/r/nym-crowdpad001/crowdpad/v1
+live_wait_s	0
+meta	"status":"live"
+height: 0
+data: (300 int)
+height: 0
+data: ("g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg" .uverse.address)
+crowdpad.gno	same	5de41bb34852f74c
+gas_table.gno	same	6afa3ffa1dabec70
+gas.gno	same	8014dbc1ddd02426
+machines.gno	same	ffb74fbcbc068704
+params.gno	same	61dce9df008ed210
+registry.gno	same	f123cb138a6f93e3
+render_hero.gno	same	ebf5e77954a29b29
+render_play.gno	same	8ac56ab082b9ae97
+render.gno	same	5f171f40fec26a38
+shared.gno	same	d82c4979ead957b5
+  title.ch8: ("1" string)
+  title.ch8: OK!
+  title.ch8: GAS USED:   13709803
+  title.ch8: STORAGE DELTA:  6967 bytes
+  title.ch8: TX HASH:    tdmYAeIM01GNt5S3Skobn8EjzIxFRFUx8jb8HAIrFvs=
+  maze.ch8: ("2" string)
+  maze.ch8: OK!
+  maze.ch8: GAS USED:   18793968
+  maze.ch8: STORAGE DELTA:  9215 bytes
+  maze.ch8: TX HASH:    QPg0A75Aw+JLxB0DEUIOCl2PbrSfB2Ut30MN2TTI/uA=
+  g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn marked team
+  Maze Walker is ROM 2; DefaultCycles 300
+  SetShared: OK!
+  SetShared: GAS USED:   16143681
+  SetShared: STORAGE DELTA:  8327 bytes
+  SetShared: TX HASH:    uHAVUvTTSYxJRBXmQDD3Z1RGLCQOLOzo2JX4zYCs9qc=
+  shared arcade: machine 1
+  New: OK!
+  New: GAS USED:   17017605
+  New: STORAGE DELTA:  9772 bytes
+  New: TX HASH:    dd9n6CzA0JobDswsAicmJDIvsB4aKlocBuB7jQxeD8w=
+  Press: OK!
+  Press: GAS USED:   15929980
+  Press: STORAGE DELTA:  610 bytes
+  Press: TX HASH:    blOpdiRGfm/gToxTQxM6G71sDKsa5qopKb2IQpVRp3o=
+  Press: OK!
+  Press: GAS USED:   16240871
+  Press: TX HASH:    iz5fmoQ0BfGij9uqb6MpJJAl8+qmme24vwwiEDDezRc=
+  Press: OK!
+  Press: GAS USED:   16423119
+  Press: TX HASH:    zTkIwzebN4jIep/9iWiMt9Ml0gS1fZrtj2YUH/GvYT0=
+  Press: OK!
+  Press: GAS USED:   17212929
+  Press: TX HASH:    z7xmS1cAq/LBtW+jR+5ut5mLrd4Lu7V0S56Qy2H2CwM=
+  Press: OK!
+  Press: GAS USED:   16053007
+  Press: TX HASH:    Sqxz8QMdGz3ueUc5SJIz5jvfwpHo+ZOKWRtYGd6Negs=
+  Press: OK!
+  Press: GAS USED:   14144297
+  Press: TX HASH:    MWZ4lh411M05gbFWWrf9fYIY8p4AN2VTb95HMTjETcE=
+  Press: OK!
+  Press: GAS USED:   15673000
+  Press: TX HASH:    umD+um/Q/ioPV0yoFMmDEYcpC0AEcaXDi5xJfy7hLi4=
+  Press: OK!
+  Press: GAS USED:   16199540
+  Press: TX HASH:    otysaOJ0qsBiRyaoWMNEFOLcjMHKV7lUoebvmYTR6bY=
+  Press: OK!
+  Press: GAS USED:   16321447
+  Press: TX HASH:    evoyZ/mMc5/TwI7wYltYrAu4erD8srKODSVoRKRFgPs=
+  Press: OK!
+  Press: GAS USED:   16321447
+  Press: TX HASH:    22kFrOMEtt8b9Wg3m0LgJtm4SFjDXJsVlaNvn80/rC0=
+  Press: OK!
+  Press: GAS USED:   16926364
+  Press: TX HASH:    5IX4abZcGalHZjW6ziZHyD4NwIngKdgNtMadLbPYmrE=
+  Press: OK!
+  Press: GAS USED:   16926364
+  Press: TX HASH:    5FU54Uwt5GWHqSZCb9EQz8He+y9jaJZ4kdJYxtpcKik=
+  Press: OK!
+  Press: GAS USED:   16399824
+  Press: TX HASH:    nLFTTiLDeaEXx1/EKrwRBsDO0JJZMs6x56a4YMJvRUE=
+  Press: OK!
+  Press: GAS USED:   17189634
+  Press: TX HASH:    HwPoJ1C1l8589+RleDZLa05cKluNuinnm/4ey2JeyG4=
+  Press: OK!
+  Press: GAS USED:   16686389
+  Press: TX HASH:    PTdTbTeprK4CLK4cfJk3I8+YLm32u/D4USgTv2bYGGM=
+  Press: OK!
+  Press: GAS USED:   16686389
+  Press: TX HASH:    YNpANKXWVcC6c0h/MwrK7RzxC5K01sMgfrwxuVy9fOM=
+  Press: OK!
+  Press: GAS USED:   16399824
+  Press: TX HASH:    CUs1mBjGTdxZAHehs6aB0ZIuwmgUc389K9RhonQVTIU=
+  Press: OK!
+  Press: GAS USED:   16926364
+  Press: TX HASH:    C9lrGq57puQqYY5Mvr2AX32e1/Ubg9ozm75+36ooaaQ=
+  Press: OK!
+  Press: GAS USED:   16047067
+  Press: TX HASH:    OjTZgIiAU/Stv/yiRybtTbEEIvo5aa41axtyvpEZmts=
+  Press: OK!
+  Press: GAS USED:   16573607
+  Press: TX HASH:    CRIlbq3FBD3JJVbrdFTCuIySM/K/wYZoPuemDIAbxWU=
+  exhibit machine 2 is at step 20 of the path (frame 6279342f9adbd3b1)
+  SetExhibit: OK!
+  SetExhibit: GAS USED:   6721718
+  SetExhibit: STORAGE DELTA:  31 bytes
+  SetExhibit: TX HASH:    zETbGm+nJ9eCJ9MsQYw7rP4treEfAAoth/kFpnhV0G8=
+  exhibit: machine 2

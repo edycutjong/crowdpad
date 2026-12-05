@@ -70,8 +70,8 @@ Gno, `gnodev` and `gnokey` are built from gnolang/gno at the Onyx commit `296f29
 
 | Path | Page |
 |---|---|
-| `…/crowdpad/v1` | home: the exhibit, the shared arcade, the positions wall, start a machine, the ROM gallery |
-| `…/crowdpad/v1:m/<id>` | a machine: screen, status, fork, key preview, keypad, registers |
+| `…/crowdpad/v1` | home: the exhibit as a monitor drawn from state (its committed frame with the last move's afterglow; the tx height and frame hash on the bezel, drawn with the machine's own font sprites), how a keypress becomes a frame, the exhibit's score board and share line, the shared arcade, the positions wall, start a machine, the ROM gallery |
+| `…/crowdpad/v1:m/<id>` | a machine: the same monitor, status, a share line (the position, or the finish and its score), fork, key preview, keypad, registers |
 | `…/crowdpad/v1:rom/<id>` | a ROM: metadata, disassembly, hexdump |
 | `…/crowdpad/v1:owner?addr=g1…` | an address's machines |
 | `…/crowdpad/v1:gas` | measured gas, generated from receipts |
@@ -82,8 +82,10 @@ Not on Onyx yet (see the status note at the top). The deploy is scripted and ide
 
 ```bash
 scripts/onyx-first-deploy.sh dev0                 # funds check, deploy to a rehearsal path, receipts
-scripts/deploy.sh onyx final && scripts/seed.sh onyx final && scripts/open-final.sh onyx final
+scripts/redeploy.sh onyx final                    # deploy + seed + open the arcade and the exhibit, one idempotent command
 ```
+
+`scripts/redeploy.sh` is also the testnet-reset plan: a second run sends no transaction, and after a reset it rebuilds the same realm. The exhibit is Maze Walker after the 20 key presses in [`scripts/exhibit-path.tsv`](scripts/exhibit-path.tsv); before each press the script reads the machine's frame hash from the chain to find its step, and the filetest [`z_replay`](r/crowdpad/filetests/z_replay_filetest.gno) replays the same keys in a fresh realm and gets the same 21 hashes.
 
 Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad001/crowdpad/v1`. Deployed Gno packages can't be changed, so a defect means a new versioned path. Reading any page needs no wallet. Playing needs a funded testnet key.
 
@@ -116,7 +118,7 @@ Needs Go 1.25+ and `gno` built from gnolang/gno at `296f29ac3` (`GNOROOT` pointi
 
 ```bash
 git clone https://github.com/edycutjong/crowdpad && cd crowdpad
-scripts/test.sh          # gno test + gno lint + realm filetests + /gas check + go test on the mirror
+scripts/test.sh          # gno test + gno lint + realm filetests + exhibit replay check + /gas check + go test on the mirror
 scripts/conformance.sh   # the third-party oracles (needs a C compiler)
 scripts/mutate.sh        # 35 deliberate bugs against the tests
 ```
@@ -148,7 +150,7 @@ func demo(rom []byte) string {
 | Suite | Count | How to run |
 |---|---|---|
 | `p/chip8` unit tests | 22 tests, run under **both** `gno test` and `go test` (same files); the opcode table has 98 cases over 35 opcodes, at least 2 per opcode | `scripts/test.sh` |
-| `r/crowdpad` realm filetests | 11 files, all pass ([`gno-test-realm.log`](evidence/p1a/gno-test-realm.log)) | `scripts/test.sh` |
+| `r/crowdpad` realm filetests | 13 files, all pass ([`gno-test-realm.log`](evidence/p1a/gno-test-realm.log)) | `scripts/test.sh` |
 | Conformance | 9 of 9 self-checking ROM cases, 32 of 32 differential traces (below) | `scripts/conformance.sh` |
 | Mutation check | 35 deliberate bugs, 35 caught by the unit tests ([`mutation-unit.log`](evidence/conformance/mutation-unit.log)) | `scripts/mutate.sh` |
 
@@ -190,20 +192,20 @@ CHIP-8 interpreters disagree on six behaviours, so each is a flag in `Quirks`. T
 
 ### Gas
 
-Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev18/`](evidence/realm/gnodev/dev18/). dev19, the deployed bytes, matched all 26 receipts in gas and storage. **These are gnodev numbers. Onyx receipts will replace them after the first Onyx deploy.**
+Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev23/`](evidence/realm/gnodev/dev23/). dev24, the deployed bytes, matched all 26 receipts and all 43 rehearsal receipts in gas and storage. **These are gnodev numbers. Onyx receipts will replace them after the first Onyx deploy.**
 
 | Transaction | Gas | Storage written |
 |---|--:|--:|
-| `Press` / `Run`, title card, 300 cycles | 11,612,644 to 14,031,540 | |
-| `Press`, Maze Walker, 300 cycles | 11,813,332 to 17,786,660 (further into the maze costs more) | |
-| `Press` on the shared arcade, Maze Walker (second run) | 17,665,438 | 2,049 B |
-| The finishing `Press` (writes the score) | 15,396,110 | 2,493 B |
-| `New` (Maze Walker) | 16,617,450 | 9,747 B |
-| `New` (title card) | 13,929,894 | 8,406 B |
-| `Fork`, a new address's first machine | 12,638,369 | 11,362 B |
-| `Press` of the **costliest possible ROM** at the default batch, shared arcade | 53,096,181 | |
+| `Press` / `Run`, title card, 300 cycles | 11,699,188 to 14,118,084 | |
+| `Press`, Maze Walker, 300 cycles | 11,899,876 to 17,873,204 (further into the maze costs more) | |
+| `Press` on the shared arcade, Maze Walker (second run) | 17,751,982 | 2,049 B |
+| The finishing `Press` (writes the score) | 15,482,685 | 2,493 B |
+| `New` (Maze Walker) | 16,703,994 | 9,747 B |
+| `New` (title card) | 14,016,438 | 8,406 B |
+| `Fork`, a new address's first machine | 12,724,944 | 11,362 B |
+| `Press` of the **costliest possible ROM** at the default batch, shared arcade | 53,182,756 | |
 
-Costs are linear in cycles: a fixed 12,087,791 gas per call plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
+Costs are linear in cycles: a fixed 12,174,335 gas per call plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
 
 | Opcode class (per cycle, GnoVM) | Gas |
 |---|--:|

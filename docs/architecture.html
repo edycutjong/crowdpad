@@ -6,7 +6,7 @@
 <title>Crowdpad · architecture</title>
 <meta name="description" content="A gnoweb keypad link becomes a signed Press transaction; the crowdpad realm restores the machine from its box, runs a batch of CHIP-8 cycles in the pure chip8 package, saves the snapshot back, and Render returns the new frame to gnoweb as an afterglow SVG.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
-<!-- Generated from the code at commit d42fb7b. -->
+<!-- Generated from the code at commit d1bd088. -->
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#14110D;--bezel:#2A2219;--brass:#B08D57;--ink:#EFE6D6;--ink-dim:#9C8F7A;--soft:#887B67;--phosphor:#FFB000;
@@ -84,7 +84,7 @@ a:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
 <path data-conn="qrender" d="M 392,278 L 248,278" fill="none" stroke="#EFE6D6" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
 <g data-label="qrender"><rect x="264" y="248" width="116" height="20" rx="2" fill="#14110D"/><text x="322" y="262" fill="#EFE6D6" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em"><tspan font-weight="600">7</tspan> VM/QRENDER</text></g>
 <path data-conn="svg" d="M 620,278 L 776,278" fill="none" stroke="#9C8F7A" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
-<g data-label="svg"><rect x="636" y="248" width="124" height="20" rx="2" fill="#14110D"/><text x="698" y="262" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SVG(FB, PREV)</text></g>
+<g data-label="svg"><rect x="648" y="248" width="100" height="20" rx="2" fill="#14110D"/><text x="698" y="262" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">monitorSVG</text></g>
 <path data-conn="rom" d="M 504,732 L 504,676" fill="none" stroke="#9C8F7A" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
 <g data-label="rom"><rect x="512" y="696" width="92" height="20" rx="2" fill="#14110D"/><text x="558" y="710" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ROM BYTES</text></g>
 <path data-conn="fork" d="M 560,552 L 560,496" fill="none" stroke="#9C8F7A" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
@@ -190,9 +190,9 @@ a:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
 <text data-legend="1" x="92" y="880" fill="#9C8F7A" font-size="13" font-family="'IBM Plex Sans', system-ui, sans-serif">Pixels the last tx drew · kept · erased</text>
 <line x1="776" y1="728" x2="776" y2="828" stroke="rgba(176,141,87,0.55)" stroke-width="1.5"/>
 <text x="788" y="744" fill="#9C8F7A" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">GAS · ONE TX, 300 CYCLES</text>
-<text x="788" y="772" fill="#EFE6D6" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">11.6–16.0M gas</text>
+<text x="788" y="772" fill="#EFE6D6" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">11.7–16.1M gas</text>
 <text x="909.2" y="772" fill="#9C8F7A" font-size="13" font-weight="400" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">seed ROMs</text>
-<text x="788" y="794" fill="#EFE6D6" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">53.1M gas</text>
+<text x="788" y="794" fill="#EFE6D6" font-size="13" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">53.2M gas</text>
 <text x="909.2" y="794" fill="#9C8F7A" font-size="13" font-weight="400" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">costliest ROM</text>
 <text x="788" y="822" fill="#9C8F7A" font-size="13" font-weight="400" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="start">measured · table at …/v1:gas</text>
 </svg>
@@ -210,7 +210,7 @@ a:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
 <li><strong>Press.</strong> It keeps the current screen as <code>Prev</code> and calls <code>m.Press(key, cycles)</code>: the key is held for a short window, released, and the batch runs up to <code>cycles</code> CHIP-8 cycles inside this one transaction (<a href="../r/crowdpad/machines.gno"><code>r/<wbr>crowdpad/<wbr>machines.gno</code></a>, <a href="../p/chip8/chip8.gno"><code>p/<wbr>chip8/<wbr>chip8.gno</code></a>).</li>
 <li><strong>Snapshot.</strong> <code>b.save(m)</code> writes <code>m.Snapshot()</code> back into the <code>Box</code>. The new screen is now chain state.</li>
 <li><strong>Read.</strong> A page view runs <code>Render(&quot;m/&lt;id&gt;&quot;)</code>, which restores the same <code>Box</code> and reads its screen and <code>Prev</code>.</li>
-<li><strong>Render.</strong> gnoweb fetches the page with the node's <code>vm/qrender</code> query, so this step runs on that one node, not in a transaction. The screen is <code>chip8.SVG(FB, Prev)</code> as a base64 image: white-hot pixels the last transaction drew, amber pixels it kept, hollow pixels it erased (<code>screen</code> in <code>render.gno</code>, <a href="../p/chip8/svg.gno"><code>p/<wbr>chip8/<wbr>svg.gno</code></a>). Under the screen, the keypad links start the next turn.</li>
+<li><strong>Render.</strong> gnoweb fetches the page with the node's <code>vm/qrender</code> query, so this step runs on that one node, not in a transaction. The screen is <code>monitorSVG(FB, Prev, height)</code> as a base64 image: the frame as <code>chip8.PathData</code> / <code>chip8.OutlineData</code> inside a drawn monitor, white-hot pixels the last transaction drew, amber pixels it kept, hollow pixels it erased, and on the bezel that transaction's height and the frame hash, drawn with the font sprites in the machine's own memory (<code>screen</code> in <code>render.gno</code>, <a href="../r/crowdpad/render_hero.gno"><code>r/<wbr>crowdpad/<wbr>render_hero.gno</code></a>, <a href="../p/chip8/svg.gno"><code>p/<wbr>chip8/<wbr>svg.gno</code></a>). Under the screen, the keypad links start the next turn.</li>
 </ol>
 </section>
 
@@ -220,7 +220,7 @@ a:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
 <li><strong>ROM bytes.</strong> <code>New</code> and <code>Reset</code> boot a machine from the ROM registry: <code>boot</code> loads <code>r.Bytes</code> with the ROM's quirk profile and runs one <code>defaultCycles</code> batch, so a new machine already shows its first frame.</li>
 <li><strong>Fork.</strong> <code>Fork(id, into)</code> copies a machine exactly as it stands (<code>src.machine().Fork()</code>) into a box the caller owns. The fork's frame hash equals the source's.</li>
 <li><strong>Screen.</strong> <code>chip8.SVG</code> is pure (<code>strings</code>, <code>strconv</code>, <code>math/bits</code>): one path per pixel state, computed from <code>FB</code> and <code>Prev</code>.</li>
-<li><strong>Gas.</strong> At the default 300-cycle batch, one transaction used 11.6–16.0M gas with the seed ROMs and 53.1M with the costliest ROM measured. The realm prints the full table on its own page (<code>…/v1:gas</code>); the numbers in <a href="../r/crowdpad/gas_table.gno"><code>r/<wbr>crowdpad/<wbr>gas_table.gno</code></a> are generated by <code>scripts/<wbr>measure.py</code> from the transaction receipts under <code>evidence/<wbr></code>.</li>
+<li><strong>Gas.</strong> At the default 300-cycle batch, one transaction used 11.7–16.1M gas with the seed ROMs and 53.2M with the costliest ROM measured. The realm prints the full table on its own page (<code>…/v1:gas</code>); the numbers in <a href="../r/crowdpad/gas_table.gno"><code>r/<wbr>crowdpad/<wbr>gas_table.gno</code></a> are generated by <code>scripts/<wbr>measure.py</code> from the transaction receipts under <code>evidence/<wbr></code>.</li>
 </ul>
 </section>
 
@@ -242,7 +242,7 @@ a:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
 </table>
 </section>
 
-<p class="fine">Drawn from the code at commit <code>d42fb7b</code>. Type: IBM Plex Sans and IBM Plex Mono (Google Fonts). The diagram's title and key labels are Departure Mono by Helena Zhang (SIL Open Font License 1.1), set as outlines.</p>
+<p class="fine">Drawn from the code at commit <code>d1bd088</code>. Type: IBM Plex Sans and IBM Plex Mono (Google Fonts). The diagram's title and key labels are Departure Mono by Helena Zhang (SIL Open Font License 1.1), set as outlines.</p>
 </main>
 </body>
 </html>
