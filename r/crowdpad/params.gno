@@ -11,6 +11,8 @@ const (
 	maxKeyMapLen  = 96
 
 	maxWall         = 4  // machines on the home page's positions wall (A23)
+	wallCandidates  = 16 // machines the wall remembers, so a later Hide cannot empty it
+	maxPreviewKeys  = 4  // keys one free preview chains (?preview=5,5,2,8)
 	maxScores       = 10 // entries kept per ROM board
 	defaultCooldown = 2  // blocks between one address's presses on the shared machine
 	maxCooldown     = 1000

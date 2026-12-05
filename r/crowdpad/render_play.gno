@@ -97,7 +97,7 @@ func writeSharedBlock(b *strings.Builder) {
 	b.WriteString(statusLine(bx, m) + "\n\n")
 	b.WriteString(sharedRules() + " [Open it](" + link("m/"+bx.ID) + ").\n\n")
 	if stopped(m) {
-		b.WriteString("It is **" + stateWord(bx, m) + "**. " + finishLine(bx, m) +
+		b.WriteString("It is **" + stateWord(bx, m) + "**. " + finishLine(bx, m) + resetNote() + "\n\n" +
 			`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset the arcade" variant="outline caution" />` + "\n\n")
 		return
 	}
@@ -127,10 +127,29 @@ func writeBoard(b *strings.Builder, r *Rom, n int) {
 		if IsTeam(s.Addr) {
 			who += " (team)"
 		}
-		b.WriteString("| " + strconv.Itoa(i+1) + " | " + who + " | " + strconv.Itoa(s.Value) + " | " + strconv.Itoa(s.Moves) +
-			" | [" + s.Machine + "](" + link("m/"+s.Machine) + ") |\n")
+		mach := "[" + s.Machine + "](" + link("m/"+s.Machine) + ")"
+		if !scoreLive(r.ID, s) {
+			mach = s.Machine + " (replayed)"
+		}
+		b.WriteString("| " + strconv.Itoa(i+1) + " | " + who + " | " + strconv.Itoa(s.Value) + " | " + strconv.Itoa(s.Moves) + " | " + mach + " |\n")
 	}
-	b.WriteString("\nHigher score wins, ties by fewer moves; one entry per address. Entries by the team's own keys (the admin and the addresses it marks with SetTeam) are labelled (team) and never count as outside players.\n\n")
+	b.WriteString("\nHigher score wins, ties by fewer moves; one entry per address. A machine marked (replayed) was reset or forked over since; its row keeps the finish. Entries by the team's own keys (the admin and the addresses it marks with SetTeam) are labelled (team) and never count as outside players.\n\n")
+}
+
+// scoreLive reports whether machine s.Machine still shows this finish (not
+// reset, re-pointed or forked over since): same ROM and moves, halted with
+// V0 = 1 and V1 = the score.
+func scoreLive(romID string, s *Score) bool {
+	v := findBox(s.Machine)
+	if v == nil {
+		return false
+	}
+	bx := v.(*Box)
+	if !bx.Scored || bx.RomID != romID || bx.Moves != s.Moves {
+		return false
+	}
+	m := bx.machine()
+	return m.State == chip8.Halted && m.V[0] == 1 && int(m.V[1]) == s.Value
 }
 
 // svgImg is a frame as a base64 SVG image (afterglow against prev).
@@ -141,8 +160,9 @@ func svgImg(fb, prev [chip8.Height]uint64, alt string) string {
 func b64(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
 
 // writeWall is the positions wall (A23): the last maxWall machines touched
-// (New, Fork, Press, Run, Reset), most recent first, one entry per machine,
-// only those whose ROM is reviewed and not hidden. Each has a thumbnail, its
+// (New, Fork, Press, Run, Reset, SetShared), most recent first, one entry per
+// machine, only those whose ROM is reviewed and not hidden (checked when the
+// machine enters the list and again here, after a Hide). Each has a thumbnail, its
 // ROM, moves, forks and a Fork button.
 func writeWall(b *strings.Builder) {
 	var shown []*Box
@@ -156,6 +176,9 @@ func writeWall(b *strings.Builder) {
 			continue
 		}
 		shown = append(shown, bx)
+		if len(shown) == maxWall {
+			break
+		}
 	}
 	b.WriteString("## Positions wall: the last moves\n\n")
 	if len(shown) == 0 {
@@ -171,23 +194,39 @@ func writeWall(b *strings.Builder) {
 		forks += ` <gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork" /> |`
 	}
 	b.WriteString("|" + heads + "\n|" + rule + "\n|" + info + "\n|" + forks + "\n\n")
+	b.WriteString(signWarn("A Fork button", newGasWanted, newGasFee, machineMaxDeposit) + "\n\n")
 }
 
 // writePreview is the free read-only key preview (A25): a preview keypad of
-// plain links, and, when ?preview=k is set, the frame Press(k, DefaultCycles)
-// would produce, computed here on a copy of the machine, beside the committed
-// frame. Nothing is written; no wallet, no funds.
+// plain links, and, when ?preview=k1,k2,... is set (up to maxPreviewKeys
+// keys, each 0-15), the frame those presses (DefaultCycles each) would
+// produce, computed here on a copy of the machine, beside the committed
+// frame. Each preview link adds one key to the sequence, so a visitor can play
+// ahead without signing. Nothing is written; no wallet, no funds.
 func writePreview(b *strings.Builder, bx *Box, m *chip8.Machine, query string) {
-	b.WriteString("### Try a key first, free\n\n")
+	b.WriteString("### Try keys first, free\n\n")
 	if stopped(m) {
 		b.WriteString("This machine is stopped, so no key changes it.\n\n")
 		return
 	}
-	b.WriteString("Pick a key: this page shows the frame it would produce. It is computed by this node's VM when the page renders, not a transaction.\n\n")
+	keys, bad := previewKeys(queryValue(query, "preview"))
+	seq := ""
+	for _, k := range keys {
+		seq += strconv.Itoa(k) + ","
+	}
+	if len(keys) >= maxPreviewKeys {
+		seq = ""
+	}
+	b.WriteString("Pick a key: this page shows the frame it would produce, then pick the next one (up to " + strconv.Itoa(maxPreviewKeys) +
+		" keys in a row). It is computed by this node's VM when the page renders, not a transaction.")
+	if len(keys) > 0 {
+		b.WriteString(" [Start over](" + link("m/"+bx.ID) + ")")
+	}
+	b.WriteString("\n\n")
 	for i, row := range keypadRows {
 		b.WriteString("|")
 		for _, k := range row {
-			b.WriteString(" [" + hexDigit(k) + "](" + link("m/"+bx.ID+"?preview="+strconv.Itoa(k)) + ") |")
+			b.WriteString(" [" + hexDigit(k) + "](" + link("m/"+bx.ID+"?preview="+seq+strconv.Itoa(k)) + ") |")
 		}
 		b.WriteString("\n")
 		if i == 0 {
@@ -195,28 +234,67 @@ func writePreview(b *strings.Builder, bx *Box, m *chip8.Machine, query string) {
 		}
 	}
 	b.WriteString("\n")
-	pv := queryValue(query, "preview")
-	if pv == "" {
+	if bad {
+		b.WriteString("Preview: keys must be 0-15, at most " + strconv.Itoa(maxPreviewKeys) + ", separated by commas.\n\n")
 		return
 	}
-	k, err := strconv.Atoi(pv)
-	if err != nil || k < 0 || k > 15 {
-		b.WriteString("Preview: the key must be 0-15.\n\n")
+	if len(keys) == 0 {
 		return
 	}
 	p := bx.machine()
 	committed := m.FB
-	_, st := p.Press(uint8(k), defaultCycles)
-	b.WriteString("**Preview of key " + hexDigit(k) + ": computed by this node's VM, not a transaction.**\n\n")
-	b.WriteString("| Committed frame | If you press " + hexDigit(k) + " |\n|:-:|:-:|\n")
-	b.WriteString("| " + svgImg(committed, committed, "committed frame") + " | " + svgImg(p.FB, committed, "preview of key "+hexDigit(k)) + " |\n\n")
+	label := ""
+	var st chip8.Status
+	done := 0
+	for _, k := range keys {
+		_, st = p.Press(uint8(k), defaultCycles)
+		done++
+		if label != "" {
+			label += " → "
+		}
+		label += hexDigit(k)
+		if stopped(p) {
+			break
+		}
+	}
+	b.WriteString("**Preview of " + label + ": computed by this node's VM, not a transaction.**\n\n")
+	b.WriteString("| Committed frame | If you press " + label + " |\n|:-:|:-:|\n")
+	b.WriteString("| " + svgImg(committed, committed, "committed frame") + " | " + svgImg(p.FB, committed, "preview after "+label) + " |\n\n")
+	if done < len(keys) {
+		b.WriteString("The machine stops (" + p.State.String() + ") after key " + strconv.Itoa(done) + " of " + strconv.Itoa(len(keys)) + "; the rest would do nothing.\n\n")
+	}
 	same := p.FrameHash() == m.FrameHash()
 	switch {
 	case same && st == chip8.WaitingKey:
-		b.WriteString("Same frame: the ROM is waiting for a key it would not act on, or the key changes nothing visible.\n\n")
+		b.WriteString("Same frame: the ROM is waiting for a key it would not act on, or the keys change nothing visible.\n\n")
 	case same:
-		b.WriteString("Same frame: this key changes nothing you can see right now.\n\n")
+		b.WriteString("Same frame: these keys change nothing you can see right now.\n\n")
 	default:
-		b.WriteString("Frame `" + p.FrameHash()[:16] + "` after the press, `" + m.FrameHash()[:16] + "` now. Press it for real with the keypad below (or fork first).\n\n")
+		after := "after the press"
+		if done > 1 {
+			after = "after the presses"
+		}
+		b.WriteString("Frame `" + p.FrameHash()[:16] + "` " + after + ", `" + m.FrameHash()[:16] + "` now. Each key is its own transaction on the keypad below (or fork first).\n\n")
 	}
+}
+
+// previewKeys parses "5" or "5,5,2": up to maxPreviewKeys keys, each 0-15.
+// bad is true for anything else (the page then says so and previews nothing).
+func previewKeys(pv string) (keys []int, bad bool) {
+	if pv == "" {
+		return nil, false
+	}
+	pv = strings.ReplaceAll(strings.ReplaceAll(pv, "%2C", ","), "%2c", ",") // a client may escape the comma
+	parts := strings.Split(pv, ",")
+	if len(parts) > maxPreviewKeys {
+		return nil, true
+	}
+	for _, s := range parts {
+		k, err := strconv.Atoi(s)
+		if err != nil || k < 0 || k > 15 || len(s) > 2 {
+			return nil, true
+		}
+		keys = append(keys, k)
+	}
+	return keys, false
 }

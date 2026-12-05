@@ -225,6 +225,13 @@ func main(cur realm) {
 	crowdpad.Hide(cross(cur), loop, true)
 	hp := crowdpad.Render("")
 	println("hidden shared ROM:", strings.Contains(hp, "The admin hid its ROM: it waits for a new `SetShared`"), !strings.Contains(hp, "func=Press"))
+	// The home page's shared keypad carries the fee warning above its keys; the New row says what a call link charges.
+	crowdpad.Hide(cross(cur), loop, false)
+	hf := crowdpad.Render("")
+	_, block, _ := strings.Cut(hf, "## The shared arcade")
+	block, _, _ = strings.Cut(block, "\n## ")
+	fee := strings.Index(block, "**Signing with gnokey?**")
+	println("home keypad fee line:", fee >= 0, fee < strings.Index(block, "func=Press"), strings.Contains(hf, "The button opens gnoweb's call page, whose printed command pays a fee of 1 GNOT"))
 }
 
 // Output:
@@ -277,3 +284,4 @@ func main(cur realm) {
 // hidden exhibit ROM: true true
 // crowdpad: only the admin can call SetExhibit
 // hidden shared ROM: true true
+// home keypad fee line: true true true

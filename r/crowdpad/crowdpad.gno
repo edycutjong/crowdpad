@@ -106,8 +106,7 @@ var (
 	exhibit  string // id of the exhibit machine the home page opens on, "" = none (SetExhibit)
 	cooldown int64  = defaultCooldown // blocks between one address's presses on the shared machine
 
-	latest string   // id of the machine touched last (New, Fork, Press, Run, Reset)
-	recent []string // the last maxWall machines touched, most recent first (positions wall, A23)
+	recent []string // the last wallCandidates machines touched on a listed ROM, most recent first (positions wall, A23)
 	self   string // this realm's package path, from init (links and printed commands)
 )
 
@@ -159,7 +158,7 @@ func RomInfo(id string) (name, licence, profile string, size int) {
 
 // MachinesOf returns the ids of addr's machines.
 func MachinesOf(addr address) []string {
-	return ownerIDs(addr)
+	return ownerIDs(addr) // read-only for callers: the GnoVM refuses a write into it from another realm (z_ids)
 }
 
 // --- helpers ---
@@ -251,14 +250,19 @@ func clip(s string, n int) string {
 	return s
 }
 
-// markLatest records that machine id was just touched: move-to-front, one
-// entry per machine, at most maxWall entries.
-func markLatest(id string) {
-	latest = id
-	out := make([]string, 0, maxWall)
+// markLatest records that machine b was just touched: move-to-front, one
+// entry per machine, at most wallCandidates entries. Only machines whose ROM
+// is reviewed and not hidden enter, so unreviewed uploads cannot push the
+// wall's machines out; the extra candidates cover a later Hide.
+func markLatest(b *Box) {
+	if r := romOf(b); r == nil || !r.Reviewed || r.Hidden {
+		return
+	}
+	id := b.ID
+	out := make([]string, 0, wallCandidates)
 	out = append(out, id)
 	for _, r := range recent {
-		if r != id && len(out) < maxWall {
+		if r != id && len(out) < wallCandidates {
 			out = append(out, r)
 		}
 	}

@@ -37,7 +37,7 @@ func SetShared(cur realm, romID string) string {
 	b.ForkedFrom = ""
 	b.Scored = false
 	boot(b, r, who)
-	markLatest(b.ID)
+	markLatest(b)
 	return b.ID
 }
 

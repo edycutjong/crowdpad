@@ -120,6 +120,36 @@ func main(cur realm) {
 	println("preview same frame:", strings.Contains(pm, "Same frame") || strings.Contains(pw, "Same frame"),
 		"after-press frame:", strings.Contains(pm, "after the press") || strings.Contains(pw, "after the press"))
 	println("preview huge:", strings.Contains(crowdpad.Render("m/"+a+"?preview=99999999999"), "must be 0-15"))
+
+	// A preview chain: each preview link adds a key (up to 4); the sequence runs on one copy; nothing is stored.
+	h := crowdpad.FrameHash(a)
+	pc := crowdpad.Render("m/" + a + "?preview=6,6")
+	println("chain:", strings.Contains(pc, "If you press 6 → 6"), strings.Contains(pc, "m/"+a+"?preview=6,6,2)"), strings.Contains(pc, "Start over"), crowdpad.FrameHash(a) == h)
+	println("chain escaped comma:", strings.Contains(crowdpad.Render("m/"+a+"?preview=6%2C6"), "If you press 6 → 6"))
+	p4 := crowdpad.Render("m/" + a + "?preview=6,6,6,6")
+	println("chain of 4:", strings.Contains(p4, "If you press 6 → 6 → 6 → 6"), "links extending it:", strings.Count(p4, "?preview=6,6,6,6,"), "keypad:", strings.Count(p4, "m/"+a+"?preview="))
+	println("chain refused:", strings.Contains(crowdpad.Render("m/"+a+"?preview=1,2,3,4,5"), "must be 0-15"), strings.Contains(crowdpad.Render("m/"+a+"?preview=1,,2"), "must be 0-15"), strings.Contains(crowdpad.Render("m/"+a+"?preview=1,16"), "must be 0-15"))
+
+	// Presses on an unreviewed ROM's machine (any number) never move the wall; it remembers more machines than it
+	// shows, so hiding the ROM of the 4 shown leaves the next listed machine on it.
+	testing.SetRealm(testing.NewUserRealm(bob))
+	wu := crowdpad.Upload(cross(cur), "Waiter", "bob", "CC0-1.0", "vip", "", "f00a1200") // waits for a key, forever
+	wm := crowdpad.New(cross(cur), wu)
+	for i := 0; i < 4; i++ {
+		crowdpad.Press(cross(cur), wm, 5, 10)
+	}
+	println("unreviewed presses keep the wall:", wall())
+	testing.SetRealm(testing.NewUserRealm(alice))
+	crowdpad.Press(cross(cur), a, 5, 10)
+	crowdpad.Press(cross(cur), b, 5, 10)
+	crowdpad.Press(cross(cur), d, 5, 10)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	crowdpad.Press(cross(cur), c, 5, 10)
+	println("four maze machines in front:", wall())
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	crowdpad.Hide(cross(cur), maze, true)
+	println("hide them, the next one shows:", wall())
+	crowdpad.Hide(cross(cur), maze, false)
 }
 
 // Output:
@@ -135,8 +165,15 @@ func main(cur realm) {
 // preview keypad: 16
 // no preview param: true
 // stopped: true true true
-// unreviewed machine off the wall: true 6 5 4
-// run moves b to the front: 2 6 5
-// reset moves d to the front: 4 2 6
+// unreviewed machine off the wall: true 6 5 4 1
+// run moves b to the front: 2 6 5 4
+// reset moves d to the front: 4 2 6 5
 // preview same frame: true after-press frame: true
 // preview huge: true
+// chain: true true true true
+// chain escaped comma: true
+// chain of 4: true links extending it: 0 keypad: 16
+// chain refused: true true true
+// unreviewed presses keep the wall: 4 2 6 5
+// four maze machines in front: 3 4 2 1
+// hide them, the next one shows: 6

@@ -83,6 +83,15 @@ func main(cur realm) {
 	// Hidden again: the board is hidden, the entry kept. Unknown or non-canonical ids read as an empty board.
 	crowdpad.Hide(cross(cur), r9, true)
 	println(crowdpad.Scoreboard(r9) == "", crowdpad.Scoreboard("999") == "", crowdpad.Scoreboard("0"+r7) == "")
+
+	// A machine reset to another ROM no longer shows its finish: the row keeps the score and moves, marked (replayed),
+	// with no link; Scoreboard keeps its five fields.
+	w := crowdpad.Upload(cross(cur), "Waiter", "team", "CC0-1.0", "vip", "", "f00a1200")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	println("live row linked:", strings.Contains(crowdpad.Render("rom/"+r7), "| 7 | 0 | ["+a+"]("))
+	crowdpad.Reset(cross(cur), a, w)
+	rp := crowdpad.Render("rom/" + r7)
+	println("reset row:", strings.Contains(rp, "| 7 | 0 | "+a+" (replayed) |"), strings.HasPrefix(crowdpad.Scoreboard(r7), "1 "+alice.String()+" 7 0 "+a+"\n"))
 }
 
 // Output:
@@ -100,3 +109,5 @@ func main(cur realm) {
 // true true
 // crowdpad: only the admin can call SetTeam
 // true true true
+// live row linked: true
+// reset row: true true

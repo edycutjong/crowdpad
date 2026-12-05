@@ -159,15 +159,14 @@ func renderMachine(id, query string) string {
 		// No keypad, Run or custom press here: each would revert (mustRunning, mustSharedPress).
 		b.WriteString("This machine is **" + stateWord(bx, m) + "**. " + finishLine(bx, m))
 		if sh {
-			b.WriteString("Keys do nothing until someone resets it (anyone can).\n\n")
+			b.WriteString("Keys do nothing until someone resets it (anyone can). " + resetNote() + "\n\n")
 			b.WriteString(`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset the arcade" variant="outline caution" />` + "\n\n")
 		} else {
-			b.WriteString("Keys do nothing until its owner resets it.\n\n")
+			b.WriteString("Keys do nothing until its owner resets it. " + resetNote() + "\n\n")
 			b.WriteString(`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
 		}
 	} else {
 		capCycles := maxCycles
-		b.WriteString(feeLine() + "\n\n")
 		writeKeypad(&b, bx, r)
 		if sh {
 			capCycles = defaultCycles
@@ -194,7 +193,12 @@ func renderMachine(id, query string) string {
 				b.WriteString("  <gno-select name=\"key\" value=\"" + strconv.Itoa(k) + "\"" + attrs + " />\n")
 			}
 		}
-		b.WriteString("  <gno-input name=\"cycles\" value=\"" + strconv.Itoa(defaultCycles) + "\" description=\"Cycles in this batch (1-" + strconv.Itoa(capCycles) + ")\" />\n")
+		desc := "Cycles in this batch (1-" + strconv.Itoa(capCycles) + ")"
+		if capCycles > defaultCycles {
+			desc += ". The recommended -gas-wanted " + pressGasWanted + " covers " + strconv.Itoa(defaultCycles) +
+				" cycles; a larger batch needs up to " + group(gasIntercept) + " + cycles x " + group(gasMaxPerFuel) + " gas (see the gas page)"
+		}
+		b.WriteString("  <gno-input name=\"cycles\" value=\"" + strconv.Itoa(defaultCycles) + "\" description=\"" + desc + "\" />\n")
 		b.WriteString("</gno-form>\n\n")
 		b.WriteString("</gno-frame>\n\n")
 		b.WriteString(gasNote(bx.ID))
@@ -238,7 +242,10 @@ func writeForkOver(b *strings.Builder, bx *Box) {
 	b.WriteString("</gno-form>\n\n</gno-frame>\n\n")
 }
 
+// writeKeypad prints the fee warning and the 16 Press buttons; every keypad
+// (machine page, shared arcade on the home page) goes through it.
 func writeKeypad(b *strings.Builder, bx *Box, r *Rom) {
+	b.WriteString(feeLine() + "\n\n")
 	for i, row := range keypadRows {
 		b.WriteString("|")
 		for _, k := range row {
@@ -422,6 +429,9 @@ func stateWord(bx *Box, m *chip8.Machine) string {
 	case chip8.WaitingKey:
 		return "WAITING KEY"
 	case chip8.OutOfFuel:
+		if isShared(bx) {
+			return "OUT OF FUEL (press a key to continue)" // the shared arcade has no Run
+		}
 		return "OUT OF FUEL (resume with Run)"
 	}
 	return "RUNNING"
@@ -472,16 +482,27 @@ func costLine() string {
 	return depositNote() + " No funds? Get testnet GNOT at the [faucet](" + faucetURL + ")."
 }
 
+// depositNote sits beside every New and Fork button: the storage deposit and
+// the fee warning with the New/Fork/Reset gas pair.
 func depositNote() string {
 	return "Storage deposit (paid on top of the fee): at most " + newDepositGNOT + " GNOT for New, " + forkDepositGNOT + " GNOT for Fork (measured). " +
-		"With gnokey use `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee + "ugnot -max-deposit " + machineMaxDeposit + "ugnot`."
+		signWarn("The button", newGasWanted, newGasFee, machineMaxDeposit)
 }
 
-// feeLine is the one-line fee warning above a keypad (gasNote has the details).
-func feeLine() string {
-	return "**Signing with gnokey?** Each key opens gnoweb's call page, whose printed command pays a fee of 1 GNOT per press. " +
-		"A press needs `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot`: edit those two flags (details under the keypad)."
+// signWarn: every button here opens gnoweb's call page, whose printed gnokey
+// command pays a fee of 1 GNOT (gnoweb's constant), charged in full whatever
+// the tx uses; wanted/fee/deposit are the measured flags for THIS action.
+func signWarn(what, wanted, fee, deposit string) string {
+	return "**Signing with gnokey?** " + what + " opens gnoweb's call page, whose printed command pays a fee of 1 GNOT (`-gas-fee 1000000ugnot`, charged in full). " +
+		"Use `-gas-wanted " + wanted + " -gas-fee " + fee + "ugnot -max-deposit " + deposit + "ugnot` instead ([gas](" + link("gas") + "))."
 }
+
+// feeLine is the fee warning above a keypad (gasNote has the details): the
+// press pair covers a press or Run of DefaultCycles.
+func feeLine() string { return signWarn("Each key", pressGasWanted, pressGasFee, pressMaxDeposit) }
+
+// resetNote is the fee warning beside a Reset button (Reset reboots and stores the machine, like New).
+func resetNote() string { return signWarn("Reset", newGasWanted, newGasFee, machineMaxDeposit) }
 
 func gasNote(id string) string {
 	return "A keypad link opens gnoweb's call page. The gnokey command it prints asks for `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`, " +
@@ -553,7 +574,11 @@ func hexDigit(i int) string { return string(hexChars[i&0xF]) }
 
 func hex2(v uint8) string { return string([]byte{hexChars[v>>4], hexChars[v&0xF]}) }
 
+// hex3 prints v as 0xNNN, or 0xNNNN when v > 0xFFF (I is not masked by FX1E).
 func hex3(v uint16) string {
+	if v > 0xFFF {
+		return "0x" + string([]byte{hexChars[v>>12], hexChars[(v>>8)&0xF], hexChars[(v>>4)&0xF], hexChars[v&0xF]})
+	}
 	return "0x" + string([]byte{hexChars[(v>>8)&0xF], hexChars[(v>>4)&0xF], hexChars[v&0xF]})
 }
 
