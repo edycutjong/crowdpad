@@ -17,8 +17,8 @@ This is a hackathon project with a small team. We aim to acknowledge a report wi
 
 ## In scope
 
-- A way for one player to read, press on, reset or overwrite another player's machine (the owner gate in `r/crowdpad`).
-- A way to make a `Render` or query call exceed its gas budget (`scripts/render-budget.sh` measures this).
+- A way for one player to press, run, reset or overwrite another player's private machine (the owner gate in `r/crowdpad`). The shared arcade machine is open to everyone by design, and machine pages are public.
+- A way to make a `Render` route exceed its gas or size budget (`scripts/render-budget.sh` measures this).
 - A way to bypass the per-address upload limit, the cooldown or the machine cap.
 - A divergence between `p/chip8` and its documented quirk profiles that the conformance suite does not catch.
 - Secrets committed to the repository history (CI runs a full-history gitleaks scan).
