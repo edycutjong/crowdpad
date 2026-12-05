@@ -4,7 +4,7 @@ Everything here is produced by commands, not written by hand.
 
 | File | Produced by | What it shows |
 |---|---|---|
-| `conformance.md` | `scripts/conformance.sh` (go test, `CONFORMANCE_EVIDENCE` set) | the conformance table: oracle 1 (self-checking test ROMs vs their authors' screenshots), oracle 2 (instruction traces vs c-octo, named ROMs + 1,500 random programs per profile), ROMs 1-2 |
+| `conformance.md` | `scripts/conformance.sh` (go test, `CONFORMANCE_EVIDENCE` set) | the conformance table: oracle 1 (third-party test ROMs, self-checking and logo, vs their authors' screenshots), oracle 2 (instruction traces vs c-octo, named ROMs + 1,500 random programs per profile), ROMs 1-2 |
 | `results.json` | same run | the same results, machine-readable (frame hashes, cycle counts, per-class counts) |
 | `oracle1-screens.txt` | same run | our 64x32 screen next to the upstream image for every oracle-1 case |
 | `go-test.log` | same run | the full `go test -v` output |
