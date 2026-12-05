@@ -47,7 +47,7 @@ func renderGas() string {
 	b.WriteString("Recommended gnokey flags for any ROM at `DefaultCycles`: Press or Run `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee +
 		"ugnot -max-deposit " + pressMaxDeposit + "ugnot`; New, Reset or Fork `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee +
 		"ugnot -max-deposit " + machineMaxDeposit + "ugnot`. A private Run or custom press of more cycles needs more gas, up to `intercept + cycles × maxGasPerFuel`: " +
-		group(gasIntercept+maxCycles*gasMaxPerFuel) + " gas at `MaxCycles` (" + group(maxCycles) + "), which the press pair does not cover. A gnoweb call link prints `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`: 1 GNOT per tx, charged in full; edit both flags down.\n\n")
+		group(gasIntercept+maxCycles*gasMaxPerFuel) + " gas at `MaxCycles` (" + group(maxCycles) + "), which the press pair does not cover. A gnoweb call link prints `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`: 1 GNOT per tx, charged in full; replace both flags with the pair for your batch.\n\n")
 
 	b.WriteString("## The fixed cost, itemized\n\n")
 	b.WriteString("| Part | Gas | Receipt |\n|---|--:|---|\n")
@@ -81,7 +81,7 @@ func renderGas() string {
 	for _, r := range gasShared() {
 		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " | " + r.Extra + " |\n")
 	}
-	b.WriteString("\n**Creating and copying machines** (boots `DefaultCycles`, stores the machine):\n\n")
+	b.WriteString("\n**Creating, copying and resetting machines** (boots `DefaultCycles`, stores the machine):\n\n")
 	b.WriteString("| Transaction | Gas | Storage |\n|---|--:|---|\n")
 	for _, r := range gasTx() {
 		b.WriteString("| " + r.Label + " | " + group(r.Gas) + " | " + r.Extra + " |\n")

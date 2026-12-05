@@ -162,7 +162,8 @@ func b64(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) 
 // writeWall is the positions wall (A23): the last maxWall machines touched
 // (New, Fork, Press, Run, Reset, SetShared), most recent first, one entry per
 // machine, only those whose ROM is reviewed and not hidden (checked when the
-// machine enters the list and again here, after a Hide). Each has a thumbnail, its
+// machine enters the list and again here, after a Hide). A machine touched
+// while its ROM was unreviewed joins the wall on its first touch after review. Each has a thumbnail, its
 // ROM, moves, forks and a Fork button.
 func writeWall(b *strings.Builder) {
 	var shown []*Box
@@ -219,6 +220,9 @@ func writePreview(b *strings.Builder, bx *Box, m *chip8.Machine, query string) {
 	}
 	b.WriteString("Pick a key: this page shows the frame it would produce, then pick the next one (up to " + strconv.Itoa(maxPreviewKeys) +
 		" keys in a row). It is computed by this node's VM when the page renders, not a transaction.")
+	if len(keys) >= maxPreviewKeys {
+		b.WriteString(" The chain is full: the keys below start a new one.")
+	}
 	if len(keys) > 0 {
 		b.WriteString(" [Start over](" + link("m/"+bx.ID) + ")")
 	}

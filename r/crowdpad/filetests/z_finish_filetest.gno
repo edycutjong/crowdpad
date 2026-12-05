@@ -91,6 +91,7 @@ func main(cur realm) {
 	println("live row linked:", strings.Contains(crowdpad.Render("rom/"+r7), "| 7 | 0 | ["+a+"]("))
 	crowdpad.Reset(cross(cur), a, w)
 	rp := crowdpad.Render("rom/" + r7)
+	println("stopped page reset warning:", strings.Contains(page, "Keys do nothing until its owner resets it. **Signing with gnokey?** Reset opens gnoweb's call page"))
 	println("reset row:", strings.Contains(rp, "| 7 | 0 | "+a+" (replayed) |"), strings.HasPrefix(crowdpad.Scoreboard(r7), "1 "+alice.String()+" 7 0 "+a+"\n"))
 }
 
@@ -110,4 +111,5 @@ func main(cur realm) {
 // crowdpad: only the admin can call SetTeam
 // true true true
 // live row linked: true
+// stopped page reset warning: true
 // reset row: true true

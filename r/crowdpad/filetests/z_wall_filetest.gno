@@ -127,6 +127,7 @@ func main(cur realm) {
 	println("chain:", strings.Contains(pc, "If you press 6 → 6"), strings.Contains(pc, "m/"+a+"?preview=6,6,2)"), strings.Contains(pc, "Start over"), crowdpad.FrameHash(a) == h)
 	println("chain escaped comma:", strings.Contains(crowdpad.Render("m/"+a+"?preview=6%2C6"), "If you press 6 → 6"))
 	p4 := crowdpad.Render("m/" + a + "?preview=6,6,6,6")
+	println("chain full:", strings.Contains(p4, "The chain is full: the keys below start a new one."), !strings.Contains(pc, "The chain is full"))
 	println("chain of 4:", strings.Contains(p4, "If you press 6 → 6 → 6 → 6"), "links extending it:", strings.Count(p4, "?preview=6,6,6,6,"), "keypad:", strings.Count(p4, "m/"+a+"?preview="))
 	println("chain refused:", strings.Contains(crowdpad.Render("m/"+a+"?preview=1,2,3,4,5"), "must be 0-15"), strings.Contains(crowdpad.Render("m/"+a+"?preview=1,,2"), "must be 0-15"), strings.Contains(crowdpad.Render("m/"+a+"?preview=1,16"), "must be 0-15"))
 
@@ -149,6 +150,7 @@ func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
 	crowdpad.Hide(cross(cur), maze, true)
 	println("hide them, the next one shows:", wall())
+	println("wall fork warning:", strings.Contains(crowdpad.Render(""), "**Signing with gnokey?** A Fork button opens gnoweb's call page"))
 	crowdpad.Hide(cross(cur), maze, false)
 }
 
@@ -172,8 +174,10 @@ func main(cur realm) {
 // preview huge: true
 // chain: true true true true
 // chain escaped comma: true
+// chain full: true true
 // chain of 4: true links extending it: 0 keypad: 16
 // chain refused: true true true
 // unreviewed presses keep the wall: 4 2 6 5
 // four maze machines in front: 3 4 2 1
 // hide them, the next one shows: 6
+// wall fork warning: true

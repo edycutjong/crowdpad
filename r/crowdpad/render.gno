@@ -177,6 +177,7 @@ func renderMachine(id, query string) string {
 				strconv.Itoa(defaultCycles) + " cycles in one transaction.\n\n")
 			b.WriteString(`<gno-button href="` + tx("Run", "id", bx.ID, "cycles", strconv.Itoa(defaultCycles)) + `" label="Run ▸" variant="outline" /> ` +
 				`<gno-button href="` + tx("Reset", "id", bx.ID, "romID", "") + `" label="Reset" variant="outline caution" />` + "\n\n")
+			b.WriteString("Run uses the keys' flags above. " + resetNote() + "\n\n")
 		}
 		b.WriteString("<gno-frame>\n\n#### Custom press\n\n")
 		b.WriteString("<gno-form exec=\"Press\">\n")

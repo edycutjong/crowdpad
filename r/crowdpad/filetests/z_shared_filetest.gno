@@ -96,6 +96,10 @@ func main(cur realm) {
 	testing.SkipHeights(2)
 	println(fails(func() { crowdpad.Press(cross(cur), sh, 4, 100) }))
 
+	// While it is stopped, the home block and the machine page put the Reset warning beside the Reset button.
+	_, stoppedBlock, _ := strings.Cut(crowdpad.Render(""), "## The shared arcade")
+	stoppedHome := strings.Contains(stoppedBlock, "**Signing with gnokey?** Reset opens gnoweb's call page")
+	stoppedPage := strings.Contains(crowdpad.Render("m/"+sh), "(anyone can). **Signing with gnokey?** Reset opens gnoweb's call page")
 	// Anyone resets a stopped shared arcade, only to its own ROM.
 	testing.SetRealm(testing.NewUserRealm(bob))
 	println(fails(func() { crowdpad.Reset(cross(cur), sh, loop) }))
@@ -232,6 +236,7 @@ func main(cur realm) {
 	block, _, _ = strings.Cut(block, "\n## ")
 	fee := strings.Index(block, "**Signing with gnokey?**")
 	println("home keypad fee line:", fee >= 0, fee < strings.Index(block, "func=Press"), strings.Contains(hf, "The button opens gnoweb's call page, whose printed command pays a fee of 1 GNOT"))
+	println("stopped arcade reset warning:", stoppedHome, stoppedPage)
 }
 
 // Output:
@@ -285,3 +290,4 @@ func main(cur realm) {
 // crowdpad: only the admin can call SetExhibit
 // hidden shared ROM: true true
 // home keypad fee line: true true true
+// stopped arcade reset warning: true true

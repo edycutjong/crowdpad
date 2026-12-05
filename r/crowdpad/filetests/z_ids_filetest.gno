@@ -79,6 +79,9 @@ func main(cur realm) {
 	sp := crowdpad.Render("m/" + sh)
 	println("out of fuel:", strings.Contains(sp, "OUT OF FUEL (press a key to continue)"), !strings.Contains(sp, "resume with Run"), strings.Contains(crowdpad.Render("m/"+pm), "OUT OF FUEL (resume with Run)"))
 	// The private custom press says the press pair covers DefaultCycles only; the shared one does not offer more.
+	// Every call button on a running machine page has its fee warning: the keys, Reset beside Run, Fork.
+	println("running page warnings:", strings.Contains(page, "Run uses the keys' flags above. **Signing with gnokey?** Reset opens gnoweb's call page"),
+		strings.Contains(page, "**Signing with gnokey?** The button opens gnoweb's call page"), strings.Count(page, "-gas-wanted 70000000 -gas-fee 84000ugnot"))
 	println("custom press scope:", strings.Contains(crowdpad.Render("m/"+pm), "covers 300 cycles; a larger batch needs up to"), !strings.Contains(sp, "a larger batch"))
 
 }
@@ -102,4 +105,5 @@ func main(cur realm) {
 // true
 // I past 0xFFF: true
 // out of fuel: true true true
+// running page warnings: true true 2
 // custom press scope: true true
