@@ -100,6 +100,7 @@ new_maze, new_maze_b = one("new-maze")
 new_title, new_title_b = one("new-title")
 new_draw, new_draw_b = one("new-drawwall")
 fork, fork_b = one("fork-maze-by-p2")
+reset_draw, reset_draw_b = one("reset-drawwall")
 
 def gs(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -146,7 +147,8 @@ w("")
 w("func gasTx() []gasRow { // creating and copying machines (same run)")
 w("\treturn []gasRow{")
 for lab, g, b in (("New (Maze Walker)", new_maze, new_maze_b), ("New (Crowdpad Title)", new_title, new_title_b),
-                  ("New (pure-draw ROM, the worst boot)", new_draw, new_draw_b), ("Fork (a new address's first machine)", fork, fork_b)):
+                  ("New (pure-draw ROM, the worst boot)", new_draw, new_draw_b), ("Fork (a new address's first machine)", fork, fork_b),
+                  ("Reset (pure-draw ROM, reboots it)", reset_draw, reset_draw_b)):
     w("\t{%s, %d, %s}," % (gs(lab), g, gs("%s bytes stored" % format(b, ","))))
 w("\t}")
 w("}")
@@ -172,14 +174,15 @@ def rows(*funcs):
     return [r for r in allr if r["func"] in funcs]
 new_b = max(int(r["storage_delta_bytes"]) for r in rows("New"))
 fork_b2 = max(int(r["storage_delta_bytes"]) for r in rows("Fork"))
-if max(new_b, fork_b2) * 100 > 1_200_000 and "--no-gates" not in sys.argv:
-    sys.exit("deposit gate (A11, 1.2 GNOT) exceeded: New %d B, Fork %d B" % (new_b, fork_b2))
+reset_b = max(int(r["storage_delta_bytes"]) for r in rows("Reset"))
+if max(new_b, fork_b2, reset_b) * 100 > 1_200_000 and "--no-gates" not in sys.argv:
+    sys.exit("deposit gate (A11, 1.2 GNOT) exceeded: New %d B, Fork %d B, Reset %d B" % (new_b, fork_b2, reset_b))
 worst = max(direct300, shared_worst)
 if direct300 > BUDGET and "--no-gates" not in sys.argv:
     sys.exit("a private Run of the costliest ROM at DefaultCycles (%d) exceeds the %d budget" % (direct300, BUDGET))
 press_dep = max(int(r["storage_delta_bytes"]) for r in rows("Press", "Run"))
 seed_press = [int(r["gas_used"]) for r in rec if r["func"] in ("Press", "Run") and "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
-mgas = max(int(r["gas_used"]) for r in rows("New", "Fork"))
+mgas = max(int(r["gas_used"]) for r in rows("New", "Fork", "Reset"))
 press_wanted = ceil_to(worst * 1.1, 10_000_000)
 seed_all = [int(r["gas_used"]) for r in allr if r["func"] in ("Press", "Run") and "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
 seed_wanted = ceil_to(max(seed_all) * 1.15, 5_000_000)
@@ -202,8 +205,8 @@ w("// Printed on the pages (render.gno, gas.gno), all derived from the receipts 
 w("const (")
 w("\tnewDepositGNOT = %s // max New storage %d B x 100 ugnot x 1.05 (the first machine of an address and the state around it vary by ~500 B)" % (gs(gnot_up(new_b)), new_b))
 w("\tforkDepositGNOT = %s // max Fork storage %d B x 100 ugnot x 1.05" % (gs(gnot_up(fork_b2)), fork_b2))
-w("\tmachineMaxDeposit = \"1200000\" // the 1.2 GNOT gate (A11); the generator fails if a measured New or Fork exceeds it")
-w("\tnewGasWanted = %s // max New/Fork gas %d x 1.3, up to the next 10 M" % (gs(str(new_wanted)), mgas))
+w("\tmachineMaxDeposit = \"1200000\" // the 1.2 GNOT gate (A11); the generator fails if a measured New, Fork or Reset exceeds it")
+w("\tnewGasWanted = %s // max New/Fork/Reset gas %d x 1.3, up to the next 10 M" % (gs(str(new_wanted)), mgas))
 w("\tnewGasFee = %s // the 1 ugnot / 1,000 gas floor x 1.2: the block gas price rises above the floor when blocks are busy" % gs(str(fee(new_wanted))))
 w("\tpressGasWanted = %s // worst default press %d x 1.1, up to the next 10 M" % (gs(str(press_wanted)), worst))
 w("\tpressGasFee = %s // floor x 1.2" % gs(str(fee(press_wanted))))

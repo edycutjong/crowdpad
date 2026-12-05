@@ -6,7 +6,7 @@
 # worst-case ROM (P1d), which evidence/realm/p1d.sh then re-points.
 # Calls (deployer key unless noted):
 #   New(maze) · 6 Press on maze (FX0A-waiting turn-based ROM) · New(title) · 4 Press on title
-#   Run(title, 340) · Fork(maze machine) by player2 · Press(cycles=1)
+#   Run(title, 340) · Fork(maze machine) by player2 · Press(cycles=1) · Reset(drawwall machine)
 #   worst case: Upload "drawwall" (octo profile, so no display wait: I=font 0, then 700 x D01F, a
 #   15-row draw wrapping at the edges, then a jump back to the first draw), New, Run n = 10, 100, 340,
 #   300, 700: every cycle after the first is a full wrapping draw, the costliest fuel unit (P1a ladder);
@@ -60,6 +60,8 @@ dl=$("$GNOKEY" query vm/qeval -data "$RPATH.RomByHash(\"$(printf '%s' "$wall" | 
 [ -n "$dl" ] || dl=$(call upload-drawwall $D Upload "drawwall (gas probe)" "the Crowdpad authors" "CC0-1.0" octo "" "$wall")
 w=$(call new-drawwall $D New "$dl")
 for c in 10 100 300 340 700; do call run-drawwall-$c $D Run "$w" $c >/dev/null; done
+# Reset reboots a machine (DefaultCycles) and stores it: the pure-draw ROM is its worst case.
+call reset-drawwall $D Reset "$w" "" >/dev/null
 # P1d: the same worst-case ROM as the shared arcade, one default press by another address (adds the cooldown write
 # on top of the private-machine Press cost). p1d.sh re-points the shared arcade to Maze Walker afterwards.
 sh=$(call set-shared-drawwall $D SetShared "$dl")
