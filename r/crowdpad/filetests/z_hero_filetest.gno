@@ -57,7 +57,8 @@ func main(cur realm) {
 	println("hash glyph 7:", strings.HasPrefix(right, "M0 0h4v1h-4zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM"))
 	println("caption:", strings.Contains(home, "frame `"+fh[:12]+"`"), strings.Contains(home, "1 move in, last tx at height"), strings.Contains(home, "# Crowdpad\n\nA CHIP-8 computer inside a Gno realm. Fork anyone"),
 		strings.Index(home, "computed this. There is no server.") < strings.Index(home, "## The exhibit"))
-	println("how:", strings.Count(home, "<gno-columns-sep>"), strings.Contains(home, "</gno-columns>"))
+	println("how:", strings.Count(home, "<gno-columns-sep>"), strings.Contains(home, "</gno-columns>"),
+		strings.Contains(home, "runs 300 CHIP-8 cycles of `p/chip8` (35 opcodes, 4 KB RAM) per keypress by default (a custom press on your own machine: up to 11,090; the shared arcade: at most 300)"))
 	println("share:", strings.Contains(home, "> Crowdpad: Maze Walker, machine "+ex+" at 1 move (frame "+fh[:12]+"). Every frame was computed on-chain. Fork this position and keep playing: "),
 		strings.Contains(home, "/r/nym-crowdpad001/crowdpad/v1:m/"+ex+"\n"))
 	println("machine page share:", strings.Contains(crowdpad.Render("m/"+ex), "Share this position (triple-click the quote to select it):\n\n> Crowdpad: Maze Walker, machine "+ex+" at 1 move"))
@@ -79,7 +80,7 @@ func main(cur realm) {
 // svg: true true true true
 // hash glyph 7: true
 // caption: true true true true
-// how: 2 true
+// how: 2 true true
 // share: true true
 // machine page share: true
 // hidden exhibit: true true

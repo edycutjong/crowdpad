@@ -82,8 +82,8 @@ shared only: true
 frame: 7aef28cab7fa7206
 svg: true true true true
 hash glyph 7: true
-caption: true true true
-how: 2 true
+caption: true true true true
+how: 2 true true
 share: true true
 machine page share: true
 hidden exhibit: true true
@@ -246,29 +246,29 @@ four maze machines in front: 3 4 2 1
 hide them, the next one shows: 6
 wall fork warning: true
 === RUN   ./r/crowdpad/z_errors_filetest.gno
---- PASS: ./r/crowdpad/z_errors_filetest.gno (elapsed: 0.11s, gas: 200426397, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+106784b)
+--- PASS: ./r/crowdpad/z_errors_filetest.gno (elapsed: 0.12s, gas: 204543179, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+106784b)
 === RUN   ./r/crowdpad/z_finish_filetest.gno
---- PASS: ./r/crowdpad/z_finish_filetest.gno (elapsed: 0.14s, gas: 347123066, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+58395b)
+--- PASS: ./r/crowdpad/z_finish_filetest.gno (elapsed: 0.14s, gas: 345593192, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+58395b)
 === RUN   ./r/crowdpad/z_fork_filetest.gno
---- PASS: ./r/crowdpad/z_fork_filetest.gno (elapsed: 0.17s, gas: 519176498, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63709b)
+--- PASS: ./r/crowdpad/z_fork_filetest.gno (elapsed: 0.19s, gas: 518556304, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63709b)
 === RUN   ./r/crowdpad/z_gas_filetest.gno
 --- PASS: ./r/crowdpad/z_gas_filetest.gno (elapsed: 0.12s, gas: 469066339)
 === RUN   ./r/crowdpad/z_hero_filetest.gno
---- PASS: ./r/crowdpad/z_hero_filetest.gno (elapsed: 0.20s, gas: 677184481, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+51091b)
+--- PASS: ./r/crowdpad/z_hero_filetest.gno (elapsed: 0.21s, gas: 706244243, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+51091b)
 === RUN   ./r/crowdpad/z_ids_filetest.gno
---- PASS: ./r/crowdpad/z_ids_filetest.gno (elapsed: 0.18s, gas: 584801309, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+70848b)
+--- PASS: ./r/crowdpad/z_ids_filetest.gno (elapsed: 0.19s, gas: 582855392, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+70848b)
 === RUN   ./r/crowdpad/z_play_filetest.gno
---- PASS: ./r/crowdpad/z_play_filetest.gno (elapsed: 0.13s, gas: 325392947, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
+--- PASS: ./r/crowdpad/z_play_filetest.gno (elapsed: 0.13s, gas: 324797110, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
 === RUN   ./r/crowdpad/z_readonly_filetest.gno
 --- PASS: ./r/crowdpad/z_readonly_filetest.gno (elapsed: 0.07s, gas: 3060338, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+15991b)
 === RUN   ./r/crowdpad/z_render_filetest.gno
---- PASS: ./r/crowdpad/z_render_filetest.gno (elapsed: 0.23s, gas: 1061108567, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
+--- PASS: ./r/crowdpad/z_render_filetest.gno (elapsed: 0.23s, gas: 1066375264, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
 === RUN   ./r/crowdpad/z_replay_filetest.gno
---- PASS: ./r/crowdpad/z_replay_filetest.gno (elapsed: 0.13s, gas: 207248422, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+17614b)
+--- PASS: ./r/crowdpad/z_replay_filetest.gno (elapsed: 0.14s, gas: 207248422, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+17614b)
 === RUN   ./r/crowdpad/z_rules_filetest.gno
---- PASS: ./r/crowdpad/z_rules_filetest.gno (elapsed: 0.24s, gas: 889293204, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63313b)
+--- PASS: ./r/crowdpad/z_rules_filetest.gno (elapsed: 0.25s, gas: 889263555, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63313b)
 === RUN   ./r/crowdpad/z_shared_filetest.gno
---- PASS: ./r/crowdpad/z_shared_filetest.gno (elapsed: 0.45s, gas: 1606441683, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+265411b)
+--- PASS: ./r/crowdpad/z_shared_filetest.gno (elapsed: 0.46s, gas: 1613263689, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+265411b)
 === RUN   ./r/crowdpad/z_wall_filetest.gno
---- PASS: ./r/crowdpad/z_wall_filetest.gno (elapsed: 0.57s, gas: 2403777890, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+112173b)
-ok      ./r/crowdpad 	3.66s
+--- PASS: ./r/crowdpad/z_wall_filetest.gno (elapsed: 0.57s, gas: 2410779638, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+112173b)
+ok      ./r/crowdpad 	3.73s

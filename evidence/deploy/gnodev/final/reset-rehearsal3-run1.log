@@ -1,0 +1,130 @@
+== deploy.sh gnodev final
+  namespace: GAS USED:   27612969
+  namespace: HEIGHT:     3
+  namespace: STORAGE DELTA:  3348 bytes
+  namespace: STORAGE FEE:    334800ugnot
+  namespace: EVENTS:     [{"type":"Registered","attrs":[{"key":"name","value":"nym-crowdpad001"},{"key":"address","value":"g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg"}],"pkg_path":"gno.land/r/sys/users"},{"type":"Registration","attrs":[{"key":"address","value":"g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg"},{"key":"name","value":"nym-crowdpad001"}],"pkg_path":"gno.land/r/sys/namereg/v0"},{"bytes_delta":971,"fee_delta":{"denom":"ugnot","amount":97100},"pkg_path":"gno.land/r/sys/namereg/v0"},{"bytes_delta":2377,"fee_delta":{"denom":"ugnot","amount":237700},"pkg_path":"gno.land/r/sys/users"}]
+  namespace: TX HASH:    GY9HvYyS+lcap5XEmG29iQPjxP/9enN7x5n0Qv9QPMA=
+  addpkg-chip8: GAS USED:   50790752
+  addpkg-chip8: HEIGHT:     5
+  addpkg-chip8: STORAGE DELTA:  29714 bytes
+  addpkg-chip8: STORAGE FEE:    2971400ugnot
+  addpkg-chip8: EVENTS:     [{"bytes_delta":29714,"fee_delta":{"denom":"ugnot","amount":2971400},"pkg_path":"gno.land/p/nym-crowdpad001/chip8/v0"}]
+  addpkg-chip8: TX HASH:    2k4CcWFH62KAFmmeEpvxmzZV6cgyy7M+yNFcuFT4HFY=
+  addpkg-crowdpad: GAS USED:   137297438
+  addpkg-crowdpad: HEIGHT:     7
+  addpkg-crowdpad: STORAGE DELTA:  125701 bytes
+  addpkg-crowdpad: STORAGE FEE:    12570100ugnot
+  addpkg-crowdpad: EVENTS:     [{"bytes_delta":125701,"fee_delta":{"denom":"ugnot","amount":12570100},"pkg_path":"gno.land/r/nym-crowdpad001/crowdpad/v1"}]
+  addpkg-crowdpad: TX HASH:    4uxeOEEQHP/+d9a2bctGzc12eBJe+C2elApGCMAdlho=
+net	gnodev
+chip8	gno.land/p/nym-crowdpad001/chip8/v0
+realm	gno.land/r/nym-crowdpad001/crowdpad/v1
+live_wait_s	0
+meta	"status":"live"
+height: 0
+data: (300 int)
+height: 0
+data: ("g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg" .uverse.address)
+crowdpad.gno	same	5de41bb34852f74c
+gas_table.gno	same	6afa3ffa1dabec70
+gas.gno	same	8014dbc1ddd02426
+machines.gno	same	ffb74fbcbc068704
+params.gno	same	61dce9df008ed210
+registry.gno	same	f123cb138a6f93e3
+render_hero.gno	same	c6a14b85d9079380
+render_play.gno	same	8ac56ab082b9ae97
+render.gno	same	c3aba00fece20ffc
+shared.gno	same	d82c4979ead957b5
+== seed.sh gnodev final
+  title.ch8: ("1" string)
+  title.ch8: OK!
+  title.ch8: GAS USED:   13709772
+  title.ch8: STORAGE DELTA:  6967 bytes
+  title.ch8: TX HASH:    G/65UCOuOm4YhNehSBkPoU/bDHTqsO5dtZ9SxQ+8/U8=
+  maze.ch8: ("2" string)
+  maze.ch8: OK!
+  maze.ch8: GAS USED:   18793937
+  maze.ch8: STORAGE DELTA:  9215 bytes
+  maze.ch8: TX HASH:    d0YGnz/EN0IR5ZtroARScp2iMqEEHkcYZsAGN7YTals=
+  g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn marked team
+== open-final.sh gnodev final
+  Maze Walker is ROM 2; DefaultCycles 300
+  SetShared: OK!
+  SetShared: GAS USED:   16143650
+  SetShared: STORAGE DELTA:  8327 bytes
+  SetShared: TX HASH:    NjHMrkVQv3kvKvcsDYW0+TFu7jhs1ZotnoX7cynBEag=
+  shared arcade: machine 1
+  cached exhibit machine 2 is not on this chain (reset?): receipts moved to evidence/deploy/gnodev/final/stale-20261205T043804Z
+  New: OK!
+  New: GAS USED:   17017574
+  New: STORAGE DELTA:  9772 bytes
+  New: TX HASH:    ycKv05VTmQKkgS9GazUR5EBtW+jxaW7NPcd92hfwupM=
+  Press: OK!
+  Press: GAS USED:   15929949
+  Press: STORAGE DELTA:  610 bytes
+  Press: TX HASH:    AUmAHgZmYZsVAC8xrm9EekXEMalvwJ+4qiWT/FIATqE=
+  Press: OK!
+  Press: GAS USED:   16240840
+  Press: TX HASH:    iFQh/blSY50FOrXmG03J9rh9+7TQZCJ190XjHwfpwBw=
+  Press: OK!
+  Press: GAS USED:   16423088
+  Press: TX HASH:    Eb5bRiVJkhJkZ8J9f6I2sH/cf64lSDqaf+YQzvrhsPs=
+  Press: OK!
+  Press: GAS USED:   17212898
+  Press: TX HASH:    ZcLGYFCVxBryU9n6lk+qjf76F6AtK2vDOiE/UKKZXW8=
+  Press: OK!
+  Press: GAS USED:   16052976
+  Press: TX HASH:    VMMBWV47w2Qz2Qb9GLebyPgVoaGrx/CcXborRhTqbs0=
+  Press: OK!
+  Press: GAS USED:   14144266
+  Press: TX HASH:    TsF8OYiVqf46VBmamwtaWbJ1bW4qyzkKGx62ENuLN+s=
+  Press: OK!
+  Press: GAS USED:   15672969
+  Press: TX HASH:    TR1xuJMUjtWGrBdHpQVXwu4uN8n/qoCvTFvmJGtLqC8=
+  Press: OK!
+  Press: GAS USED:   16199509
+  Press: TX HASH:    oEPR92jAsnLDffI2/kDmZXZ2T9+eoNGBVqqJBBznuUg=
+  Press: OK!
+  Press: GAS USED:   16321416
+  Press: TX HASH:    Oag+ryDUlael5pNbClDwORKnlc6n7/i+3ACMdZbgkuM=
+  Press: OK!
+  Press: GAS USED:   16321416
+  Press: TX HASH:    OMbpKjwtM+rnq89+218iRVME3kg9kJe5lqccMeNZXXE=
+  Press: OK!
+  Press: GAS USED:   16926333
+  Press: TX HASH:    gd+9aHTPsSU7CD/LTvu6EnJjjpZI2x71z8SqVznhlL4=
+  Press: OK!
+  Press: GAS USED:   16926333
+  Press: TX HASH:    P8xFgPVWo060njhqN7ghGVGDUkqtigAOM8fu2FZa6DI=
+  Press: OK!
+  Press: GAS USED:   16399793
+  Press: TX HASH:    qwcH4KQxZphfEEEmERWMaROLDvADT0W07Ud/DemTusw=
+  Press: OK!
+  Press: GAS USED:   17189603
+  Press: TX HASH:    siKm5iq7PEAhqTrSR51VPUfHVy1Dpguzz4SkGDgHQdk=
+  Press: OK!
+  Press: GAS USED:   16686358
+  Press: TX HASH:    jMFTqZfsJ/pjT7p+iRZXzEjcoPvUcnMDqPz0A/xdgq8=
+  Press: OK!
+  Press: GAS USED:   16686358
+  Press: TX HASH:    kddV1HRl0dZoEL9Qb091W5nlTv/OTEKRkSm/0Gu2Rr0=
+  Press: OK!
+  Press: GAS USED:   16399793
+  Press: TX HASH:    YeSCg5z+Md/JvZZvAtyNANV8SjB+EidxFxaCZlILspg=
+  Press: OK!
+  Press: GAS USED:   16926333
+  Press: TX HASH:    lXCHUldjTo9ZxNEQSsYyjosGRsQOL4UWdSKmK25ZfLo=
+  Press: OK!
+  Press: GAS USED:   16047036
+  Press: TX HASH:    TXs9luLtg5Wy9dOBGhZ5gWOHn1OTjONoKs7s8OtYSmk=
+  Press: OK!
+  Press: GAS USED:   16573576
+  Press: TX HASH:    H+zIETChY0mBHZGJJ3HYEjINhH3DBOqWncgZxum3HTY=
+  exhibit machine 2 is at step 20 of the path (frame 6279342f9adbd3b1)
+  SetExhibit: OK!
+  SetExhibit: GAS USED:   6721687
+  SetExhibit: STORAGE DELTA:  31 bytes
+  SetExhibit: TX HASH:    MKMf3a5joEn0VKLoE/N9zEx4eO9CDW17v4zGwK++Jrc=
+  exhibit: machine 2
+redeploy gnodev final: done (log evidence/deploy/gnodev/final/redeploy-20261205T043757Z.log)

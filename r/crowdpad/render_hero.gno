@@ -189,6 +189,6 @@ func writeHero(b *strings.Builder) {
 // writeHow is the three-step strip under the hero.
 func writeHow(b *strings.Builder) {
 	b.WriteString("<gno-columns>\n\n**1 · Press.** A key is a link to a transaction: `Press(id, key, cycles)`.\n\n<gno-columns-sep>\n\n")
-	b.WriteString("**2 · The chain runs it.** The GnoVM runs up to " + strconv.Itoa(defaultCycles) + " CHIP-8 cycles of `p/chip8` (35 opcodes, 4 KB RAM) per press and stores the new machine.\n\n<gno-columns-sep>\n\n")
+	b.WriteString("**2 · The chain runs it.** The GnoVM runs " + strconv.Itoa(defaultCycles) + " CHIP-8 cycles of `p/chip8` (35 opcodes, 4 KB RAM) per keypress by default (a custom press on your own machine: up to " + group(maxCycles) + "; the shared arcade: at most " + strconv.Itoa(defaultCycles) + ") and stores the new machine.\n\n<gno-columns-sep>\n\n")
 	b.WriteString("**3 · `Render()` draws it.** This page is the realm's `Render()`: each screen is an SVG built from the framebuffer in state. No backend of ours, no indexer.\n\n</gno-columns>\n\n")
 }

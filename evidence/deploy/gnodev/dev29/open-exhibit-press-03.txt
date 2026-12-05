@@ -1,0 +1,12 @@
+# 2026-12-05T04:38:38Z Press 2 8 300
+Enter password.
+
+
+
+OK!
+GAS WANTED: 60000000
+GAS USED:   16465794
+HEIGHT:     1893
+EVENTS:     []
+INFO:       
+TX HASH:    4OQU/8Tlj+NfgvU2eUmWMKM5/pY2zW3fKFBfX/bRIYo=
