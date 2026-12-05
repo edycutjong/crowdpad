@@ -1,0 +1,5 @@
+# 2026-12-05T07:31:11Z scripts/redeploy.sh onyx final, run at commit 60f1028 with gas_table.gno from the gnodev run: the guard in deploy.sh stops it before any transaction (exit 4; redeploy.sh runs set -o pipefail)
+== deploy.sh onyx final
+refusing the final Onyx deploy: r/crowdpad/gas_table.gno is generated from evidence/realm/gnodev/dev23, not an Onyx run.
+run scripts/onyx-first-deploy.sh dev0, then python3 scripts/measure.py --run evidence/realm/onyx/dev0 && scripts/test.sh, commit, and re-run (or set ALLOW_GNODEV_GAS=1)
+exit 4
