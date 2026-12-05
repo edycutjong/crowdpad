@@ -1,0 +1,15 @@
+# 2026-12-05T01:37:44Z Hide 3 true (key crowdpad-deployer)
+Enter password.
+
+
+
+OK!
+GAS WANTED: 120000000
+GAS USED:   8434337
+HEIGHT:     327
+STORAGE DELTA:  -2170 bytes
+STORAGE REFUND: 217000ugnot
+TOTAL TX COST:  -97000ugnot
+EVENTS:     [{"bytes_delta":-2170,"fee_refund":{"denom":"ugnot","amount":217000},"pkg_path":"gno.land/r/nym-crowdpad001/dev14/crowdpad/v1","refund_withheld":false}]
+INFO:       
+TX HASH:    CUKxnBWKrKFJq3/pqajbmfP0tVThjasUVglhk/BRgzg=
