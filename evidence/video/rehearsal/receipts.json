@@ -1,0 +1,107 @@
+{
+ "chain": "local gnodev built at the Onyx commit 296f29ac, chain id onyx-1, one node (rehearsal, not the Onyx testnet)",
+ "filmed": "2026-12-05",
+ "segments": {
+  "seg01_hook": {
+   "height": "57",
+   "frame12": "6279342f9adb"
+  },
+  "seg02_preview": {
+   "preview": "d7b95c8941a067d3"
+  },
+  "seg03_tryfree": {
+   "preview": "d7b95c8941a067d3"
+  },
+  "seg04_fork": {
+   "ok": true,
+   "result": "3",
+   "gas": "12772745",
+   "height": "61",
+   "storage": "8963",
+   "hash": "qEW8AFGrTNvQCCVhFpG2Y1snjtmkZwc3ZKdi6OnibFQ=",
+   "forkFrame": "6279342f9adbd3b1"
+  },
+  "seg05_beat": {
+   "ok": true,
+   "gas": "17510828",
+   "height": "63",
+   "storage": "48",
+   "hash": "vMmaGkkOTEFD2RC6P8XikWkltBC5AU2vTxp3BkaiQms=",
+   "previewFrame": "d7b95c8941a067d3",
+   "committedFrame": "d7b95c8941a067d3"
+  },
+  "seg06_two": {
+   "fork": {
+    "ok": true,
+    "result": "4",
+    "gas": "13324620",
+    "height": "65",
+    "storage": "11332",
+    "hash": "K0TvJGeY+XTN5kuCm0BiQIgNQBL8zpH5NJqXcF1kZsA="
+   },
+   "pressA": {
+    "ok": true,
+    "gas": "15516088",
+    "height": "67",
+    "hash": "/KcSvD5zbZFe7w2CUoCN/mYKDPXezrQ1F3Np6KlRSIM="
+   },
+   "pressB": {
+    "ok": true,
+    "gas": "17257448",
+    "height": "69",
+    "storage": "48",
+    "hash": "53thTz3aq3rvx366jG4sOThVzobJNlhc7m7fOOcGxhg="
+   },
+   "frameA": "ab9c7b9d0d1fe600",
+   "frameB": "03ba3b767d488045",
+   "credit": "forked from machine 3 by g187uq7s…j0eg · ROM Maze Walker, CC0-1.0"
+  },
+  "seg07a_finish-run": {
+   "heights": [
+    "71",
+    "73",
+    "75",
+    "77",
+    "79",
+    "81",
+    "83",
+    "85"
+   ],
+   "hashes": [
+    "NjyFUw27GVFzfKFy7oVD0Fdhk5unn3JIcJhxsWcmI+M=",
+    "UP5Jo3TgdToaVEj4F+YxPnsvuCBSCcnx7Ogvk2hPMgI=",
+    "jhrUYM4gj/ozN0HTJigczOadAwBNL5GCR04c4p3uu5A=",
+    "j/N5PEd6dhDlAavXSFdDv0uaKgKtNiCs/My3nfi9lto=",
+    "pUPUuHJ5UXgiDplHLa6c+HJdSUrz5IuJUlPP1lGzF70=",
+    "mgMs+lab9mVkI2oQnQ+JkFgwON0psO7IbopjQrX0CXk=",
+    "naj9p/ZGbyY77qmNR3+W+YaIt6BLJhJQFg+FFUyJ5T4=",
+    "5N9pHpNE1XF6umcWnJEJzpKvMALwDFcvZL/g2zOSINU="
+   ],
+   "status": "HALTED · cycle 9163 · last tx @ height 85 · 163 cycles · key 8 rea"
+  },
+  "seg07b_board": {
+   "teamRow": "–\tg1jzpsk0…f2sn (team)\t69\t30\t4"
+  },
+  "seg08_arcade": {
+   "a": {
+    "ok": true,
+    "height": "87",
+    "hash": "O1r9kwpPhVdiQbfAxvOnfa1s1YMrozOmTbHxiYUt6lk="
+   },
+   "b": {
+    "ok": true,
+    "height": "89",
+    "hash": "nLXsUCZzNhnGSdkriZNJx8D+YwPoLjmmrjpWT9+YX3U="
+   },
+   "c": {
+    "ok": false,
+    "height": "0",
+    "hash": "Data:",
+    "error": "crowdpad: slow down: 1 more block(s) until g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn can press the shared arcade again"
+   }
+  },
+  "seg11_wasm": {
+   "match": 31
+  }
+ }
+}

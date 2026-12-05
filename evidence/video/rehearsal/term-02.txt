@@ -1,0 +1,4 @@
+ gnokey query vm/qrender -data "$R:m/2?preview=6" -remote $RPC | grep -E 'Preview of|after the press'
+**Preview of 6: computed by this node's VM, not a transaction.**
+Frame `d7b95c8941a067d3` after the press, `6279342f9adbd3b1` now. Fork this position and press the same key on your fork: the committed frame will have this hash.
+anyone ❯

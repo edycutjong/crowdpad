@@ -1,0 +1,9 @@
+ gnokey maketx call -pkgpath $R -func Press \
+  -args 1 -args 6 -args 300 -gas-wanted 60000000 \
+  -gas-fee 72000ugnot -max-deposit 400000ugnot \
+  -chainid onyx-1 -remote $RPC \
+  -insecure-password-stdin crowdpad-player2 < $PWFILE 2>&1 | grep -E '^(OK!|HEIGHT|TX HASH)|^Data: crowdpad'
+HEIGHT:     0
+TX HASH:    
+Data: crowdpad: slow down: 1 more block(s) until g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn can press the shared arcade again
+player2 ❯

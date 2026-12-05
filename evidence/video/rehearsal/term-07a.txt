@@ -1,0 +1,32 @@
+ for k in 6 6 6 6 6 8 8 8; do
+for>   gnokey maketx call -pkgpath $R -func Press \
+for>     -args 4 -args $k -args 300 -gas-wanted 60000000 \
+for>     -gas-fee 72000ugnot -max-deposit 400000ugnot \
+for>     -chainid onyx-1 -remote $RPC \
+for>     -insecure-password-stdin crowdpad-player2 < $PWFILE |
+for pipe>     grep -E 'HEIGHT|TX HASH'; done
+Enter password.
+HEIGHT:     71
+TX HASH:    NjyFUw27GVFzfKFy7oVD0Fdhk5unn3JIcJhxsWcmI+M=
+Enter password.
+HEIGHT:     73
+TX HASH:    UP5Jo3TgdToaVEj4F+YxPnsvuCBSCcnx7Ogvk2hPMgI=
+Enter password.
+HEIGHT:     75
+TX HASH:    jhrUYM4gj/ozN0HTJigczOadAwBNL5GCR04c4p3uu5A=
+Enter password.
+HEIGHT:     77
+TX HASH:    j/N5PEd6dhDlAavXSFdDv0uaKgKtNiCs/My3nfi9lto=
+Enter password.
+HEIGHT:     79
+TX HASH:    pUPUuHJ5UXgiDplHLa6c+HJdSUrz5IuJUlPP1lGzF70=
+Enter password.
+HEIGHT:     81
+TX HASH:    mgMs+lab9mVkI2oQnQ+JkFgwON0psO7IbopjQrX0CXk=
+Enter password.
+HEIGHT:     83
+TX HASH:    naj9p/ZGbyY77qmNR3+W+YaIt6BLJhJQFg+FFUyJ5T4=
+Enter password.
+HEIGHT:     85
+TX HASH:    5N9pHpNE1XF6umcWnJEJzpKvMALwDFcvZL/g2zOSINU=
+player2 ❯

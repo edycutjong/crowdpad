@@ -1,0 +1,20 @@
+ gnokey maketx call -pkgpath $R -func Fork \
+>   -args 3 -args '' -gas-wanted 70000000 \
+>   -gas-fee 84000ugnot -max-deposit 1200000ugnot \
+>   -chainid onyx-1 -remote $RPC \
+>   -insecure-password-stdin crowdpad-player2 < $PWFILE
+Enter password.
+("4" string)
+
+
+OK!
+GAS WANTED: 70000000
+GAS USED:   13324620
+HEIGHT:     65
+STORAGE DELTA:  11332 bytes
+STORAGE FEE:    1133200ugnot
+TOTAL TX COST:  1217200ugnot
+EVENTS:     [{"bytes_delta":11332,"fee_delta":{"denom":"ugnot","amount":1133200},"pkg_path":"gno.land/r/nym-crowdpad001/crowdpad/v1"}]
+INFO:       
+TX HASH:    K0TvJGeY+XTN5kuCm0BiQIgNQBL8zpH5NJqXcF1kZsA=
+player2 ❯
