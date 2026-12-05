@@ -1,0 +1,12 @@
+# 2026-12-05T02:13:30Z Press 4 4 300 (key crowdpad-player2, gnodev dev)
+Enter password.
+
+
+
+OK!
+GAS WANTED: 60000000
+GAS USED:   14335851
+HEIGHT:     983
+EVENTS:     []
+INFO:       
+TX HASH:    CmhbYu9TODxBVoq255ipiYvkckACu1bZrcVx9jVLEfI=
