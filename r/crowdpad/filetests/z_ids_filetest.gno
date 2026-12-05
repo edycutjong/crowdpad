@@ -57,7 +57,16 @@ func main(cur realm) {
 	println(fee > 0 && fee < key, strings.Contains(page, "(1-11100)"), strings.Contains(page, `<gno-form exec="Fork">`))
 
 	// The canonical spelling still works, and forking over your other machine is fine.
-	println(crowdpad.Fork(cross(cur), a, b) == b)
+	println(crowdpad.Fork(cross(cur), a, b) == b, strings.Join(crowdpad.MachinesOf(alice), ","))
+
+	// Relabel: admin only, checked like Upload, bytes and review state unchanged.
+	println(fails(func() { crowdpad.Relabel(cross(cur), rom, "Mine", "me", "MIT", "vip", "") }))
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	println(fails(func() { crowdpad.Relabel(cross(cur), rom, "Loop", "team", "CC0-1.0", "schip", "") }))
+	crowdpad.Relabel(cross(cur), rom, "Key loop", "the Crowdpad authors", "CC0-1.0", "octo", "5:go")
+	name, lic, prof, size := crowdpad.RomInfo(rom)
+	println(name, lic, prof, size, crowdpad.RomByHash("5d5f0ef40c41bb7b5a8bce3e2a0a2b29e9e64a5d0b9a43a4b9e8b52c1a3cf06a") == "")
+	println(strings.Contains(crowdpad.Render("rom/"+rom), "5:go"))
 }
 
 // Output:
@@ -72,4 +81,8 @@ func main(cur realm) {
 // true true
 // true
 // true true true
+// true 1,2
+// crowdpad: only the admin can call Relabel
+// crowdpad: profile must be "vip" or "octo"
+// Key loop CC0-1.0 octo 4 true
 // true

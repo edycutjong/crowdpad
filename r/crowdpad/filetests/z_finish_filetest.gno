@@ -26,6 +26,18 @@ const quick7 = "600161071204"
 // The same with V1 = 9.
 const quick9 = "600161091204"
 
+func fails(f func()) string {
+	{
+		r := revive(f)
+		if r == nil {
+			{
+				return "no panic"
+			}
+		}
+		return r.(string)
+	}
+}
+
 func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
 	r7 := crowdpad.Upload(cross(cur), "Quick", "team", "CC0-1.0", "vip", "", quick7)
@@ -59,6 +71,15 @@ func main(cur realm) {
 	println(strings.HasPrefix(crowdpad.Scoreboard(r9), "1 "+bob.String()+" 9 0 "+b))
 	println(strings.Contains(crowdpad.Render("m/"+b), "That score is on the ROM's board."))
 
+	// Team keys: the admin marks bob as a team key; his entry is labelled.
+	bobTag := bob.String()[len(bob.String())-4:] + "` (team)"
+	println(crowdpad.IsTeam(crowdpad.Admin()), crowdpad.IsTeam(bob), strings.Contains(crowdpad.Render("rom/"+r9), bobTag))
+	crowdpad.SetTeam(cross(cur), bob, true)
+	println(crowdpad.IsTeam(bob), strings.Contains(crowdpad.Render("rom/"+r9), bobTag))
+	testing.SetRealm(testing.NewUserRealm(bob))
+	println(fails(func() { crowdpad.SetTeam(cross(cur), alice, true) }))
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+
 	// Hidden again: the board is hidden, the entry kept.
 	crowdpad.Hide(cross(cur), r9, true)
 	println(crowdpad.Scoreboard(r9) == "")
@@ -75,4 +96,7 @@ func main(cur realm) {
 // true
 // true
 // true
+// true false false
+// true true
+// crowdpad: only the admin can call SetTeam
 // true

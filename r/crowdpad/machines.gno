@@ -32,7 +32,7 @@ func New(cur realm, romID string) string {
 	boot(b, r, who)
 	r.Plays++
 	machines.Set(key(b.ID), b)
-	byOwner.Set(who.String(), append(ids, b.ID))
+	byOwner.Set(who.String(), withID(ids, b.ID))
 	markLatest(b.ID)
 	return b.ID
 }
@@ -152,7 +152,7 @@ func Fork(cur realm, id, into string) string {
 		nextMachine++
 		dst = &Box{ID: strconv.FormatUint(nextMachine, 10), Owner: who}
 		machines.Set(key(dst.ID), dst)
-		byOwner.Set(who.String(), append(ids, dst.ID))
+		byOwner.Set(who.String(), withID(ids, dst.ID))
 	} else {
 		dst = mustBox(into)
 		if dst == src {

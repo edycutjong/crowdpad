@@ -63,6 +63,24 @@ func SetExhibit(cur realm, id string) {
 	exhibit = b.ID
 }
 
+// SetTeam marks (on = true) or unmarks an address as the team's own: its
+// score-board entries are labelled "(team)" and never count as outside
+// players. The admin is always team. Admin only.
+func SetTeam(cur realm, addr address, on bool) {
+	mustAdmin(caller(cur), "SetTeam")
+	if !addr.IsValid() {
+		panic("crowdpad: SetTeam needs a valid address, got " + strconv.Quote(clip(addr.String(), 50)))
+	}
+	if on {
+		team.Set(addr.String(), true)
+	} else {
+		team.Remove(addr.String())
+	}
+}
+
+// IsTeam reports whether addr is the admin or an address marked with SetTeam.
+func IsTeam(addr address) bool { return addr == admin || team.Has(addr.String()) }
+
 // SharedID returns the shared arcade's machine id, or "".
 func SharedID() string { return shared }
 

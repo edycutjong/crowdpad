@@ -104,8 +104,9 @@ func writeSharedBlock(b *strings.Builder) {
 	writeKeypad(b, bx, r)
 }
 
-// writeBoard prints the top n scores of ROM r (best first). The admin's own
-// entries are labelled "team" and are not outside players.
+// writeBoard prints the top n scores of ROM r (best first). Entries by the
+// admin or an address marked with SetTeam are labelled "team" and are not
+// outside players.
 func writeBoard(b *strings.Builder, r *Rom, n int) {
 	b.WriteString("### Score board: " + romName(r) + "\n\n")
 	if !boardVisible(r) {
@@ -123,13 +124,13 @@ func writeBoard(b *strings.Builder, r *Rom, n int) {
 			break
 		}
 		who := short(s.Addr)
-		if s.Addr == admin {
+		if IsTeam(s.Addr) {
 			who += " (team)"
 		}
 		b.WriteString("| " + strconv.Itoa(i+1) + " | " + who + " | " + strconv.Itoa(s.Value) + " | " + strconv.Itoa(s.Moves) +
 			" | [" + s.Machine + "](" + link("m/"+s.Machine) + ") |\n")
 	}
-	b.WriteString("\nHigher score wins, ties by fewer moves; one entry per address. Entries by the team's own address are labelled and never count as outside players.\n\n")
+	b.WriteString("\nHigher score wins, ties by fewer moves; one entry per address. Entries by the team's own keys (the admin and the addresses it marks with SetTeam) are labelled (team) and never count as outside players.\n\n")
 }
 
 // svgImg is a frame as a base64 SVG image (afterglow against prev).

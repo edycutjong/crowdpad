@@ -12,6 +12,7 @@
 //
 //	Upload(name, author, licence, profile, keyMap, romHex) string  anyone, <= 10 per address
 //	Hide(romID, hidden)                                             admin
+//	Relabel(romID, name, author, licence, profile, keyMap)          admin: correct a ROM's metadata
 //	New(romID) string                                               anyone, <= 4 machines per address
 //	Press(id, key, cycles)                                          owner
 //	Run(id, cycles)                                                 owner
@@ -20,6 +21,7 @@
 //	SetShared(romID) string                                         admin: create or re-point the shared arcade
 //	SetCooldown(blocks)                                             admin: per-address wait between shared presses
 //	SetExhibit(id)                                                  admin: the machine the home page opens on
+//	SetTeam(addr, on)                                               admin: label an address's board entries "(team)"
 //
 // The shared arcade is one machine anyone can Press (cooldown per address,
 // at most DefaultCycles per press, no Run); its Reset opens once it is
@@ -97,6 +99,7 @@ var (
 	nextMachine uint64
 
 	scores     avl.Tree // rom id -> []*Score, best first, one per address, top maxScores
+	team       avl.Tree // address -> true: the team's own keys besides the admin (SetTeam)
 	lastShared avl.Tree // address -> height of its last Press on the shared machine
 
 	shared   string // id of the shared arcade machine, "" = none (SetShared)
@@ -217,6 +220,14 @@ func mustOwn(b *Box, who address) {
 	if b.Owner != who {
 		panic("crowdpad: machine " + b.ID + " belongs to " + b.Owner.String() + "; fork it to play your own copy")
 	}
+}
+
+// withID returns a new slice: ids (as stored in byOwner) plus id. It never
+// appends into the array the tree still holds.
+func withID(ids []string, id string) []string {
+	out := make([]string, len(ids), len(ids)+1)
+	copy(out, ids)
+	return append(out, id)
 }
 
 func ownerIDs(addr address) []string {

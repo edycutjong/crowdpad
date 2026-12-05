@@ -22,7 +22,7 @@ import (
 //
 // Each address may upload 10 ROMs. The same bytes register once, so the
 // first uploader of a program sets its name, author and licence (the admin
-// can Hide a mislabelled one). Uploads by anyone but the admin start
+// can Relabel or Hide a mislabelled one). Uploads by anyone but the admin start
 // unreviewed: listed as text only, and only the uploader can start a
 // machine from them, until the admin reviews them with Hide(id, false).
 func Upload(cur realm, name, author, licence, profile, keyMap, romHex string) string {
@@ -96,6 +96,28 @@ func Hide(cur realm, id string, hidden bool) {
 	}
 	r.Reviewed = true
 	listed.Set(key(r.ID), r)
+}
+
+// Relabel corrects a ROM's metadata: name, author, licence, quirk profile and
+// key map, checked like Upload. The bytes (and so the id and hash) never
+// change, and the review state stays as it is. Needed because the same bytes
+// register once: without it a mislabelled ROM could only be hidden, and the
+// correct registration would stay blocked by its hash. Machines already
+// running the ROM keep the profile they booted with until they Reset. Admin
+// only.
+func Relabel(cur realm, id, name, author, licence, profile, keyMap string) {
+	mustAdmin(caller(cur), "Relabel")
+	r := mustRom(id)
+	name = checkText("name", name, maxNameLen)
+	author = checkText("author", author, maxAuthorLen)
+	licence = checkText("licence", licence, maxLicenceLen)
+	if profile == "" {
+		profile = chip8.DefaultProfile
+	}
+	if _, err := chip8.Profile(profile); err != nil {
+		panic("crowdpad: profile must be \"vip\" or \"octo\"")
+	}
+	r.Name, r.Author, r.Licence, r.Profile, r.KeyMap = name, author, licence, profile, checkKeyMap(keyMap)
 }
 
 // checkText trims s and requires 1..max bytes of printable text on one line.
