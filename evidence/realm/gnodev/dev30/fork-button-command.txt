@@ -1,0 +1,16 @@
+# 2026-12-05T07:15:41Z the command gnoweb's help page prints for the home page's Fork button (func=Fork&id=6&into=), id filled from the URL as the page does, the fee flags replaced by the measured pair
+# gnokey maketx call -pkgpath "gno.land/r/nym-crowdpad001/dev30/crowdpad/v1" -func "Fork" -args $'6' -args $'' -gas-fee 84000ugnot -gas-wanted 70000000 -max-deposit 1200000ugnot -send "" -chainid "dev" -remote "tcp://127.0.0.1:26657" crowdpad-player2
+Enter password.
+("8" string)
+
+
+OK!
+GAS WANTED: 70000000
+GAS USED:   14600194
+HEIGHT:     2065
+STORAGE DELTA:  8963 bytes
+STORAGE FEE:    896300ugnot
+TOTAL TX COST:  980300ugnot
+EVENTS:     [{"bytes_delta":8963,"fee_delta":{"denom":"ugnot","amount":896300},"pkg_path":"gno.land/r/nym-crowdpad001/dev30/crowdpad/v1"}]
+INFO:       
+TX HASH:    GMFIu2Snvzh6Nrh+a07MVaKeMzmyn6QLioq0FtoGpbM=

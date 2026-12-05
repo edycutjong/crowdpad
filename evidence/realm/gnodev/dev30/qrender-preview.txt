@@ -1,0 +1,9 @@
+# 2026-12-05T07:15:50Z gnokey query vm/qrender -data "gno.land/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2" -remote tcp://127.0.0.1:26657  (the free preview over RPC: no key, no transaction; SVG data elided)
+height: 0
+| [1](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,1) | [2](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,2) | [3](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,3) | [C](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,12) |
+| [4](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,4) | [5](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,5) | [6](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,6) | [D](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,13) |
+| [7](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,7) | [8](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,8) | [9](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,9) | [E](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,14) |
+| [A](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,10) | [0](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,0) | [B](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,11) | [F](/r/nym-crowdpad001/dev30/crowdpad/v1:m/6?preview=2,15) |
+**Preview of 2: computed by this node's VM, not a transaction.**
+| ![committed frame](data:image/svg+xml;base64,(elided)) | ![preview after 2](data:image/svg+xml;base64,(elided)) |
+Frame `a35a469ab55b492f` after the press, `dea96ef34593caf8` now. Fork this position and press the same key on your fork: the committed frame will have this hash.
