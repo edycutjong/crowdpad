@@ -107,6 +107,9 @@ const (
 	typicalPressGas = "10.5-14.9M" // seed-ROM Press/Run at DefaultCycles, min-max
 	worstPressGas = "52.8M" // costliest ROM at DefaultCycles: max(Run 50962527, shared Press 52796373)
 	gasBudget = 53000000 // design budget per Press or Run at DefaultCycles
+	pressHeadroom = "7.2M" // pressGasWanted - worst default press
+	cooldownGrowth = "0.56M" // first shared press, 4096 addresses in the cooldown table minus 1 (evidence/realm/cooldown/cooldown-gas.tsv)
+	cooldownMaxAddrs = "4,096"
 )
 
 const (
@@ -122,4 +125,4 @@ const (
 
 const gasRunDir = "evidence/realm/gnodev/dev10"
 
-const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev10/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them)"
+const gasSources = "evidence/p1a/gas-vm.tsv, evidence/realm/gnodev/dev10/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them), evidence/realm/cooldown/cooldown-gas.tsv"

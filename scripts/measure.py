@@ -184,6 +184,16 @@ press_wanted = ceil_to(worst * 1.1, 10_000_000)
 seed_all = [int(r["gas_used"]) for r in allr if r["func"] in ("Press", "Run") and "drawwall" not in r["label"] and "after-finish" not in r["label"] and r["args"].split()[-1] == str(dflt)]
 seed_wanted = ceil_to(max(seed_all) * 1.15, 5_000_000)
 new_wanted = ceil_to(mgas * 1.3, 10_000_000)
+# The cooldown table (lastShared) grows with every new presser of the shared arcade; a first press writes into it.
+# scripts/cooldown-gas.sh measures that press at growing table sizes (GnoVM gas inside gno test). The printed
+# -gas-wanted must leave more headroom over the worst press than the growth measured up to the largest table.
+cool = read_tsv(ev / "realm/cooldown/cooldown-gas.tsv")
+cool_by = {int(r["addresses_in_tree"]): int(r["first_press_gas"]) for r in cool}
+cool_max = max(cool_by)
+cool_growth = cool_by[cool_max] - cool_by[min(cool_by)]
+headroom = press_wanted - worst
+if cool_growth >= headroom and "--no-gates" not in sys.argv:
+    sys.exit("cooldown-table growth %d gas (1 -> %d addresses) eats the -gas-wanted headroom %d" % (cool_growth, cool_max, headroom))
 w("// Printed on the pages (render.gno, gas.gno), all derived from the receipts with the margins below.")
 w("const (")
 w("\tnewDepositGNOT = %s // max New storage %d B x 100 ugnot x 1.05 (the first machine of an address and the state around it vary by ~500 B)" % (gs(gnot_up(new_b)), new_b))
@@ -199,6 +209,9 @@ w("\tpressMaxDeposit = %s // max Press/Run storage %d B x 100 ugnot x 1.6, up to
 w("\ttypicalPressGas = %s // seed-ROM Press/Run at DefaultCycles, min-max" % gs("%.1f-%.1fM" % (min(seed_press) / 1e6, max(seed_press) / 1e6)))
 w("\tworstPressGas = %s // costliest ROM at DefaultCycles: max(Run %d, shared Press %d)" % (gs("%.1fM" % (worst / 1e6)), direct300, shared_worst))
 w("\tgasBudget = %d // design budget per Press or Run at DefaultCycles" % BUDGET)
+w("\tpressHeadroom = %s // pressGasWanted - worst default press" % gs("%.1fM" % (headroom / 1e6)))
+w("\tcooldownGrowth = %s // first shared press, %d addresses in the cooldown table minus %d (evidence/realm/cooldown/cooldown-gas.tsv)" % (gs("%.2fM" % (cool_growth / 1e6)), cool_max, min(cool_by)))
+w("\tcooldownMaxAddrs = %s" % gs("{:,}".format(cool_max)))
 w(")")
 w("")
 w("const (")
@@ -215,7 +228,7 @@ w("")
 w("const gasRunDir = %s" % gs(str(run.relative_to(root))))
 w("")
 w("const gasSources = %s" % gs(
-    "evidence/p1a/gas-vm.tsv, %s/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them)" % run.relative_to(root)))
+    "evidence/p1a/gas-vm.tsv, %s/{constants.txt,receipts.tsv,p1d/receipts.tsv} (raw tx output beside them), evidence/realm/cooldown/cooldown-gas.tsv" % run.relative_to(root)))
 text = "\n".join(out) + "\n"
 dst = root / "r/crowdpad/gas_table.gno"
 cpath = run / "constants.txt"

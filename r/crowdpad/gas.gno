@@ -32,7 +32,9 @@ func renderGas() string {
 	b.WriteString("`DefaultCycles` is 300: half a virtual second, and the floor Maze Walker needs (up to 299 cycles for one step). " +
 		"The costliest ROM at that batch measured " + group(gasDirect300) + " gas as a private `Run`, under the " + group(gasBudget) + " gas design budget " +
 		"(Onyx's minimum gas price is 1 ugnot per 1,000 gas wanted, so a `-gas-wanted` of N needs a `-gas-fee` of at least N ÷ 1,000 ugnot). " +
-		"The first press on the shared arcade also writes a cooldown entry, and the cost of that grows by a few thousand gas per level of the address tree, so the " + worstPressGas + " is for a table holding one other address: the printed `-gas-wanted` leaves headroom for it. " +
+		"The first press on the shared arcade also writes a cooldown entry, so the " + worstPressGas + " is for a table holding one other address. " +
+		"That write costs more as the table grows: " + cooldownGrowth + " gas more with " + cooldownMaxAddrs + " addresses in it (GnoVM gas measured in `gno test`), " +
+		"inside the " + pressHeadroom + " of headroom the printed `-gas-wanted` leaves over the worst press. " +
 		"The straight-line fit `intercept + 300 × maxGasPerFuel` is " + group(gasFit300) + " gas; the direct measurement is " +
 		group(diff) + " gas " + side + " it, so the gate is the direct number. " +
 		"`MaxCycles` uses the same fit against half of the 3 B block gas limit. " +
