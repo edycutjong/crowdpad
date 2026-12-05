@@ -303,6 +303,7 @@ h2.hd{font-family:"Departure Mono","Departure Fallback",monospace;font-weight:40
   .rotate{display:block;position:fixed;left:16px;right:16px;top:calc(50% + 28.125vw + 18px);margin:0;pointer-events:none;text-align:center;
     font:500 14px/1.45 "IBM Plex Mono",monospace;color:var(--ink-dim)}
   .rotate b{color:var(--ink);font-weight:500}
+  .rotate a{pointer-events:auto;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 }
 .speaker-notes{display:none}
 .notes{position:fixed;left:0;right:0;bottom:0;height:20vh;z-index:9;display:none;background:rgba(12,10,7,.94);border-top:1px solid var(--brass);
@@ -346,8 +347,8 @@ body.debug-contrast .contrast-check,body.debug-contrast .sl h2,body.debug-contra
 </div></div><footer class="sl-foot"><span><b>Crowdpad</b> · CHIP-8 inside a Gno realm · Gnome Tavern · data a0e424b · gnodev at Onyx's commit 296f29ac3</span></footer><aside class="speaker-notes">Crowdpad is a whole CHIP-8 computer living in a Gno realm. The screen is the realm's own SVG of Maze Walker after 20 key presses, on a local gnodev chain built at Onyx's commit; the Onyx deploy is pending.<br>The strip under it is computed in this browser: p/chip8 compiled to WebAssembly replays the 31 recorded transactions and each cell lights only when its frame equals the hash the realm printed.</aside></section>
 <section class="sl " data-n="2" aria-label="2 of 10: Problem"><div class="sl-in">
 <div class="s-problem">
-  <div><h2 class="hd">The chain only kept score.</h2>
-  <p class="lede">Most on-chain games store a few numbers while a browser or server does the computing. Nobody can see what actually ran.</p></div>
+  <div><h2 class="hd">The machine is the state.</h2>
+  <p class="lede">Many on-chain games run elsewhere and keep only the score. Here the CPU is realm state: watch it, press it, fork it.</p></div>
   <div class="lanes">
     <div class="lane"><div class="lane-t">USUAL</div><div class="lane-row faded"><span class="bx">client computes</span><span class="ar">→</span><span class="bx">chain stores score</span></div></div>
     <div class="lane us"><div class="lane-t">CROWDPAD</div><div class="lane-row"><span class="bx">key</span><span class="ar">→</span><span class="bx hot">chain computes</span><span class="ar">→</span><span class="bx">gnoweb draws</span></div></div>
@@ -378,7 +379,7 @@ body.debug-contrast .contrast-check,body.debug-contrast .sl h2,body.debug-contra
   <div class="feq" aria-hidden="true">=</div>
   <div><div class="fshot"><img src="rehearsal-monitor.png" width="772" height="466" alt="Crowdpad — the same Maze Walker frame in gnoweb, block 57, frame 6279342F on the bezel"></div><div class="fcap"><b>final-path rehearsal</b> · block 57 · gnoweb capture</div></div>
 </div>
-<p class="fork-foot">Same keys, two chains, one frame: <code>6279342f9adbd3b1</code>. <code>Fork(id, into)</code> copies the whole machine.</p></div></div><footer class="sl-foot"><span><b>Crowdpad</b> · CHIP-8 inside a Gno realm · Gnome Tavern · data a0e424b · gnodev at Onyx's commit 296f29ac3</span></footer><aside class="speaker-notes">Left: run dev20 reached this position at block 1011. Right: the final-path rehearsal on a fresh gnodev replayed the same 20 keys and reached the same frame at block 57.<br>Fork copies memory, registers, screen, timers and RNG state into a machine you own, so a fork's frame hash equals its source's.</aside></section>
+<p class="fork-foot">Same keys, two chains, one frame: <code>6279342f9adbd3b1</code>. A fork copies that whole machine: same hash (<code>z_fork</code>).</p></div></div><footer class="sl-foot"><span><b>Crowdpad</b> · CHIP-8 inside a Gno realm · Gnome Tavern · data a0e424b · gnodev at Onyx's commit 296f29ac3</span></footer><aside class="speaker-notes">Left: run dev20 reached this position at block 1011. Right: the final-path rehearsal on a fresh gnodev replayed the same 20 keys and reached the same frame at block 57.<br>Fork copies memory, registers, screen, timers and RNG state into a machine you own, so a fork's frame hash equals its source's.</aside></section>
 <section class="sl dark" data-n="6" aria-label="6 of 10: 31 transactions, frame by frame" data-steps="31"><div class="sl-in">
 <h2 class="hd">31 transactions, frame by frame.</h2>
 <div class="s-run">
@@ -431,7 +432,7 @@ m.Press(6, 300)
 </div></div><footer class="sl-foot"><span><b>Crowdpad</b> · CHIP-8 inside a Gno realm · Gnome Tavern · data a0e424b · gnodev at Onyx's commit 296f29ac3</span></footer><aside class="speaker-notes">What is honest to say today: every number is from gnodev built at Onyx's commit; the Onyx deploy is scripted and waits only on testnet funds. Signing from the Adena wallet is not verified yet, and the game advances one key per transaction.<br>Read the source, run the tests, and fork the exhibit once it is on Onyx.</aside></section>
   </div>
 </main>
-<p class="rotate" role="note"><b>Rotate your phone</b>, or open on a laptop.</p>
+<p class="rotate" role="note"><b>Rotate for bigger slides</b>, or read the same story on the <a href="../">landing page</a>.</p>
 <nav class="chrome" aria-label="Deck controls">
   <a href="../">Landing</a>
   <button type="button" id="prev" aria-label="Previous slide"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11 2 5 8l6 6 1.4-1.4L7.8 8l4.6-4.6z"/></svg></button>
