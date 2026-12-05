@@ -103,20 +103,36 @@ func mustSharedPress(b *Box, m *chip8.Machine, who address, cycles int) {
 
 // --- score board (spec A24) ---
 
-// finish records a score when the tx that just ran finished the machine: it
-// is Halted with V0 = 1, and its ROM is reviewed. The score is V1 (higher is
-// better), credited to the address that sent the tx, once per machine (Fork
-// and Reset clear the flag; a fork of a finished machine is Halted until Reset).
+// finish records a score when the tx that just ran (New, Reset, SetShared,
+// Press or Run) finished the machine: it is Halted with V0 = 1. The score is
+// V1 (higher is better), credited to the address that sent the tx, once per
+// machine (Fork and Reset clear the flag; a fork of a finished machine is
+// Halted until Reset). It is recorded whatever the ROM's review state; a
+// board shows only while its ROM is reviewed and not hidden (boardVisible).
 func finish(b *Box, m *chip8.Machine, who address) {
 	if b.Scored || m.State != chip8.Halted || m.V[0] != 1 {
 		return
 	}
-	r := romOf(b)
-	if r == nil || !r.Reviewed || r.Hidden {
+	if romOf(b) == nil {
 		return
 	}
 	b.Scored = true
-	record(r.ID, &Score{Addr: who, Value: int(m.V[1]), Moves: b.Moves, Machine: b.ID, Height: height()})
+	record(b.RomID, &Score{Addr: who, Value: int(m.V[1]), Moves: b.Moves, Machine: b.ID, Height: height()})
+}
+
+// boardVisible: a ROM's board is shown (pages and Scoreboard) only while the
+// ROM is reviewed and not hidden.
+func boardVisible(r *Rom) bool { return r != nil && r.Reviewed && !r.Hidden }
+
+// onBoard reports whether machine id holds an entry on ROM romID's board
+// (record keeps one entry per address and the top maxScores).
+func onBoard(romID, id string) bool {
+	for _, s := range topScores(romID) {
+		if s.Machine == id {
+			return true
+		}
+	}
+	return false
 }
 
 // better: higher score first, then fewer moves.
@@ -163,9 +179,13 @@ func topScores(romID string) []*Score {
 }
 
 // Scoreboard returns ROM romID's board as plain text, best first, one line
-// per entry: "rank address score moves machine".
+// per entry: "rank address score moves machine"; "" while the ROM is
+// unreviewed or hidden.
 func Scoreboard(romID string) string {
 	out := ""
+	if !canonID(romID) || !boardVisible(mustRom(romID)) {
+		return out
+	}
 	for i, s := range topScores(romID) {
 		out += strconv.Itoa(i+1) + " " + s.Addr.String() + " " + strconv.Itoa(s.Value) + " " + strconv.Itoa(s.Moves) + " " + s.Machine + "\n"
 	}

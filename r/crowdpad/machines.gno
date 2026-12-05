@@ -42,7 +42,7 @@ func New(cur realm, romID string) string {
 // cycles CHIP-8 cycles in one transaction (1 to MaxCycles). Owner only.
 // A key the program reaches FX0A for completes on release; a key pressed
 // while the program is busy stays visible to EX9E/EXA1 polls for the whole
-// hold. On a Halted or Trapped machine nothing changes: Reset it first.
+// hold. On a Halted or Trapped machine it panics: Reset it first.
 func Press(cur realm, id string, key, cycles int) {
 	who := caller(cur)
 	b := mustBox(id)
@@ -57,8 +57,8 @@ func Press(cur realm, id string, key, cycles int) {
 	m := b.machine()
 	if sh {
 		mustSharedPress(b, m, who, cycles)
-	} else if stopped(m) {
-		return
+	} else {
+		mustRunning(b, m)
 	}
 	b.Prev = packFB(m.FB)
 	used, st := m.Press(uint8(key), int64(cycles))
@@ -68,7 +68,8 @@ func Press(cur realm, id string, key, cycles int) {
 }
 
 // Run advances machine id by up to cycles cycles with no key held (1 to
-// MaxCycles). Owner only. Use it to resume after OUT OF FUEL.
+// MaxCycles). Owner only. Use it to resume after OUT OF FUEL. Panics on a
+// Halted or Trapped machine.
 func Run(cur realm, id string, cycles int) {
 	who := caller(cur)
 	b := mustBox(id)
@@ -78,9 +79,7 @@ func Run(cur realm, id string, cycles int) {
 	mustOwn(b, who)
 	checkCycles(cycles)
 	m := b.machine()
-	if stopped(m) {
-		return
-	}
+	mustRunning(b, m)
 	b.Prev = packFB(m.FB)
 	used, st := m.Run(int64(cycles))
 	b.save(m)
@@ -203,6 +202,7 @@ func boot(b *Box, r *Rom, who address) {
 	b.LastBy = who
 	b.LastUsed = used
 	b.LastStatus = st
+	finish(b, m, who) // a ROM can finish inside its first batch
 }
 
 // mustRunnable: an unreviewed ROM runs only for its uploader and the admin.
@@ -219,7 +219,15 @@ func checkCycles(n int) {
 	}
 }
 
-// stopped reports a Halted or Trapped machine: Press and Run leave it as is.
+// mustRunning refuses a Press or Run on a stopped private machine: the tx
+// would change nothing, so it reverts with the reason instead of succeeding.
+func mustRunning(b *Box, m *chip8.Machine) {
+	if stopped(m) {
+		panic("crowdpad: machine " + b.ID + " is " + stateWord(b, m) + ": keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)")
+	}
+}
+
+// stopped reports a Halted or Trapped machine.
 func stopped(m *chip8.Machine) bool {
 	return m.State == chip8.Halted || m.State == chip8.Trapped
 }

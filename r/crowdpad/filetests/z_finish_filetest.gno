@@ -1,0 +1,74 @@
+// PKGPATH: gno.land/r/nym-crowdpad001/crowdpad/v1/filetests/z_finish
+
+// Finishes (a2a r03): a ROM that finishes inside its boot batch scores on
+// New; a finish on an unreviewed ROM is recorded and its board shows once
+// the admin reviews the ROM; the machine page says "on the board" only when
+// the entry is on it.
+package z_finish
+
+import (
+	"strings"
+	"testing"
+
+	"gno.land/p/nt/testutils/v0"
+
+	crowdpad "gno.land/r/nym-crowdpad001/crowdpad/v1"
+)
+
+var (
+	alice = testutils.TestAddress("alice")
+	bob   = testutils.TestAddress("bob")
+)
+
+// V0 = 1, V1 = 7, jump to itself: finishes in 3 cycles, during boot.
+const quick7 = "600161071204"
+
+// The same with V1 = 9.
+const quick9 = "600161091204"
+
+func main(cur realm) {
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	r7 := crowdpad.Upload(cross(cur), "Quick", "team", "CC0-1.0", "vip", "", quick7)
+
+	// A boot finish scores, with 0 moves, for the address that sent New.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	a := crowdpad.New(cross(cur), r7)
+	println(strings.HasPrefix(crowdpad.Scoreboard(r7), "1 "+alice.String()+" 7 0 "+a))
+	println(strings.Contains(crowdpad.Render("m/"+a), "That score is on the ROM's board."))
+
+	// A second finish by the same address with the same score is recorded
+	// once per machine but does not replace the board entry.
+	a2 := crowdpad.New(cross(cur), r7)
+	println(len(strings.Split(strings.TrimSpace(crowdpad.Scoreboard(r7)), "\n")))
+	println(strings.Contains(crowdpad.Render("m/"+a2), "is not in the board's top 10"))
+
+	// Unreviewed: bob uploads and finishes his own ROM; the board stays hidden.
+	testing.SetRealm(testing.NewUserRealm(bob))
+	r9 := crowdpad.Upload(cross(cur), "Quick nine", "bob", "MIT", "vip", "", quick9)
+	b := crowdpad.New(cross(cur), r9)
+	println(crowdpad.Scoreboard(r9) == "")
+	println(strings.Contains(crowdpad.Render("m/"+b), "the ROM's board shows once the admin reviews the ROM"))
+	println(strings.Contains(crowdpad.Render("rom/"+r9), "the board shows once the admin reviews the ROM"))
+
+	// The admin reviews it: the recorded finish appears.
+	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
+	crowdpad.Hide(cross(cur), r9, false)
+	println(strings.HasPrefix(crowdpad.Scoreboard(r9), "1 "+bob.String()+" 9 0 "+b))
+	println(strings.Contains(crowdpad.Render("m/"+b), "That score is on the ROM's board."))
+
+	// Hidden again: the board is hidden, the entry kept.
+	crowdpad.Hide(cross(cur), r9, true)
+	println(crowdpad.Scoreboard(r9) == "")
+}
+
+// Output:
+// true
+// true
+// 1
+// true
+// true
+// true
+// true
+// true
+// true
+// true

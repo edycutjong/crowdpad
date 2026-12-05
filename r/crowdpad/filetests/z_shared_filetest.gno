@@ -115,10 +115,10 @@ func main(cur realm) {
 	f2 := crowdpad.Fork(cross(cur), sh, "")
 	crowdpad.Press(cross(cur), f2, 5, 100)
 	println(len(strings.Split(strings.TrimSpace(crowdpad.Scoreboard(rom)), "\n")), strings.HasPrefix(crowdpad.Scoreboard(rom), "1 "+alice.String()+" 12 1 "))
-	// A fork of a finished machine is Halted; pressing it changes nothing.
+	// A fork of a finished machine is Halted; pressing it reverts and changes nothing.
 	f3 := crowdpad.Fork(cross(cur), f, "")
 	before := crowdpad.Scoreboard(rom)
-	crowdpad.Press(cross(cur), f3, 15, 100)
+	println(fails(func() { crowdpad.Press(cross(cur), f3, 15, 100) }))
 	println("finished fork stays put:", crowdpad.Scoreboard(rom) == before, strings.Contains(crowdpad.Render("m/"+f3), "HALTED"))
 	println("fork credit:", strings.Contains(crowdpad.Render("m/"+f), "(the shared arcade)"), strings.Contains(crowdpad.Render("m/"+f3), ") by `"+alice.String()[:8]+"…"))
 
@@ -252,6 +252,7 @@ func main(cur realm) {
 // true true
 // true 2
 // 2 true
+// crowdpad: machine 5 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
 // finished fork stays put: true true
 // fork credit: true true
 // true

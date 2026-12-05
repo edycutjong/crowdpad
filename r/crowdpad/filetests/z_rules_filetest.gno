@@ -64,11 +64,11 @@ func main(cur realm) {
 	home := crowdpad.Render("")
 	println(strings.Contains(home, "(/r/nym-crowdpad001/crowdpad/v1:rom/3) |"), strings.Contains(home, "<gno-form exec=\"Hide\">"))
 
-	// "1200" jumps to itself: HALTED at boot, and a press changes nothing.
+	// "1200" jumps to itself: HALTED at boot; a press or a run reverts with the reason and changes nothing.
 	testing.SetRealm(testing.NewUserRealm(alice))
 	h0 := crowdpad.FrameHash(own)
-	crowdpad.Press(cross(cur), own, 5, 300)
-	crowdpad.Run(cross(cur), own, 300)
+	println(fails(func() { crowdpad.Press(cross(cur), own, 5, 300) }))
+	println(fails(func() { crowdpad.Run(cross(cur), own, 300) }))
 	page := crowdpad.Render("m/" + own)
 	println(strings.Contains(page, "`HALTED · cycle 1 "), strings.Contains(page, "0 moves"), crowdpad.FrameHash(own) == h0)
 
@@ -110,6 +110,8 @@ func main(cur realm) {
 // crowdpad: name has an invisible or direction-changing character
 // crowdpad: keyMap label has an invisible or direction-changing character
 // true false
+// crowdpad: machine 1 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
+// crowdpad: machine 1 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)
 // true true true
 // true
 // false

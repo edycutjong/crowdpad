@@ -24,8 +24,15 @@ func finishLine(bx *Box, m *chip8.Machine) string {
 	}
 	if m.V[0] == 1 {
 		s := "It finished: V0 = 1, score (V1) " + strconv.Itoa(int(m.V[1])) + ". "
-		if bx.Scored {
+		r := romOf(bx)
+		switch {
+		case !bx.Scored:
+		case !boardVisible(r):
+			s += "The score is recorded; the ROM's board shows once the admin reviews the ROM. "
+		case onBoard(r.ID, bx.ID):
 			s += "That score is on the ROM's board. "
+		default:
+			s += "The score is recorded but is not in the board's top " + strconv.Itoa(maxScores) + " (one entry per address, the best one). "
 		}
 		return s
 	}
@@ -99,8 +106,12 @@ func writeSharedBlock(b *strings.Builder) {
 // writeBoard prints the top n scores of ROM r (best first). The admin's own
 // entries are labelled "team" and are not outside players.
 func writeBoard(b *strings.Builder, r *Rom, n int) {
-	list := topScores(r.ID)
 	b.WriteString("### Score board: " + romName(r) + "\n\n")
+	if !boardVisible(r) {
+		b.WriteString("Finishes on this ROM are recorded; the board shows once the admin reviews the ROM.\n\n")
+		return
+	}
+	list := topScores(r.ID)
 	if len(list) == 0 {
 		b.WriteString("No finisher yet: fork this position and be the first. A run finishes when the ROM jumps to itself with V0 = 1; its score is V1.\n\n")
 		return
