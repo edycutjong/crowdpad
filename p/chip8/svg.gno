@@ -1,6 +1,7 @@
 package chip8
 
 import (
+	"math/bits"
 	"strconv"
 	"strings"
 )
@@ -53,22 +54,25 @@ func writePath(b *strings.Builder, rows [Height]uint64, color string) {
 
 // PathData returns SVG path data drawing every lit cell of rows as
 // run-length merged rectangles: "M<x> <y>h<n>v1h-<n>z" per horizontal run.
+// Runs are found with leading-zero counts, so the cost follows the number of
+// runs, not the 64 columns (this is rendered on every page view, in the VM).
 func PathData(rows [Height]uint64) string {
 	var b strings.Builder
 	for y := 0; y < Height; y++ {
 		row := rows[y]
 		x := 0
-		for x < Width {
-			if row&(uint64(1)<<uint(63-x)) == 0 {
-				x++
-				continue
+		for row != 0 {
+			lead := bits.LeadingZeros64(row) // dark cells before the next run
+			row <<= uint(lead)
+			run := bits.LeadingZeros64(^row) // lit cells in the run
+			x += lead
+			n := strconv.Itoa(run)
+			b.WriteString("M" + strconv.Itoa(x) + " " + strconv.Itoa(y) + "h" + n + "v1h-" + n + "z")
+			x += run
+			if run >= 64 {
+				break
 			}
-			start := x
-			for x < Width && row&(uint64(1)<<uint(63-x)) != 0 {
-				x++
-			}
-			n := strconv.Itoa(x - start)
-			b.WriteString("M" + strconv.Itoa(start) + " " + strconv.Itoa(y) + "h" + n + "v1h-" + n + "z")
+			row <<= uint(run)
 		}
 	}
 	return b.String()
@@ -82,20 +86,21 @@ func OutlineData(rows [Height]uint64) string {
 	for y := 0; y < Height; y++ {
 		row := rows[y]
 		x := 0
-		for x < Width {
-			if row&(uint64(1)<<uint(63-x)) == 0 {
-				x++
-				continue
-			}
-			start := x
-			for x < Width && row&(uint64(1)<<uint(63-x)) != 0 {
-				x++
-			}
-			w := strconv.Itoa(x-start-1) + ".76"
-			if x-start == 1 {
+		for row != 0 {
+			lead := bits.LeadingZeros64(row)
+			row <<= uint(lead)
+			run := bits.LeadingZeros64(^row)
+			x += lead
+			w := strconv.Itoa(run-1) + ".76"
+			if run == 1 {
 				w = ".76"
 			}
-			b.WriteString("M" + strconv.Itoa(start) + ".12 " + strconv.Itoa(y) + ".12h" + w + "v.76h-" + w + "z")
+			b.WriteString("M" + strconv.Itoa(x) + ".12 " + strconv.Itoa(y) + ".12h" + w + "v.76h-" + w + "z")
+			x += run
+			if run >= 64 {
+				break
+			}
+			row <<= uint(run)
 		}
 	}
 	return b.String()

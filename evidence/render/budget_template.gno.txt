@@ -1,0 +1,107 @@
+// PKGPATH: gno.land/r/nym-crowdpad001/crowdpad/v1/filetests/z_budgettmp
+
+// Render budget (A22), worst-case content. Generated variant of
+// evidence/render/budget_template.gno.txt by scripts/render-budget.sh: the same setup
+// every time, then Render of ONE route (which = "..."). The route's cost is
+// the gas of the variant minus the gas of the "none" variant (setup only).
+package z_budgettmp
+
+import (
+	"encoding/hex"
+	"strconv"
+	"testing"
+
+	"gno.land/p/nt/testutils/v0"
+
+	crowdpad "gno.land/r/nym-crowdpad001/crowdpad/v1"
+)
+
+const which = "WHICH"
+
+// Dense frame: draws the font sprite at moving positions forever (XOR piles up).
+const denseHex = "a050d01f700771031202"
+
+// Finishing ROM: wait for a key, V0 = 1, V1 = key, jump to self.
+const arcadeHex = "f20a600181201206"
+
+// maxRom: 3,584 bytes, a different byte pattern per seed (distinct hashes).
+func maxRom(seed int) string {
+	b := make([]byte, 3584)
+	for i := range b {
+		b[i] = byte(i*31 + seed*7 + i/256)
+	}
+	return hex.EncodeToString(b)
+}
+
+func main(cur realm) {
+	admin := crowdpad.Admin()
+	testing.SetRealm(testing.NewUserRealm(admin))
+	// 10 admin ROMs (reviewed) + the dense ROM + the finishing ROM.
+	for i := 0; i < 8; i++ {
+		crowdpad.Upload(cross(cur), "Max ROM "+strconv.Itoa(i), "the Crowdpad authors", "CC0-1.0", "vip", "2:^ 4:< 6:> 8:v", maxRom(i))
+	}
+	dense := crowdpad.Upload(cross(cur), "Dense frame", "the Crowdpad authors", "CC0-1.0", "octo", "", denseHex)
+	arcade := crowdpad.Upload(cross(cur), "Arcade", "the Crowdpad authors", "CC0-1.0", "vip", "", arcadeHex)
+	// 10 more ROMs by bob (review them) -> 20 on the gallery page; 20 unreviewed by carol and dave.
+	bob := testutils.TestAddress("bob")
+	testing.SetRealm(testing.NewUserRealm(bob))
+	var bobs []string
+	for i := 0; i < 10; i++ {
+		bobs = append(bobs, crowdpad.Upload(cross(cur), "Bob ROM "+strconv.Itoa(i), "bob", "MIT", "vip", "", maxRom(100+i)))
+	}
+	for _, who := range []string{"carol", "dave"} {
+		testing.SetRealm(testing.NewUserRealm(testutils.TestAddress(who)))
+		for i := 0; i < 10; i++ {
+			crowdpad.Upload(cross(cur), "Unreviewed "+who+" "+strconv.Itoa(i), who, "MIT", "vip", "", maxRom(200+i+len(who)*50))
+		}
+	}
+	testing.SetRealm(testing.NewUserRealm(admin))
+	for _, id := range bobs {
+		crowdpad.Hide(cross(cur), id, false)
+	}
+	// Shared arcade, exhibit and wall: dense machines.
+	shared := crowdpad.SetShared(cross(cur), dense)
+	ex := crowdpad.New(cross(cur), dense)
+	crowdpad.Press(cross(cur), ex, 5, 300)
+	crowdpad.SetExhibit(cross(cur), ex)
+	crowdpad.Press(cross(cur), shared, 5, 300)
+	// A full board: 10 addresses finish the arcade ROM with distinct scores.
+	var mid string
+	for i := 1; i <= 10; i++ {
+		a := testutils.TestAddress("player" + strconv.Itoa(i))
+		testing.SetRealm(testing.NewUserRealm(a))
+		id := crowdpad.New(cross(cur), arcade)
+		crowdpad.Press(cross(cur), id, i, 100)
+		mid = id
+	}
+	_ = mid
+	testing.SetRealm(testing.NewUserRealm(admin))
+	for i := 0; i < 3; i++ {
+		crowdpad.New(cross(cur), dense)
+	}
+	route := ""
+	switch which {
+	case "home":
+		route = ""
+	case "machine-dense":
+		route = "m/" + ex
+	case "machine-preview":
+		route = "m/" + ex + "?preview=5"
+	case "shared":
+		route = "m/" + shared
+	case "rom-max-p1":
+		route = "rom/1"
+	case "rom-max-p28":
+		route = "rom/1?page=28"
+	case "rom-board":
+		route = "rom/" + arcade
+	case "gas":
+		route = "gas"
+	case "owner":
+		route = "owner?addr=" + admin.String()
+	}
+	if which != "none" {
+		out := crowdpad.Render(route)
+		println("ROUTE", which, "bytes", len(out))
+	}
+}

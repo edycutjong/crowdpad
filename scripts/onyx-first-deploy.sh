@@ -7,6 +7,8 @@
 #   4. receipts on Onyx (scripts/measure-realm.sh): New / Press / Run / Fork / worst-case draw
 #   5. A17 timer with a brand-new key (evidence/realm/onboard.sh)
 #   6. screenshots + layout measurements of the Onyx gnoweb pages at 1280 and 390 px
+#   7. P1d rehearsal: shared arcade, exhibit, fork-and-finish, score board, render budget (evidence/realm/p1d.sh)
+#      + its screenshots (evidence/realm/shots-p1d.py)
 #
 #   scripts/onyx-first-deploy.sh [devN]          (default dev0)
 # Exit 3 if the deployer has no balance (faucet: HUMAN-TODO #3).
@@ -20,9 +22,9 @@ R=gno.land/r/nym-crowdpad001/$CH/crowdpad/v1
 bal() { "$GNOKEY" query "auth/accounts/$1" -remote "$RPC" 2>&1 | grep -o '"coins": *"[0-9]*ugnot"' | grep -o '[0-9]*' || echo 0; }
 b=$(bal $D)
 echo "deployer balance: ${b} ugnot"
-# Budget (gnodev receipts): packages ~10 GNOT deposit (chip8 29,945 B + realm 68,624 B), seed ~1.3,
-# measure 18 calls x 0.12 fee + ~5 deposits, player2 3, onboard 2: ~25 GNOT. Gate at 40 for margin.
-[ "$b" -ge 40000000 ] || { echo "need >= 40 GNOT on $D (faucet, HUMAN-TODO #3)"; exit 3; }
+# Budget (gnodev receipts): packages ~15.6 GNOT deposit (chip8 29,945 B + realm 125,793 B), seed ~1.3,
+# measure 18 calls x 0.12 fee + ~5 deposits, p1d ~65 calls x 0.07 + ~3 deposits, player2 3, onboard 2: ~40 GNOT. Gate at 60.
+[ "$b" -ge 60000000 ] || { echo "need >= 60 GNOT on $D (faucet, HUMAN-TODO #3)"; exit 3; }
 out="$root/evidence/deploy/onyx/$CH"; mkdir -p "$out"
 "$root/scripts/deploy.sh" onyx "$CH"
 "$GNOKEY" query vm/qeval -data "$R.Admin()" -remote "$RPC" 2>&1 | grep -v rthc_ | tee "$out/probe-admin.txt"
@@ -39,4 +41,9 @@ mkdir -p "$root/evidence/realm/onyx/$CH"
 "$root/evidence/realm/onboard.sh" "$RPC" onyx-1 "$WEB" "$R" | tee "$root/evidence/realm/onyx/$CH/onboard.tsv"
 mkdir -p "$root/evidence/realm/onyx/$CH/shots"
 python3 "$root/evidence/realm/shots.py" "$root/evidence/realm/onyx/$CH/shots" "$WEB" "/r/nym-crowdpad001/$CH/crowdpad/v1" "$D" > /dev/null
+"$root/evidence/realm/p1d.sh" onyx "$CH" | tee "$root/evidence/realm/onyx/$CH/p1d-summary.txt"
+ids=$(grep -o 'shared=[0-9]* exhibit=[0-9]* fork=[0-9]* maze=[0-9]*' "$root/evidence/realm/onyx/$CH/p1d/ids.txt")
+eval "$(echo "$ids" | tr ' ' '\n' | sed 's/^/P1D_/')"
+mkdir -p "$root/evidence/realm/onyx/$CH/p1d/shots"
+python3 "$root/evidence/realm/shots-p1d.py" "$root/evidence/realm/onyx/$CH/p1d/shots" "$WEB" "/r/nym-crowdpad001/$CH/crowdpad/v1" "$P1D_shared" "$P1D_exhibit" "$P1D_fork" "$P1D_maze" > /dev/null
 echo "done: $WEB/r/nym-crowdpad001/$CH/crowdpad/v1"

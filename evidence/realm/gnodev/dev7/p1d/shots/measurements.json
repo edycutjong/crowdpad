@@ -1,0 +1,354 @@
+{
+ "home-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     57,
+     352,
+     375,
+     188
+    ],
+    "alt": "machine 2 before the last move"
+   },
+   {
+    "box": [
+     465,
+     352,
+     374,
+     188
+    ],
+    "alt": "machine 2 after the last move"
+   },
+   {
+    "box": [
+     40,
+     1117,
+     642,
+     322
+    ],
+    "alt": "shared arcade screen"
+   },
+   {
+    "box": [
+     57,
+     1875,
+     239,
+     120
+    ],
+    "alt": "machine 3"
+   },
+   {
+    "box": [
+     329,
+     1875,
+     239,
+     120
+    ],
+    "alt": "machine 2"
+   },
+   {
+    "box": [
+     600,
+     1875,
+     239,
+     120
+    ],
+    "alt": "machine 1"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 80735
+ },
+ "shared-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     148,
+     642,
+     322
+    ],
+    "alt": "machine 1 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 75850
+ },
+ "exhibit-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     148,
+     642,
+     322
+    ],
+    "alt": "machine 2 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 76804
+ },
+ "preview-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     148,
+     642,
+     322
+    ],
+    "alt": "machine 2 screen"
+   },
+   {
+    "box": [
+     57,
+     1048,
+     375,
+     189
+    ],
+    "alt": "committed frame"
+   },
+   {
+    "box": [
+     465,
+     1048,
+     374,
+     188
+    ],
+    "alt": "preview of key 6"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 79716
+ },
+ "fork-finished-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     148,
+     642,
+     322
+    ],
+    "alt": "machine 3 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 77562
+ },
+ "rom-board-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 63297
+ },
+ "gas-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 69625
+ },
+ "home-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     33,
+     636,
+     146,
+     74
+    ],
+    "alt": "machine 2 before the last move"
+   },
+   {
+    "box": [
+     212,
+     636,
+     145,
+     74
+    ],
+    "alt": "machine 2 after the last move"
+   },
+   {
+    "box": [
+     16,
+     1550,
+     358,
+     180
+    ],
+    "alt": "shared arcade screen"
+   },
+   {
+    "box": [
+     33,
+     2318,
+     86,
+     44
+    ],
+    "alt": "machine 3"
+   },
+   {
+    "box": [
+     152,
+     2318,
+     86,
+     44
+    ],
+    "alt": "machine 2"
+   },
+   {
+    "box": [
+     271,
+     2318,
+     86,
+     44
+    ],
+    "alt": "machine 1"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 80735
+ },
+ "shared-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     353,
+     358,
+     180
+    ],
+    "alt": "machine 1 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 75850
+ },
+ "exhibit-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     353,
+     358,
+     180
+    ],
+    "alt": "machine 2 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 76804
+ },
+ "preview-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     353,
+     358,
+     180
+    ],
+    "alt": "machine 2 screen"
+   },
+   {
+    "box": [
+     33,
+     1303,
+     147,
+     75
+    ],
+    "alt": "committed frame"
+   },
+   {
+    "box": [
+     213,
+     1304,
+     144,
+     73
+    ],
+    "alt": "preview of key 6"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 79716
+ },
+ "fork-finished-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     353,
+     358,
+     180
+    ],
+    "alt": "machine 3 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 77562
+ },
+ "rom-board-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 63297
+ },
+ "gas-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 69625
+ }
+}
