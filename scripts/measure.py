@@ -8,13 +8,23 @@ Inputs (all committed under evidence/):
   realm/gnodev/<run>/p1d/receipts.tsv     (optional) the P1d rehearsal of the same run: shared presses, the finishing press
 The derived constants are also written to realm/gnodev/<run>/constants.txt.
 Fails if defaultCycles / maxCycles in r/crowdpad/params.gno disagree with the formulas in the spec (A12) applied to the run.
-  scripts/measure.py [--run evidence/realm/gnodev/dev23] [--check]    --check: fail if gas_table.gno is stale instead of writing it
+  scripts/measure.py [--run <run dir>] [--check] [--also <file>]...
+    --run    the receipts run (default: the gasRunDir gas_table.gno was generated from, so CI checks whatever the
+             realm's table says, gnodev or Onyx)
+    --check  fail if gas_table.gno is stale instead of writing it, or if README.md (and every --also file) prints a
+             gas, storage or flag figure that is not in the source run: after a regeneration from new receipts, every
+             figure copied by hand into prose must be updated, and this names each one
 """
 import csv, re, sys, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 ev = root / "evidence"
 run = ev / "realm/gnodev/dev23"
+_cur = (root / "r/crowdpad/gas_table.gno")
+if _cur.exists():
+    _m = re.search(r'^const gasRunDir = "([^"]+)"', _cur.read_text(), re.M)
+    if _m:
+        run = root / _m.group(1)
 if "--run" in sys.argv:
     run = (root / sys.argv[sys.argv.index("--run") + 1]).resolve()
 
@@ -47,7 +57,10 @@ intercept = r340 - 340 * slope
 direct300, _ = one("run-drawwall-300")
 ON_ONYX = "/realm/onyx/" in run.as_posix() + "/"
 WHERE = "Onyx (chain id onyx-1)" if ON_ONYX else "gnodev at the Onyx commit 296f29ac3, identical gas params"
-WHERE_PAGE = "from the Onyx testnet itself (chain id onyx-1)" if ON_ONYX else "from gnodev built at the commit Onyx runs, same gas parameters"
+# An Onyx run measures the rehearsal package (scripts/onyx-first-deploy.sh devN), whose code is this realm's but for
+# this generated table; the page says so, and the README carries the final package's own receipts after the deploy.
+WHERE_PAGE = ("from the Onyx testnet itself (chain id onyx-1), on the rehearsal package r/nym-crowdpad001/%s/crowdpad/v1: "
+              "the same code but this generated table" % run.name) if ON_ONYX else "from gnodev built at the commit Onyx runs, same gas parameters"
 dflt = int(re.search(r"\bdefaultCycles\s*=\s*(\d+)", (root / "r/crowdpad/params.gno").read_text()).group(1))
 maxc = (1_500_000_000 - intercept) // slope // 10 * 10
 consts = {"max_gas_per_fuel": slope, "intercept": intercept, "default_cycles": dflt,
@@ -243,6 +256,37 @@ w("const gasSources = %s" % gs(
 text = "\n".join(out) + "\n"
 dst = root / "r/crowdpad/gas_table.gno"
 cpath = run / "constants.txt"
+
+# Figures copied into prose must come from the same run. Known figures: every integer in the run's receipts and
+# constants, the generated table, the GnoVM class table and the cooldown table. Checked in prose: numbers of 6+
+# digits (grouped "12,174,335" or raw "60000000") and the values of -gas-wanted / -gas-fee / -max-deposit.
+NOT_GAS = {  # 6+ digit numbers in the prose that are not gas, storage or fee figures
+    20261207: "seed of the random-program oracle",
+    1073746: "instructions compared in the random-program oracle (vip)",
+    1073577: "instructions compared in the random-program oracle (octo)",
+    1000000000: "the -gas-wanted gnoweb prints (1_000_000_000), quoted as what not to send",
+    1000000: "the -gas-fee gnoweb prints (1 GNOT), quoted as what not to send",
+}
+def _ints(t):
+    got = {int(m.group(0).replace(",", "").replace("_", "")) for m in re.finditer(r"\d+(?:[,_]\d{3})*", t)}
+    got |= {round(float(m.group(0))) for m in re.finditer(r"\d+\.\d+", t)}
+    return got
+known = _ints(text) | _ints(constants_text)
+for src in [run / "receipts.tsv", p1d_path, ev / "p1a/gas-vm.tsv", ev / "realm/cooldown/cooldown-gas.tsv"]:
+    known |= _ints(src.read_text())
+def stale_literals(path):
+    bad = []
+    for i, line in enumerate(path.read_text().splitlines(), 1):
+        nums = [m.group(1) for m in re.finditer(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d{6,})(?![\w,])", line)]
+        flags = [m.group(1) for m in re.finditer(r"-(?:gas-wanted|gas-fee|max-deposit) (\d+)(?![\d_])", line)]
+        for f in [n for n in nums if int(n.replace(",", "")) >= 100000] + flags:
+            v = int(f.replace(",", ""))
+            if v not in known and v not in NOT_GAS:
+                bad.append("%s:%d: %s" % (path.name, i, f))
+    return bad
+prose = [root / "README.md"] + [pathlib.Path(sys.argv[i + 1]).resolve() for i, a in enumerate(sys.argv) if a == "--also"]
+stale = [b for p in prose for b in stale_literals(p)]
+
 if "--check" in sys.argv:
     if not dst.exists() or dst.read_text() != text:
         sys.exit("gas_table.gno is stale: run scripts/measure.py")
@@ -252,8 +296,13 @@ if "--check" in sys.argv:
     ps = (root / "evidence/realm/p1d.sh").read_text()
     if "gas_table.gno" not in ps:
         sys.exit("evidence/realm/p1d.sh no longer reads its flags from gas_table.gno")
-    print("gas_table.gno and constants.txt are current")
+    if stale:
+        sys.exit("figures in prose that are not in %s (update them from the run, or add a non-gas number to NOT_GAS):\n  %s"
+                 % (run.relative_to(root), "\n  ".join(stale)))
+    print("gas_table.gno and constants.txt are current; %d prose file(s) print only figures from %s" % (len(prose), run.relative_to(root)))
 else:
     dst.write_text(text)
     cpath.write_text(constants_text)
     print("wrote", dst, "(%d classes, %d ladder rows)" % (len(classes), len(ladder)))
+    if stale:
+        print("now update these figures in prose (measure.py --check fails until they come from the new run):\n  " + "\n  ".join(stale))

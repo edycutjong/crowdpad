@@ -3,7 +3,7 @@
 # genesis -extra-root loading failed typecheck on Day 0).
 #
 #   scripts/deploy.sh <net> <channel>
-#     net      gnodev | onyx
+#     net      gnodev | gnodev2 (a second gnodev with -chain-id onyx-1, GNODEV_RPC default 127.0.0.1:46657) | onyx
 #     channel  devN (rehearsal) or final
 #
 # Deployed paths (gno requires the package name to equal the path element
@@ -28,6 +28,7 @@ GNOKEY=${GNOKEY:-gnokey}; GNOHOME=${GNOHOME:-$HOME/.config/gno/crowdpad}; KEY=${
 case "$NET" in
   gnodev) RPC=${GNODEV_RPC:-127.0.0.1:26657}; CHAIN=dev ;;   # GNODEV_RPC: a second gnodev (reset rehearsal)
   onyx)   RPC=https://rpc.onyx.testnets.gno.land:443; CHAIN=onyx-1 ;;
+  gnodev2) RPC=${GNODEV_RPC:-127.0.0.1:46657}; CHAIN=onyx-1 ;;   # a second gnodev started with -chain-id onyx-1 (renders the onyx-1 branches before Onyx)
   *) echo "unknown net $NET" >&2; exit 2 ;;
 esac
 . "$root/scripts/paths.sh"

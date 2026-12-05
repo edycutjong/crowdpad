@@ -11,6 +11,7 @@ GNOKEY=${GNOKEY:-gnokey}; GNOHOME=${GNOHOME:-$HOME/.config/gno/crowdpad}
 case "$NET" in
   gnodev) RPC=127.0.0.1:26657; CHAIN=dev ;;
   onyx)   RPC=https://rpc.onyx.testnets.gno.land:443; CHAIN=onyx-1 ;;
+  gnodev2) RPC=${GNODEV_RPC:-127.0.0.1:46657}; CHAIN=onyx-1 ;;   # a second gnodev started with -chain-id onyx-1 (renders the onyx-1 branches before Onyx)
   *) exit 2 ;;
 esac
 . "$root/scripts/paths.sh"; crowdpad_paths "$CH" || exit 2
