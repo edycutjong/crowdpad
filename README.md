@@ -192,7 +192,7 @@ CHIP-8 interpreters disagree on six behaviours, so each is a flag in `Quirks`. T
 
 ### Gas
 
-Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev23/`](evidence/realm/gnodev/dev23/). dev24, the deployed bytes, matched all 26 receipts and all 43 rehearsal receipts in gas and storage. **These are gnodev numbers. Onyx receipts will replace them after the first Onyx deploy.**
+Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev23/`](evidence/realm/gnodev/dev23/). dev26, the bytes that ship, matched all 26 receipts and all 43 rehearsal receipts in gas and storage. **These are gnodev numbers. Onyx receipts will replace them after the first Onyx deploy.**
 
 | Transaction | Gas | Storage written |
 |---|--:|--:|
@@ -205,7 +205,7 @@ Measured by sending real transactions to gnodev built from the Onyx commit with 
 | `Fork`, a new address's first machine | 12,724,944 | 11,362 B |
 | `Press` of the **costliest possible ROM** at the default batch, shared arcade | 53,182,756 | |
 
-Costs are linear in cycles: a fixed 12,174,335 gas per call plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
+Costs are linear in cycles: a fixed 12,174,335 gas per call plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured) for a private machine; a press on the shared arcade also writes the cooldown and its state, so its worst case measured 53,182,756 at 300 cycles (the row above). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
 
 | Opcode class (per cycle, GnoVM) | Gas |
 |---|--:|

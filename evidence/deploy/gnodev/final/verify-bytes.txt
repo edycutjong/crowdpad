@@ -4,7 +4,7 @@ gas.gno	same	8014dbc1ddd02426
 machines.gno	same	ffb74fbcbc068704
 params.gno	same	61dce9df008ed210
 registry.gno	same	f123cb138a6f93e3
-render_hero.gno	same	ebf5e77954a29b29
+render_hero.gno	same	6fbb7472e47d88cc
 render_play.gno	same	8ac56ab082b9ae97
-render.gno	same	5f171f40fec26a38
+render.gno	same	c3aba00fece20ffc
 shared.gno	same	d82c4979ead957b5

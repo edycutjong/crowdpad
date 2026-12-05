@@ -1,0 +1,5 @@
+net	gnodev
+chip8	gno.land/p/nym-crowdpad001/dev27/chip8/v0
+realm	gno.land/r/nym-crowdpad001/dev27/crowdpad/v1
+live_wait_s	0
+meta	"status":"live"

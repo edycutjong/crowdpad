@@ -1,4 +1,4 @@
-# commit d1bd08899158e9d0f899df06e5c92f61e870d79e
+# commit 387b6ef1cc1bb2e918c0327a41ab194200521265 +uncommitted changes
 # source (repo) hashes:
 67d03b4452cea53e7608f7a1ad68abb48281741e9efa3cfd0672696515dcf833  p/chip8/chip8.gno
 2b1796073c64cac6c3b33bbbdf6f56d52bf608fbff4ae28a50c4e8ec8ffe7360  p/chip8/disasm.gno
@@ -11,9 +11,9 @@ afa197ad0041bffa2964985e6400576e870275036f1273ed9caa089d50265c90  p/chip8/svg.gn
 ffb74fbcbc068704a7c5e2c3e7d3aa3198844ddf16733e7e10709642cf697cf3  r/crowdpad/machines.gno
 61dce9df008ed21002bacc5c994072052fee158c67b1e41c6a5fd4abb0a62b14  r/crowdpad/params.gno
 f123cb138a6f93e3d0d38ecbf1765d8b01e87b24927a9d07e6a30bf54e523c40  r/crowdpad/registry.gno
-ebf5e77954a29b296e65d843a3c01d5d8ceab1f2e4d3a1243b5efb11503627a3  r/crowdpad/render_hero.gno
+6fbb7472e47d88cc94d56db3a3d7097273bb8e743206eb45fed7e8851176eed5  r/crowdpad/render_hero.gno
 8ac56ab082b9ae97cbeb32345ddc5c6a67d4c4ac7334dfc5602890e78a457974  r/crowdpad/render_play.gno
-5f171f40fec26a38e08a0be777bd8fed8bcbb5a66a516d96c1b8c17ba56e3bc7  r/crowdpad/render.gno
+c3aba00fece20ffc6f19a3dbe5b8c749669a02aeae60460416e4e0284ac5b5e9  r/crowdpad/render.gno
 d82c4979ead957b5f318f2b29dce2e6cc47620c6098718e30f0c79a4a7cf7713  r/crowdpad/shared.gno
 # staged hashes (the chip8 import path rewritten to gno.land/p/nym-crowdpad001/chip8/v0):
 67d03b4452cea53e7608f7a1ad68abb48281741e9efa3cfd0672696515dcf833  p/chip8.gno
@@ -27,7 +27,7 @@ afa197ad0041bffa2964985e6400576e870275036f1273ed9caa089d50265c90  p/svg.gno
 ffb74fbcbc068704a7c5e2c3e7d3aa3198844ddf16733e7e10709642cf697cf3  r/machines.gno
 61dce9df008ed21002bacc5c994072052fee158c67b1e41c6a5fd4abb0a62b14  r/params.gno
 f123cb138a6f93e3d0d38ecbf1765d8b01e87b24927a9d07e6a30bf54e523c40  r/registry.gno
-ebf5e77954a29b296e65d843a3c01d5d8ceab1f2e4d3a1243b5efb11503627a3  r/render_hero.gno
+6fbb7472e47d88cc94d56db3a3d7097273bb8e743206eb45fed7e8851176eed5  r/render_hero.gno
 8ac56ab082b9ae97cbeb32345ddc5c6a67d4c4ac7334dfc5602890e78a457974  r/render_play.gno
-5f171f40fec26a38e08a0be777bd8fed8bcbb5a66a516d96c1b8c17ba56e3bc7  r/render.gno
+c3aba00fece20ffc6f19a3dbe5b8c749669a02aeae60460416e4e0284ac5b5e9  r/render.gno
 d82c4979ead957b5f318f2b29dce2e6cc47620c6098718e30f0c79a4a7cf7713  r/shared.gno

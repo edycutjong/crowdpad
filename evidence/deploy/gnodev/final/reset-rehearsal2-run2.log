@@ -1,0 +1,31 @@
+== deploy.sh gnodev final
+  gno.land/p/nym-crowdpad001/chip8/v0 already deployed: skipped
+  gno.land/r/nym-crowdpad001/crowdpad/v1 already deployed ("status":"live"): skipped
+net	gnodev
+chip8	gno.land/p/nym-crowdpad001/chip8/v0
+realm	gno.land/r/nym-crowdpad001/crowdpad/v1
+live_wait_s	1
+meta	"status":"live"
+height: 0
+data: (300 int)
+height: 0
+data: ("g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg" .uverse.address)
+crowdpad.gno	same	5de41bb34852f74c
+gas_table.gno	same	6afa3ffa1dabec70
+gas.gno	same	8014dbc1ddd02426
+machines.gno	same	ffb74fbcbc068704
+params.gno	same	61dce9df008ed210
+registry.gno	same	f123cb138a6f93e3
+render_hero.gno	same	6fbb7472e47d88cc
+render_play.gno	same	8ac56ab082b9ae97
+render.gno	same	c3aba00fece20ffc
+shared.gno	same	d82c4979ead957b5
+== seed.sh gnodev final
+  title.ch8 already registered as ROM 1
+  maze.ch8 already registered as ROM 2
+  g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn already marked team
+== open-final.sh gnodev final
+  Maze Walker is ROM 2; DefaultCycles 300
+  shared arcade already open: machine 1
+  exhibit already set: machine 2
+redeploy gnodev final: done (log evidence/deploy/gnodev/final/redeploy-20261205T043009Z.log)

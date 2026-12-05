@@ -1,0 +1,10 @@
+crowdpad.gno	same	c8943af5dc44e987
+gas_table.gno	same	6afa3ffa1dabec70
+gas.gno	same	8014dbc1ddd02426
+machines.gno	same	32bd3975629b04e2
+params.gno	same	61dce9df008ed210
+registry.gno	same	69146378cb570c7e
+render_hero.gno	same	985614108e8651ce
+render_play.gno	same	15e35e2bdf89b5cf
+render.gno	same	9c424f31ceaf2716
+shared.gno	same	e81c0bde9f6de668

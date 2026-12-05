@@ -1,0 +1,193 @@
+{
+ "home-1280": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1",
+  "status": 200,
+  "scrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "pageH": 3952,
+  "aboveFold": [
+   "H2: Contents",
+   "H1: Crowdpad",
+   "IMG: the exhibit, machine 2: Maze Walker, frame 6279342f9adb",
+   "STRONG: A gnodev chain computed this. There is no server.",
+   "A: Fork this position",
+   "A: Open machine 2"
+  ]
+ },
+ "m-1-1280": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:m/1",
+  "status": 200,
+  "scrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "pageH": 4204,
+  "aboveFold": [
+   "H2: Contents",
+   "H1: Crowdpad \u00b7 machine 1 \u00b7 \u201cMaze Walker\u201d",
+   "IMG: machine 1 screen",
+   "A: Fork this position",
+   "STRONG: Signing with gnokey?"
+  ]
+ },
+ "m-2-1280": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:m/2",
+  "status": 200,
+  "scrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "pageH": 4310,
+  "aboveFold": [
+   "H2: Contents",
+   "H1: Crowdpad \u00b7 machine 2 \u00b7 \u201cMaze Walker\u201d",
+   "IMG: machine 2 screen",
+   "A: Fork this position",
+   "STRONG: Signing with gnokey?"
+  ]
+ },
+ "rom-1-1280": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:rom/1",
+  "status": 200,
+  "scrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "pageH": 3467,
+  "aboveFold": [
+   "H2: Contents",
+   "H1: Crowdpad \u00b7 ROM 1 \u00b7 \u201cCrowdpad Title\u201d",
+   "A: New machine from this ROM",
+   "STRONG: Signing with gnokey?",
+   "H2: Disassembly"
+  ]
+ },
+ "rom-2-1280": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:rom/2",
+  "status": 200,
+  "scrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "pageH": 3724,
+  "aboveFold": [
+   "H2: Contents",
+   "H1: Crowdpad \u00b7 ROM 2 \u00b7 \u201cMaze Walker\u201d",
+   "A: New machine from this ROM",
+   "STRONG: Signing with gnokey?",
+   "H2: Disassembly"
+  ]
+ },
+ "gas-1280": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:gas",
+  "status": 200,
+  "scrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "pageH": 5769,
+  "aboveFold": [
+   "H2: Contents",
+   "H1: Crowdpad \u00b7 gas",
+   "STRONG: chain receipts",
+   "STRONG: GnoVM meter",
+   "H2: What a transaction costs"
+  ]
+ },
+ "owner-1280": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:owner?addr=g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg",
+  "status": 200,
+  "scrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "pageH": 800,
+  "aboveFold": [
+   "H2: Contents",
+   "H1: Machines of g187uq7s\u2026j0eg"
+  ]
+ },
+ "home-390": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1",
+  "status": 200,
+  "scrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "pageH": 5528,
+  "aboveFold": [
+   "H1: Crowdpad",
+   "IMG: the exhibit, machine 2: Maze Walker, frame 6279342f9adb",
+   "STRONG: A gnodev chain computed this. There is no server.",
+   "A: Fork this position",
+   "A: Open machine 2"
+  ]
+ },
+ "m-1-390": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:m/1",
+  "status": 200,
+  "scrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "pageH": 5462,
+  "aboveFold": [
+   "H1: Crowdpad \u00b7 machine 1 \u00b7 \u201cMaze Walker\u201d",
+   "IMG: machine 1 screen",
+   "A: Fork this position"
+  ]
+ },
+ "m-2-390": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:m/2",
+  "status": 200,
+  "scrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "pageH": 5712,
+  "aboveFold": [
+   "H1: Crowdpad \u00b7 machine 2 \u00b7 \u201cMaze Walker\u201d",
+   "IMG: machine 2 screen",
+   "A: Fork this position"
+  ]
+ },
+ "rom-1-390": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:rom/1",
+  "status": 200,
+  "scrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "pageH": 4567,
+  "aboveFold": [
+   "H1: Crowdpad \u00b7 ROM 1 \u00b7 \u201cCrowdpad Title\u201d"
+  ]
+ },
+ "rom-2-390": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:rom/2",
+  "status": 200,
+  "scrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "pageH": 4848,
+  "aboveFold": [
+   "H1: Crowdpad \u00b7 ROM 2 \u00b7 \u201cMaze Walker\u201d"
+  ]
+ },
+ "gas-390": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:gas",
+  "status": 200,
+  "scrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "pageH": 8988,
+  "aboveFold": [
+   "H1: Crowdpad \u00b7 gas",
+   "STRONG: chain receipts",
+   "STRONG: GnoVM meter",
+   "H2: What a transaction costs"
+  ]
+ },
+ "owner-390": {
+  "url": "http://127.0.0.1:8988/r/nym-crowdpad001/crowdpad/v1:owner?addr=g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg",
+  "status": 200,
+  "scrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "pageH": 1345,
+  "aboveFold": [
+   "H1: Machines of g187uq7s\u2026j0eg"
+  ]
+ }
+}
