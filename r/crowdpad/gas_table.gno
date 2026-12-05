@@ -98,11 +98,11 @@ const (
 	forkDepositGNOT = "1.20" // max Fork storage 11362 B x 100 ugnot x 1.05
 	machineMaxDeposit = "1200000" // the 1.2 GNOT gate (A11); the generator fails if a measured New or Fork exceeds it
 	newGasWanted = "70000000" // max New/Fork gas 52776252 x 1.3, up to the next 10 M
-	newGasFee = "70000" // 1 ugnot per 1,000 gas
+	newGasFee = "84000" // the 1 ugnot / 1,000 gas floor x 1.2: the block gas price rises above the floor when blocks are busy
 	pressGasWanted = "60000000" // worst default press 53081887 x 1.1, up to the next 10 M
-	pressGasFee = "60000"
+	pressGasFee = "72000" // floor x 1.2
 	seedGasWanted = "25000000" // max seed-ROM press at DefaultCycles (private, shared, finishing) 17653064 x 1.15, up to the next 5 M
-	seedGasFee = "25000"
+	seedGasFee = "30000" // floor x 1.2
 	pressMaxDeposit = "400000" // max Press/Run storage 2493 B x 100 ugnot x 1.6, up to the next 100,000
 	typicalPressGas = "10.9-15.2M" // seed-ROM Press/Run at DefaultCycles, min-max
 	worstPressGas = "53.1M" // costliest ROM at DefaultCycles: max(Run 51321487, shared Press 53081887)

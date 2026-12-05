@@ -1,0 +1,20 @@
+  gno.land/p/nym-crowdpad001/dev12/chip8/v0 already deployed: skipped
+  gno.land/r/nym-crowdpad001/dev12/crowdpad/v1 already deployed ("status":"live"): skipped
+net	gnodev
+chip8	gno.land/p/nym-crowdpad001/dev12/chip8/v0
+realm	gno.land/r/nym-crowdpad001/dev12/crowdpad/v1
+live_wait_s	0
+meta	"status":"live"
+height: 0
+data: (300 int)
+height: 0
+data: ("g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg" .uverse.address)
+crowdpad.gno	same	08534e41f78469fe
+gas_table.gno	same	f9a35fd5f3d11b30
+gas.gno	same	280b8aa6e73a900b
+machines.gno	same	489c176c432d6205
+params.gno	same	a87c1100ad08d905
+registry.gno	same	0b67e41b6ac4fcf7
+render_play.gno	same	18175503d7a602a1
+render.gno	same	d849780f3dcbe494
+shared.gno	same	b3e71752850b8f6b

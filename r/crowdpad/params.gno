@@ -26,7 +26,7 @@ const (
 //	maxGasPerFuel = 134,113 gas: one cycle of a ROM that does nothing but
 //	                15-row wrapping DXYN draws (the costliest fuel unit)
 //	intercept     = 11,215,312 gas: tx base + loading the realm and the machine + storing it
-//	                (it grows with the realm's size, because every call loads the package: 9.4 M before P1d)
+//	                (it grows with the realm's size, because every call loads the package: 9.4 M before the shared arcade, score board and wall)
 //
 // Every figure the pages print (deposits, -gas-wanted, -max-deposit, typical and worst press) is generated into
 // gas_table.gno from the same receipts.

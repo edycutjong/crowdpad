@@ -2,7 +2,8 @@
 # Render budget (spec A22), worst-case content, deterministic: gas of Render(route) inside `gno test`
 # = gas of (setup + Render) minus gas of (setup only), from evidence/render/budget_template.gno.txt.
 # Setup: 41 ROMs (20 listed incl. eight 3,584-byte ROMs, 20 unreviewed), a dense-frame shared arcade + exhibit
-# + wall, a full 10-entry score board. Gates: home <= 400 KB, render gas <= 1,000 M (a third of QueryMaxGas 3 B; was 300 M, see specs/progress.md Decisions).
+# + wall, a full 10-entry score board. Gates: home <= 400 KB, render gas <= 1,000 M (a third of QueryMaxGas 3 B; it was 300 M until the shared arcade, score board and wall
+# made the home page the heaviest query, which still leaves a 3x margin under the node's limit).
 #   scripts/render-budget.sh          -> evidence/render/render-budget.tsv; exit 1 if any route fails a gate
 # Wall-clock time of the real pages on a node (Onyx gnoweb p90 over 10 loads) is a separate, Onyx-only measurement.
 set -euo pipefail

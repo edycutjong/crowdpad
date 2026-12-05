@@ -31,8 +31,8 @@ func main(cur realm) {
 		"**OUT OF FUEL**",
 		"0 allocations per 1,000 cycles",
 		"evidence/realm/gnodev/dev13/{constants.txt,receipts.tsv,p1d/receipts.tsv}",
-		"-gas-wanted 60000000 -gas-fee 60000ugnot -max-deposit 400000ugnot",
-		"`-gas-wanted 25000000 -gas-fee 25000ugnot` is enough",
+		"-gas-wanted 60000000 -gas-fee 72000ugnot -max-deposit 400000ugnot",
+		"`-gas-wanted 25000000 -gas-fee 30000ugnot` is enough",
 		"The fee is the `-gas-fee` you set, paid whole",
 		"[`evidence/realm/gnodev/dev13/constants.txt`]",
 		"[`evidence/realm/gnodev/dev13/p1d/receipts.tsv`]",
@@ -62,8 +62,8 @@ func main(cur realm) {
 // true **OUT OF FUEL**
 // true 0 allocations per 1,000 cycles
 // true evidence/realm/gnodev/dev13/{constants.txt,receipts.tsv,p1d/receipts.tsv}
-// true -gas-wanted 60000000 -gas-fee 60000ugnot -max-deposit 400000ugnot
-// true `-gas-wanted 25000000 -gas-fee 25000ugnot` is enough
+// true -gas-wanted 60000000 -gas-fee 72000ugnot -max-deposit 400000ugnot
+// true `-gas-wanted 25000000 -gas-fee 30000ugnot` is enough
 // true The fee is the `-gas-fee` you set, paid whole
 // true [`evidence/realm/gnodev/dev13/constants.txt`]
 // true [`evidence/realm/gnodev/dev13/p1d/receipts.tsv`]

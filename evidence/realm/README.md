@@ -11,7 +11,7 @@ onyx-1, see `../day0/onyx-params.txt`). Onyx receipts land in `onyx/` when the d
 | `gnodev/dev1/` | machine stored as its `chip8.Snapshot()` bytes, `Prev` packed to 256 bytes (boot batch was still 340 cycles) | `receipts.tsv` + one raw gnokey output per call; `constants.txt` derives DefaultCycles and MaxCycles |
 | `gnodev/dev2/` | same storage layout | `demo-presses.txt`: gas of the demo machines' presses |
 | `gnodev/dev5/` | current code (commit `a44b433`; later commits change only comments in `params.gno`; source + staged hashes in `../deploy/gnodev/dev5/staged-sha256.txt`) | full rehearsal of `scripts/onyx-first-deploy.sh`'s steps: `receipts.tsv` (same slope as dev1, plus a direct 300-cycle worst case), `onboard.tsv` (A17), `shots/` (1280 px and 390 px, `measurements.json`) |
-| `gnodev/dev12/` | after the third code-review round (commit `4fa04af`; the realm grew: fixed admin, canonical ids, boot finishes, SetTeam, Relabel, fork-over form) | deploy-script rehearsal: `../deploy/gnodev/dev12/` has two `deploy.sh` runs (the second skipped both deployed packages), `probe-admin.txt`, `verify-bytes.txt` (9/9 realm files byte-identical to the staged copy), two idempotent `seed.sh` runs + `seed-team.txt`; then `receipts.tsv` and `p1d/` |
+| `gnodev/dev12/` | after the third code-review round (commit `4fa04af`; the realm grew: fixed admin, canonical ids, boot finishes, SetTeam, Relabel, fork-over form) | deploy-script rehearsal: `../deploy/gnodev/dev12/deploy-run1.log` (deployed; its byte check misparsed the qfile output, fixed) and `deploy-run2.log` (skipped both deployed packages, admin probe, 9/9 realm files byte-identical in `verify-bytes.txt`), `seed-*.txt` + `seed-team.txt` (a second seed run registered nothing; its console output was not kept, dev14 keeps both); then `receipts.tsv` and `p1d/` |
 | `gnodev/dev13/` | **the measured build**, deployed from commit `66203ab` (source + staged hashes in `../deploy/gnodev/dev13/staged-sha256.txt`) | the run `r/crowdpad/gas_table.gno` is generated from (`scripts/measure.py`): same steps as dev12. Regenerating from it changed digits only (the table stayed 4,913 bytes), so the package size that drives the fixed cost did not move again |
 
 ## Storage deposit per machine (100 ugnot per byte)
@@ -73,7 +73,7 @@ sits beside it):
 Render budget (spec A22, worst-case content, deterministic gas inside `gno test`): `../render/render-budget.tsv`, produced
 by `scripts/render-budget.sh`. Home page 90 KB, 574 M gas, +0.14 s VM time (all 7 SVG slots are random-noise frames);
 `m/<id>?preview=k` 330 M; a 3,584-byte ROM's disassembly page 241 M; every other route under 160 M. The gate is 1,000 M (a
-third of the 3 B query limit; the original 300 M was relaxed in P1d, see `specs/progress.md`). `gnodev/dev10/p1d/render-budget.tsv`
+third of the 3 B query limit; it was 300 M until the shared arcade, score board and wall made the home page the heaviest query). `gnodev/dev10/p1d/render-budget.tsv`
 is the same routes on the deployed seed content through `vm/qrender` (bytes and wall seconds on gnodev: home 11–12 KB, 0.2 s).
 Screenshots at 1280 px and 390 px of home, the shared arcade, the exhibit, a preview, a finished fork, the ROM board and
 `/gas`: `gnodev/dev10/p1d/shots/` (no horizontal scroll on any page, `measurements.json`).

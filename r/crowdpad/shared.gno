@@ -201,8 +201,12 @@ func topScores(romID string) []*Score {
 // unreviewed or hidden.
 func Scoreboard(romID string) string {
 	out := ""
-	if !canonID(romID) || !boardVisible(mustRom(romID)) {
+	if !canonID(romID) {
 		return out
+	}
+	v := roms.Get(key(romID))
+	if v == nil || !boardVisible(v.(*Rom)) {
+		return out // read-only: an unknown id is an empty board, not a panic
 	}
 	for i, s := range topScores(romID) {
 		out += strconv.Itoa(i+1) + " " + s.Addr.String() + " " + strconv.Itoa(s.Value) + " " + strconv.Itoa(s.Moves) + " " + s.Machine + "\n"

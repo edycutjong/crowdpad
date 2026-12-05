@@ -80,9 +80,9 @@ func main(cur realm) {
 	println(fails(func() { crowdpad.SetTeam(cross(cur), alice, true) }))
 	testing.SetRealm(testing.NewUserRealm(crowdpad.Admin()))
 
-	// Hidden again: the board is hidden, the entry kept.
+	// Hidden again: the board is hidden, the entry kept. Unknown or non-canonical ids read as an empty board.
 	crowdpad.Hide(cross(cur), r9, true)
-	println(crowdpad.Scoreboard(r9) == "")
+	println(crowdpad.Scoreboard(r9) == "", crowdpad.Scoreboard("999") == "", crowdpad.Scoreboard("0"+r7) == "")
 }
 
 // Output:
@@ -99,4 +99,4 @@ func main(cur realm) {
 // true false false
 // true true
 // crowdpad: only the admin can call SetTeam
-// true
+// true true true

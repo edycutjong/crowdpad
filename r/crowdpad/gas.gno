@@ -32,7 +32,8 @@ func renderGas() string {
 	}
 	b.WriteString("`DefaultCycles` is 300: half a virtual second, and the floor Maze Walker needs (up to 299 cycles for one step). " +
 		"The costliest ROM at that batch measured " + group(gasDirect300) + " gas as a private `Run`, under the " + group(gasBudget) + " gas design budget " +
-		"(Onyx's minimum gas price is 1 ugnot per 1,000 gas wanted, so a `-gas-wanted` of N needs a `-gas-fee` of at least N ÷ 1,000 ugnot). " +
+		"(Onyx's floor gas price is 1 ugnot per 1,000 gas wanted, so a `-gas-wanted` of N needs a `-gas-fee` of at least N ÷ 1,000 ugnot; " +
+		"the chain raises the price when blocks run above 70 % of their gas target, so the fees printed below carry a 20 % margin, and a tx refused for insufficient fees needs a higher `-gas-fee`). " +
 		"The first press on the shared arcade also writes a cooldown entry, so the " + worstPressGas + " is for a table holding one other address. " +
 		"That write costs more as the table grows: " + cooldownGrowth + " gas more with " + cooldownMaxAddrs + " addresses in it (GnoVM gas measured in `gno test`), " +
 		"inside the " + pressHeadroom + " of headroom the printed `-gas-wanted` leaves over the worst press. " +

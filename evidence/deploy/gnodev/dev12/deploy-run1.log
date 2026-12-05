@@ -1,0 +1,37 @@
+  namespace: GAS USED:   27612969
+  namespace: HEIGHT:     3
+  namespace: STORAGE DELTA:  3348 bytes
+  namespace: STORAGE FEE:    334800ugnot
+  namespace: EVENTS:     [{"type":"Registered","attrs":[{"key":"name","value":"nym-crowdpad001"},{"key":"address","value":"g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg"}],"pkg_path":"gno.land/r/sys/users"},{"type":"Registration","attrs":[{"key":"address","value":"g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg"},{"key":"name","value":"nym-crowdpad001"}],"pkg_path":"gno.land/r/sys/namereg/v0"},{"bytes_delta":971,"fee_delta":{"denom":"ugnot","amount":97100},"pkg_path":"gno.land/r/sys/namereg/v0"},{"bytes_delta":2377,"fee_delta":{"denom":"ugnot","amount":237700},"pkg_path":"gno.land/r/sys/users"}]
+  namespace: TX HASH:    GY9HvYyS+lcap5XEmG29iQPjxP/9enN7x5n0Qv9QPMA=
+  addpkg-chip8: GAS USED:   50818177
+  addpkg-chip8: HEIGHT:     5
+  addpkg-chip8: STORAGE DELTA:  30170 bytes
+  addpkg-chip8: STORAGE FEE:    3017000ugnot
+  addpkg-chip8: EVENTS:     [{"bytes_delta":30170,"fee_delta":{"denom":"ugnot","amount":3017000},"pkg_path":"gno.land/p/nym-crowdpad001/dev12/chip8/v0"}]
+  addpkg-chip8: TX HASH:    NHzG7JLnE1WlvYuc6JGFDnWA79UxuU91gy+WvzRIWkc=
+  addpkg-crowdpad: GAS USED:   116467212
+  addpkg-crowdpad: HEIGHT:     7
+  addpkg-crowdpad: STORAGE DELTA:  115528 bytes
+  addpkg-crowdpad: STORAGE FEE:    11552800ugnot
+  addpkg-crowdpad: EVENTS:     [{"bytes_delta":115528,"fee_delta":{"denom":"ugnot","amount":11552800},"pkg_path":"gno.land/r/nym-crowdpad001/dev12/crowdpad/v1"}]
+  addpkg-crowdpad: TX HASH:    hL9kAKzrZOSyvpe3EmqDj4czfPmbBBbNiQ0UKIZpq8M=
+net	gnodev
+chip8	gno.land/p/nym-crowdpad001/dev12/chip8/v0
+realm	gno.land/r/nym-crowdpad001/dev12/crowdpad/v1
+live_wait_s	0
+meta	"status":"live"
+height: 0
+data: (300 int)
+height: 0
+data: ("g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg" .uverse.address)
+crowdpad.gno	DIFFERENT
+gas_table.gno	DIFFERENT
+gas.gno	DIFFERENT
+machines.gno	DIFFERENT
+params.gno	DIFFERENT
+registry.gno	DIFFERENT
+render_play.gno	DIFFERENT
+render.gno	DIFFERENT
+shared.gno	DIFFERENT
+VERIFY FAILED: deployed realm files differ from the staged copy

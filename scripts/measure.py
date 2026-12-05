@@ -194,17 +194,21 @@ cool_growth = cool_by[cool_max] - cool_by[min(cool_by)]
 headroom = press_wanted - worst
 if cool_growth >= headroom and "--no-gates" not in sys.argv:
     sys.exit("cooldown-table growth %d gas (1 -> %d addresses) eats the -gas-wanted headroom %d" % (cool_growth, cool_max, headroom))
+def fee(wanted):
+    # gas fee for a -gas-wanted: the chain's floor price (1 ugnot per 1,000 gas, evidence/day0/onyx-params.txt) plus 20 %,
+    # because tm2 raises the block gas price above the floor when blocks run over 70 % of their gas target.
+    return wanted * 12 // 10_000
 w("// Printed on the pages (render.gno, gas.gno), all derived from the receipts with the margins below.")
 w("const (")
 w("\tnewDepositGNOT = %s // max New storage %d B x 100 ugnot x 1.05 (the first machine of an address and the state around it vary by ~500 B)" % (gs(gnot_up(new_b)), new_b))
 w("\tforkDepositGNOT = %s // max Fork storage %d B x 100 ugnot x 1.05" % (gs(gnot_up(fork_b2)), fork_b2))
 w("\tmachineMaxDeposit = \"1200000\" // the 1.2 GNOT gate (A11); the generator fails if a measured New or Fork exceeds it")
 w("\tnewGasWanted = %s // max New/Fork gas %d x 1.3, up to the next 10 M" % (gs(str(new_wanted)), mgas))
-w("\tnewGasFee = %s // 1 ugnot per 1,000 gas" % gs(str(new_wanted // 1000)))
+w("\tnewGasFee = %s // the 1 ugnot / 1,000 gas floor x 1.2: the block gas price rises above the floor when blocks are busy" % gs(str(fee(new_wanted))))
 w("\tpressGasWanted = %s // worst default press %d x 1.1, up to the next 10 M" % (gs(str(press_wanted)), worst))
-w("\tpressGasFee = %s" % gs(str(press_wanted // 1000)))
+w("\tpressGasFee = %s // floor x 1.2" % gs(str(fee(press_wanted))))
 w("\tseedGasWanted = %s // max seed-ROM press at DefaultCycles (private, shared, finishing) %d x 1.15, up to the next 5 M" % (gs(str(seed_wanted)), max(seed_all)))
-w("\tseedGasFee = %s" % gs(str(seed_wanted // 1000)))
+w("\tseedGasFee = %s // floor x 1.2" % gs(str(fee(seed_wanted))))
 w("\tpressMaxDeposit = %s // max Press/Run storage %d B x 100 ugnot x 1.6, up to the next 100,000" % (gs(str(ceil_to(press_dep * 100 * 1.6, 100_000))), press_dep))
 w("\ttypicalPressGas = %s // seed-ROM Press/Run at DefaultCycles, min-max" % gs("%.1f-%.1fM" % (min(seed_press) / 1e6, max(seed_press) / 1e6)))
 w("\tworstPressGas = %s // costliest ROM at DefaultCycles: max(Run %d, shared Press %d)" % (gs("%.1fM" % (worst / 1e6)), direct300, shared_worst))
