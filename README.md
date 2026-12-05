@@ -238,7 +238,7 @@ scripts/render-budget.sh            # every page stays under its size and gas bu
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs gno at the Onyx commit and runs the same scripts.
 
-CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. A local run of all of it (55 tests passing under `gno test` and `go test`, 35/35 mutants caught, gitleaks clean over 70 commits) is logged in [`evidence/p3/`](evidence/p3/).
+CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. A local run of all of it (55 tests passing under `gno test` and `go test`, 35/35 mutants caught, gitleaks clean over the full history) is logged in [`evidence/p3/`](evidence/p3/).
 
 ## 📖 Writing a ROM
 
