@@ -6,7 +6,7 @@
 // validators run a batch of CHIP-8 cycles and the framebuffer moves forward.
 // Render draws the screen, the registers and a keypad of transaction links.
 //
-// There is no server. gnoweb renders Render(path); wallets sign the calls.
+// No server of ours: gnoweb renders Render(path); wallets sign the calls.
 //
 // Crossing functions (every panic message starts with "crowdpad: "):
 //

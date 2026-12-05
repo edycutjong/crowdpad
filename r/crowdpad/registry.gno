@@ -23,8 +23,8 @@ import (
 // Each address may upload 10 ROMs. The same bytes register once, so the
 // first uploader of a program sets its name, author and licence (the admin
 // can Relabel or Hide a mislabelled one). Uploads by anyone but the admin start
-// unreviewed: listed as text only, and only the uploader can start a
-// machine from them, until the admin reviews them with Hide(id, false).
+// unreviewed: listed as text only, and only the uploader and the admin can
+// start a machine from them, until the admin reviews them with Hide(id, false).
 func Upload(cur realm, name, author, licence, profile, keyMap, romHex string) string {
 	who := caller(cur)
 	name = checkText("name", name, maxNameLen)

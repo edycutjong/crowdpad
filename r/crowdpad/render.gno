@@ -48,10 +48,10 @@ func renderHome(query string) string {
 	var b strings.Builder
 	b.WriteString("# Crowdpad\n\n")
 	b.WriteString("A CHIP-8 computer inside a Gno realm. Fork anyone's game and keep playing from where they stopped.\n\n")
-	writeHero(&b)
+	warned := false // the gnokey fee warning goes once per page, under the first button
+	writeHero(&b, &warned)
 	writeHow(&b)
 
-	warned := false // the gnokey fee warning goes once per page, at the first section with a button
 	writeExhibit(&b, &warned)
 	writeSharedBlock(&b, &warned)
 
@@ -115,7 +115,7 @@ func renderGallery(b *strings.Builder, query string) {
 		}
 	}
 	if n := pending.Size(); n > 0 {
-		b.WriteString("### Unreviewed uploads\n\nText only until the admin reviews them; only the uploader can run one. Newest first.\n\n")
+		b.WriteString("### Unreviewed uploads\n\nText only until the admin reviews them; only the uploader (and the admin) can run one. Newest first.\n\n")
 		pending.ReverseIterateByOffset(0, 20, func(_ string, v any) bool {
 			r := v.(*Rom)
 			b.WriteString("- [ROM " + r.ID + "](" + link("rom/"+r.ID) + "): " + sanitize.InlineText(r.Name) +
@@ -370,7 +370,7 @@ func renderRom(id, query string) string {
 	case r.Reviewed:
 		b.WriteString(`<gno-button href="` + tx("New", "romID", r.ID) + `" label="New machine from this ROM" /> ` + depositNote() + "\n\n" + signBox() + "\n\n")
 	default:
-		b.WriteString("Unreviewed: only its uploader can start a machine from it until the admin reviews it.\n\n")
+		b.WriteString("Unreviewed: only its uploader (and the admin) can start a machine from it until the admin reviews it.\n\n")
 	}
 
 	writeBoard(&b, r, 10)
@@ -522,12 +522,12 @@ func depositNote() string {
 // the tx uses; these are the measured flags. Reset reboots and stores the
 // machine like New, so it takes the New pair; Run takes the press pair.
 func signBox() string {
-	return "**Signing with gnokey?** Every button on this page opens gnoweb's call page, and the command it prints pays a fee of 1 GNOT (`-gas-fee 1000000ugnot`, charged in full). " +
-		"Use the measured flags instead. Keys and Run: `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " + pressMaxDeposit + "ugnot`. " +
+	return "**Signing with gnokey?** The Fork, key, Run, New and Reset buttons open gnoweb's call page, and the command it prints overpays: a 1 GNOT fee (`-gas-fee 1000000ugnot`, charged in full). " +
+		"Use the measured flags. Keys and Run: `-gas-wanted " + pressGasWanted + " -gas-fee " + pressGasFee + "ugnot -max-deposit " + pressMaxDeposit + "ugnot`. " +
 		"New, Fork and Reset: `-gas-wanted " + newGasWanted + " -gas-fee " + newGasFee + "ugnot -max-deposit " + machineMaxDeposit + "ugnot` ([gas](" + link("gas") + "))."
 }
 
-// warnOnce writes signBox the first time a home-page section with a button asks for it.
+// warnOnce writes signBox the first time a home-page section with a button asks for it (the hero's Fork, if any).
 func warnOnce(b *strings.Builder, warned *bool) {
 	if !*warned {
 		b.WriteString(signBox() + "\n\n")

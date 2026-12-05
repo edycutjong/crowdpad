@@ -165,8 +165,9 @@ func shareLine(bx *Box, m *chip8.Machine) string {
 		"). Every frame was computed on-chain. Fork this position and keep playing: " + url + "\n\n"
 }
 
-// writeHero is the first viewport of the home page.
-func writeHero(b *strings.Builder) {
+// writeHero is the first viewport of the home page. The gnokey fee warning
+// goes right under its Fork button, the first button on the page.
+func writeHero(b *strings.Builder, warned *bool) {
 	bx, isExhibit := heroBox()
 	if bx == nil {
 		b.WriteString(computedBy() + " Every keypress is a transaction: the chain runs the CHIP-8 cycles and this page draws the screen from state.\n\n")
@@ -189,6 +190,7 @@ func writeHero(b *strings.Builder) {
 	}
 	b.WriteString(`<gno-button href="` + tx("Fork", "id", bx.ID, "into", "") + `" label="Fork this position" /> ` + try +
 		`<gno-button href="` + link("m/"+bx.ID) + `" label="Open machine ` + bx.ID + `" variant="outline" />` + "\n\n")
+	warnOnce(b, warned)
 	b.WriteString("*White-hot: drawn by the last tx · amber: kept · hollow: erased · bezel: its height and frame hash, in the machine's own font (0x050).*\n\n")
 }
 

@@ -208,7 +208,7 @@ func boot(b *Box, r *Rom, who address) {
 // mustRunnable: an unreviewed ROM runs only for its uploader and the admin.
 func mustRunnable(r *Rom, who address) {
 	if !r.Reviewed && who != r.Uploader && who != admin {
-		panic("crowdpad: ROM " + r.ID + " is unreviewed: only its uploader can run it until the admin reviews it")
+		panic("crowdpad: ROM " + r.ID + " is unreviewed: only its uploader and the admin can run it until the admin reviews it")
 	}
 }
 

@@ -105,8 +105,8 @@ func main(cur realm) {
 
 // Output:
 // true false
-// crowdpad: ROM 3 is unreviewed: only its uploader can run it until the admin reviews it
-// crowdpad: ROM 3 is unreviewed: only its uploader can run it until the admin reviews it
+// crowdpad: ROM 3 is unreviewed: only its uploader and the admin can run it until the admin reviews it
+// crowdpad: ROM 3 is unreviewed: only its uploader and the admin can run it until the admin reviews it
 // crowdpad: name has an invisible or direction-changing character
 // crowdpad: keyMap label has an invisible or direction-changing character
 // true false

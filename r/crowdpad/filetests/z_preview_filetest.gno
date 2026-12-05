@@ -55,6 +55,10 @@ func main(cur realm) {
 	_, lab, _ := strings.Cut(home, `label="Try key `)
 	lab, _, _ = strings.Cut(lab, `"`)
 	println("home try-free link:", strings.Contains(home, "m/"+ex+"?preview="), lab)
+	// The home page's one fee warning sits right under the hero's Fork button, its first func= link, before any other.
+	w, f := strings.Index(home, "**Signing with gnokey?**"), strings.Index(home, "func=")
+	println("home warning under the first button:", strings.Count(home, "**Signing with gnokey?**") == 1, f > 0 && f < w,
+		strings.Contains(home[f:f+80], "func=Fork"), !strings.Contains(home[f+10:w], "func="))
 }
 
 // Output:
@@ -64,3 +68,4 @@ func main(cur realm) {
 // committed hash: d7b95c8941a067d3 true
 // exhibit unchanged: 6279342f9adbd3b1
 // home try-free link: true 6▶ free, no wallet
+// home warning under the first button: true true true true

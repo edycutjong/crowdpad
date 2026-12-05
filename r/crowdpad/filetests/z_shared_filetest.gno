@@ -236,7 +236,7 @@ func main(cur realm) {
 	// The home page's one fee warning comes before the shared keypad and says what a call link charges.
 	crowdpad.Hide(cross(cur), loop, false)
 	hf := crowdpad.Render("")
-	println("home keypad fee line:", warnBefore(hf, "func=Press"), strings.Contains(hf, "the command it prints pays a fee of 1 GNOT"))
+	println("home keypad fee line:", warnBefore(hf, "func=Press"), strings.Contains(hf, "the command it prints overpays: a 1 GNOT fee"))
 	println("stopped arcade reset warning:", stoppedHome, stoppedPage)
 }
 
