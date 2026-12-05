@@ -4,7 +4,7 @@
   <p><em>A CHIP-8 computer that runs inside a Gno realm. Every keypress is a transaction, the validators compute the next frame, and anyone can fork a game where it stands.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="Crowdpad — A signed keypress lands on the frame: erased pixels drop to hollow afterglow, drawn pixels burn white-hot." width="100%">
 
-  <p><strong>No server of ours, no database, no off-chain emulator.</strong> The interpreter is a pure Gno package (<code>p/chip8</code>), the screen is a realm <code>Render()</code> page, and the keypad is a row of transaction links. (The landing page runs a WebAssembly copy of <code>p/chip8</code> only to re-check recorded frames.)</p>
+  <p><strong>No server of ours, no database, no off-chain emulator.</strong> The interpreter is a pure Gno package (<code>p/chip8</code>), the screen is a realm <code>Render()</code> page, and the keypad is a row of transaction links. (The landing page runs a WebAssembly copy of <code>p/chip8</code> in your tab, to re-check recorded frames and to try moves on a local fork. It cannot sign or send anything.)</p>
 
   <br/>
 
@@ -14,7 +14,7 @@
 
   <br/>
 
-  ![Gno](https://img.shields.io/badge/Gno.land-Onyx_testnet-black?style=flat)
+  ![Gno](https://img.shields.io/badge/Gno.land-built_for_Onyx_(not_deployed_yet)-black?style=flat)
   ![Interpreter](https://img.shields.io/badge/CHIP--8-35_opcodes_decoded_·_0NNN_refused_as_in_Octo-4c1?style=flat)
   ![Conformance](https://img.shields.io/badge/conformance-9%2F9_%C2%B7_32%2F32-4c1?style=flat)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
@@ -46,7 +46,7 @@ The chain of events behind one frame, with every box naming code in this repo ([
 
 ### The Problem
 
-Most "on-chain games" keep a few numbers on the chain and leave the actual computing to a browser or a server. You can't tell whether the chain ran the game or only recorded what a client said had happened, and you can't pick up someone's exact position and play on from it.
+Many "on-chain games" keep a few numbers on the chain and leave the actual computing to a browser or a server. You can't tell whether the chain ran the game or only recorded what a client said had happened, and you can't pick up someone's exact position and play on from it.
 
 ### The Solution
 
@@ -55,7 +55,7 @@ Crowdpad runs a whole CHIP-8 computer (4 KB of RAM, 16 registers, a 64×32 scree
 - **One keypress is one transaction.** `Press(id, key, cycles)` holds a key, releases it, and runs a batch of CHIP-8 cycles. The validators compute the frames, and the realm stores the machine.
 - **Anyone can fork a game.** `Fork(id, into)` copies a machine exactly as it stands (memory, registers, screen, timers, RNG state), so you can take over someone's mid-run position and try the other route. The fork's frame hash equals the source's.
 - **The screen is `Render()`.** gnoweb draws the 64×32 frame as an SVG, with a short afterglow on pixels that just changed, and the keypad is sixteen transaction links.
-- **Try keys free, no wallet.** Every machine page previews up to 4 keys ahead, computed by the node's VM while the page renders (not a transaction); the home page has a "Try key … free" button. The preview's frame hash equals the hash of the real `Press` from the same position ([`z_preview`](r/crowdpad/filetests/z_preview_filetest.gno)).
+- **Try keys free, no wallet.** Every running machine page previews up to 4 keys ahead, computed by the node's VM while the page renders (not a transaction); while the exhibit is running, the home page has a "Try key … free" button. The preview's frame hash equals the hash of the real `Press` from the same position ([`z_preview`](r/crowdpad/filetests/z_preview_filetest.gno)).
 - **The interpreter is a library.** `p/chip8` is pure Gno with no realm state, so any other realm can `import` it ([`z_import`](r/crowdpad/filetests/z_import_filetest.gno) runs the example below from a realm that is not Crowdpad).
 
 Gno already has VM packages (moul's `x/vm`). Crowdpad is about the machine as shared state: you watch it in gnoweb, press it by transaction, and fork any position.
@@ -202,7 +202,7 @@ CHIP-8 interpreters disagree on six behaviours, so each is a flag in `Quirks`. T
 
 ### Gas
 
-Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev23/`](evidence/realm/gnodev/dev23/). [dev30](evidence/realm/gnodev/dev30/README.md), the bytes that ship, matched all 69 rows in storage and used 19,752 more gas on every successful call (its larger page code costs that much to load), so each row below is that much low. **These are gnodev numbers. Before the final Onyx deploy the table is regenerated from Onyx receipts of the shipped bytes (`scripts/deploy.sh` refuses otherwise).**
+Measured by sending real transactions to gnodev built from the Onyx commit with Onyx's gas parameters. Every row is read from a receipt file by `scripts/measure.py`, and `scripts/measure.py --check` (run by CI) fails if the realm's `/gas` page and the receipts disagree. Source run: [`evidence/realm/gnodev/dev23/`](evidence/realm/gnodev/dev23/). The bytes that ship were re-measured on [gnodev2](evidence/realm/gnodev2/README.md), a local chain started with chain id `onyx-1`: on a rehearsal path, storage equal to dev23's in all 69 rows and 51,251 more gas on every successful call (the realm's pages grew, and every call loads them); on the final path itself, 37,243 to 44,933 less gas than on the rehearsal path and up to 18 bytes less storage. So the final package costs 6,318 to 14,008 more gas per successful call than the rows below, far inside the printed flags' headroom (`-gas-wanted 60000000` for a press whose worst case below is 53,182,756). **These are gnodev numbers. Before the final Onyx deploy the table is regenerated from Onyx receipts: `scripts/deploy.sh` refuses the final Onyx deploy while the table's source run is not under `evidence/realm/onyx/` (`ALLOW_GNODEV_GAS=1` overrides it, and the page then says gnodev).**
 
 | Transaction | Gas | Storage written |
 |---|--:|--:|
@@ -215,7 +215,7 @@ Measured by sending real transactions to gnodev built from the Onyx commit with 
 | `Fork`, a new address's first machine | 12,724,944 | 11,362 B |
 | `Press` of the **costliest possible ROM** at the default batch, shared arcade | 53,182,756 | |
 
-Costs are linear in cycles: a fixed 12,174,335 gas per call (the transaction base plus loading, restoring and storing the machine) plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured) for a private machine; a press on the shared arcade also writes the cooldown and its state, so its worst case measured 53,182,756 at 300 cycles (the row above). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
+Costs are linear in cycles (run dev23, like the table): a fixed 12,174,335 gas per call (the transaction base plus loading, restoring and storing the machine) plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured) for a private machine; a press on the shared arcade also writes the cooldown and its state, so its worst case measured 53,182,756 at 300 cycles (the row above). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
 
 | Opcode class (per cycle, GnoVM) | Gas |
 |---|--:|
@@ -263,7 +263,7 @@ A ROM is a CHIP-8 program of 2 to 3,584 bytes (4,096 minus the 512-byte start ad
 - Wait for input with `FX0A` between steps. An idle machine then costs no cycles, and `Run` can resume it.
 - Display: 64×32. Between transactions the machine does not run, so animations advance only inside a batch (`DefaultCycles` = 300, half a virtual second).
 
-**The finish convention** (the score board): on reaching its goal, set `v0 = 1` and `v1 = score` (0 to 255), then jump to yourself (`1NNN` to its own address). The realm reads this as a finished game, records the score for the score board. Maze Walker scores `99 − steps`. Boards are per ROM, so a ROM that just writes `v1 = 255` tops only its own board, and an uploaded ROM stays unreviewed (text-only, playable by its uploader alone) until the admin reviews it.
+**The finish convention** (the score board): on reaching its goal, set `v0 = 1` and `v1 = score` (0 to 255), then jump to yourself (`1NNN` to its own address). The realm reads this as a finished game, records the score for the score board. Maze Walker scores `99 − steps`; its shortest route is 30 steps (breadth-first search over machine states, [`maze-solution.txt`](evidence/p1d/maze-solution.txt)), so 69 is the top score, and the team's own keys are listed after outside players, unranked. Boards are per ROM, so a ROM that just writes `v1 = 255` tops only its own board, and an uploaded ROM stays unreviewed (listed as text only; only its uploader and the admin can run it) until the admin reviews it.
 
 **Upload it:**
 
@@ -275,7 +275,7 @@ gnokey maketx call -pkgpath gno.land/r/nym-crowdpad001/crowdpad/v1 -func Upload 
   -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 YOURKEY
 ```
 
-The arguments are: name, author, **licence (required)**, profile (`vip` or `octo`), an optional key map (up to 16 entries of `<hex key>:<label of 1 to 4 characters>`, 96 bytes in all), and the ROM as hex. Each address may upload 10 ROMs. The same bytes register once. Uploads by anyone but the admin start **unreviewed**: listed as text only, and only the uploader can start a machine from them until the admin reviews them.
+The arguments are: name, author, **licence (required)**, profile (`vip` or `octo`), an optional key map (up to 16 entries of `<hex key>:<label of 1 to 4 characters>`, 96 bytes in all), and the ROM as hex. Each address may upload 10 ROMs. The same bytes register once. Uploads by anyone but the admin start **unreviewed**: listed as text only, and only the uploader and the admin can start a machine from them until the admin reviews them.
 
 Only ROMs you wrote, or ones with an explicit permissive licence, belong in the registry. Do not upload commercial ROM packs.
 

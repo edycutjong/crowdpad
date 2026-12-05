@@ -51,7 +51,7 @@
 --- PASS: TestDisasm (0.00s)
 --- GAS:  1945261
 === RUN   TestSnapshotRoundTrip
---- PASS: TestSnapshotRoundTrip (0.22s)
+--- PASS: TestSnapshotRoundTrip (0.21s)
 --- GAS:  753074910
 === RUN   TestRestoreRejects
 --- PASS: TestRestoreRejects (0.00s)
@@ -66,7 +66,7 @@
 opcode table: 98 cases over 35 opcodes, min 2 per opcode
 --- PASS: TestOpcodeCoverage (0.00s)
 --- GAS:  1381748
-ok      ./p/chip8 	1.22s
+ok      ./p/chip8 	1.19s
 == gno lint + gno test ./r/crowdpad (realm filetests)
 crowdpad: key must be 0-15 (hex keypad 0-F), got 16
 crowdpad: key must be 0-15 (hex keypad 0-F), got -1
@@ -106,6 +106,7 @@ true
 true false false
 true true
 crowdpad: only the admin can call SetTeam
+team after outside: true true true true true
 true true true
 live row linked: true
 stopped page reset warning: true true
@@ -196,7 +197,8 @@ exhibit page fork-only: true true true true true
 one fee warning: true
 committed hash: d7b95c8941a067d3 true
 exhibit unchanged: 6279342f9adbd3b1
-home try-free link: true
+home try-free link: true 6▶ free, no wallet
+home warning under the first button: true true true true
 1
 ok
 ok
@@ -231,8 +233,8 @@ ok
 19 12702436abe21fb1
 20 6279342f9adbd3b1
 true false
-crowdpad: ROM 3 is unreviewed: only its uploader can run it until the admin reviews it
-crowdpad: ROM 3 is unreviewed: only its uploader can run it until the admin reviews it
+crowdpad: ROM 3 is unreviewed: only its uploader and the admin can run it until the admin reviews it
+crowdpad: ROM 3 is unreviewed: only its uploader and the admin can run it until the admin reviews it
 crowdpad: name has an invisible or direction-changing character
 crowdpad: keyMap label has an invisible or direction-changing character
 true false
@@ -323,39 +325,39 @@ four maze machines in front: 3 4 2 1
 hide them, the next one shows: 6
 wall fork warning: true
 === RUN   ./r/crowdpad/z_errors_filetest.gno
---- PASS: ./r/crowdpad/z_errors_filetest.gno (elapsed: 0.13s, gas: 202934706, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+106784b)
+--- PASS: ./r/crowdpad/z_errors_filetest.gno (elapsed: 0.12s, gas: 203366267, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+106784b)
 === RUN   ./r/crowdpad/z_finish_filetest.gno
---- PASS: ./r/crowdpad/z_finish_filetest.gno (elapsed: 0.15s, gas: 377997513, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+58395b)
+--- PASS: ./r/crowdpad/z_finish_filetest.gno (elapsed: 0.17s, gas: 414331230, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+67848b)
 === RUN   ./r/crowdpad/z_fork_filetest.gno
---- PASS: ./r/crowdpad/z_fork_filetest.gno (elapsed: 0.20s, gas: 510592526, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63709b)
+--- PASS: ./r/crowdpad/z_fork_filetest.gno (elapsed: 0.19s, gas: 510875992, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63709b)
 === RUN   ./r/crowdpad/z_gas_filetest.gno
---- PASS: ./r/crowdpad/z_gas_filetest.gno (elapsed: 0.12s, gas: 469067884)
+--- PASS: ./r/crowdpad/z_gas_filetest.gno (elapsed: 0.15s, gas: 486571721)
 === RUN   ./r/crowdpad/z_hero_filetest.gno
---- PASS: ./r/crowdpad/z_hero_filetest.gno (elapsed: 0.24s, gas: 725038886, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+51091b)
+--- PASS: ./r/crowdpad/z_hero_filetest.gno (elapsed: 0.22s, gas: 731716296, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+51091b)
 === RUN   ./r/crowdpad/z_ids_filetest.gno
---- PASS: ./r/crowdpad/z_ids_filetest.gno (elapsed: 0.21s, gas: 584347948, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+70848b)
+--- PASS: ./r/crowdpad/z_ids_filetest.gno (elapsed: 0.20s, gas: 584787198, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+70848b)
 === RUN   ./r/crowdpad/z_import_filetest.gno
 --- PASS: ./r/crowdpad/z_import_filetest.gno (elapsed: 0.01s, gas: 18686033)
 === RUN   ./r/crowdpad/z_play_filetest.gno
---- PASS: ./r/crowdpad/z_play_filetest.gno (elapsed: 0.13s, gas: 320625149, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
+--- PASS: ./r/crowdpad/z_play_filetest.gno (elapsed: 0.14s, gas: 320850308, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
 === RUN   ./r/crowdpad/z_preview_filetest.gno
---- PASS: ./r/crowdpad/z_preview_filetest.gno (elapsed: 0.22s, gas: 640496441, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+29037b)
+--- PASS: ./r/crowdpad/z_preview_filetest.gno (elapsed: 0.25s, gas: 757892041, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+29037b)
 === RUN   ./r/crowdpad/z_readonly_filetest.gno
---- PASS: ./r/crowdpad/z_readonly_filetest.gno (elapsed: 0.06s, gas: 3064973, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+15991b)
+--- PASS: ./r/crowdpad/z_readonly_filetest.gno (elapsed: 0.07s, gas: 3072434, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+15991b)
 === RUN   ./r/crowdpad/z_render_filetest.gno
---- PASS: ./r/crowdpad/z_render_filetest.gno (elapsed: 0.24s, gas: 1058223268, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
+--- PASS: ./r/crowdpad/z_render_filetest.gno (elapsed: 0.25s, gas: 1059325524, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+26509b)
 === RUN   ./r/crowdpad/z_replay_filetest.gno
---- PASS: ./r/crowdpad/z_replay_filetest.gno (elapsed: 0.13s, gas: 207283957, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+17614b)
+--- PASS: ./r/crowdpad/z_replay_filetest.gno (elapsed: 0.14s, gas: 207341158, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+17614b)
 === RUN   ./r/crowdpad/z_rules_filetest.gno
---- PASS: ./r/crowdpad/z_rules_filetest.gno (elapsed: 0.27s, gas: 876543245, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63313b)
+--- PASS: ./r/crowdpad/z_rules_filetest.gno (elapsed: 0.26s, gas: 877138680, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+63313b)
 === RUN   ./r/crowdpad/z_shared_filetest.gno
---- PASS: ./r/crowdpad/z_shared_filetest.gno (elapsed: 0.52s, gas: 1874959279, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+265411b)
+--- PASS: ./r/crowdpad/z_shared_filetest.gno (elapsed: 0.51s, gas: 1820714151, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+265411b)
 === RUN   ./r/crowdpad/z_wall_filetest.gno
---- PASS: ./r/crowdpad/z_wall_filetest.gno (elapsed: 0.58s, gas: 2429892253, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+112173b)
-ok      ./r/crowdpad 	4.17s
+--- PASS: ./r/crowdpad/z_wall_filetest.gno (elapsed: 0.58s, gas: 2432108326, storage: gno.land/r/nym-crowdpad001/crowdpad/v1:+112173b)
+ok      ./r/crowdpad 	4.21s
 == the exhibit path (scripts/exhibit-path.tsv) equals the replay filetest's expected output
 == the /gas table matches its receipts
-gas_table.gno and constants.txt are current
+gas_table.gno and constants.txt are current; 1 prose file(s) print only figures from evidence/realm/gnodev/dev23
 == go vet + go test (mirror of p/chip8)
 === RUN   TestProfiles
 --- PASS: TestProfiles (0.00s)
@@ -404,4 +406,3 @@ gas_table.gno and constants.txt are current
 --- PASS: TestOpcodeCoverage (0.00s)
 PASS
 ok  	crowdpad.local/chip8	0.008s
-exit=0

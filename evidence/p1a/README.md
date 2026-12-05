@@ -6,9 +6,9 @@ commands below (gno built from commit `296f29ac3`, the version Onyx runs;
 
 | File | Command | What it shows |
 |---|---|---|
-| `gno-test.log` | `gno test -v ./p/chip8` | 22/22 tests pass under GnoVM, incl. the opcode table (97 cases; each of the 35 opcode patterns has at least 2; 0NNN is decoded and refused, as in Octo, so its cases test the trap) |
+| `gno-test.log` | `gno test -v ./p/chip8` | 22/22 tests pass under GnoVM, incl. the opcode table (97 cases at P1a, 98 now, see `../p5b/test-sh.log`; each of the 35 opcode patterns has at least 2; 0NNN is decoded and refused, as in Octo, so its cases test the trap) |
 | `go-test.log` | `scripts/gomirror.sh`, then `go test -v` in the mirror | the same 22 tests pass under Go, on the same files plus a 2-line generated header (comment + blank line) |
-| `mutation.log` | `scripts/mutate.sh` | 34 deliberate bugs (carry, borrow, shifts, clipping, wrap, collision, RNG, timers, display wait, key latch and stale-key clearing, snapshot validation, SVG, pixel wrap), each one applied alone: all 34 make the suite fail |
+| `mutation.log` | `scripts/mutate.sh` | 34 deliberate bugs (carry, borrow, shifts, clipping, wrap, collision, RNG, timers, display wait, key latch and stale-key clearing, snapshot validation, SVG, pixel wrap), each one applied alone: all 34 make the suite fail (P1a; 35 now, see `../conformance/README.md`) |
 | `gas-vm-raw.log`, `gas-vm.tsv` | `gno test -v ./bench/gas`, then `bench/gas/ladder.py` | GnoVM gas per fuel unit for 33 opcode classes, after optimisation (00EE is measured paired with 2NNN; FX0A waits for a key, so it has no loop to measure) |
 | `gas-vm-before-opt*.{log,tsv}` | same, with the `p/chip8` code of commit `b09c4b9` | the first 27 of those classes before the hot-loop and `draw` optimisation |
 
