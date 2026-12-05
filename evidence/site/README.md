@@ -2,7 +2,7 @@
 
 `dev20/` is one recorded Maze Walker run on a local gnodev chain built from gnolang/gno commit `296f29ac3` (the commit
 the Onyx testnet runs), realm `gno.land/r/nym-crowdpad001/dev20/crowdpad/v1` at code `d42fb7b`, played on 2026-12-05
-(UTC) by the team's second key: `New` (step 00) and 30 `Press` transactions of 300 cycles each.
+(UTC) by the team's second key: `New` (step 00) and 30 `Press` transactions asking for 300 cycles each (the last one halted the program after 163).
 
 - `dev20/maze/NN.tx.txt`: the `gnokey maketx call` receipt of step NN (gas used, height, tx hash).
 - `dev20/maze/NN.md`: the realm's machine page right after that transaction (`gnokey query vm/qrender`), with the screen
