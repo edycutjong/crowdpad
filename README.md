@@ -102,7 +102,7 @@ Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad0
 ### Quickstart
 
 0. **No wallet?** On the home page, press *Try key … free*: the exhibit's next frame is computed while the page renders. Chain up to 4 keys on the machine page.
-1. **Get testnet GNOT** at the [faucet](https://faucet.gno.land). A first machine's storage deposit measured 0.97 GNOT for `New` (Maze Walker, 9,747 B); the realm's pages print a cap of 1.03 GNOT for `New` and 1.20 GNOT for `Fork`, and each press needs gas fees (see [the gas table](#-engineering-rigor)).
+1. **Get testnet GNOT** at the [faucet](https://faucet.gno.land). A first machine's storage deposit measured 0.97 GNOT on Onyx for `New` (Maze Walker, 9,744 B); the realm's pages print a cap of 1.03 GNOT for `New` and 1.20 GNOT for `Fork`, and each press needs gas fees (see [the gas table](#-engineering-rigor)).
 2. **Open the realm in gnoweb** at `onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1` and pick a ROM under *Start your own machine*. `New` creates a machine you own and boots it to its first frame.
 3. **Press a key.** Each key on the machine page is a link to gnoweb's call page. It prints the `gnokey` command, or you can send it yourself:
 
@@ -211,10 +211,10 @@ Measured by sending real transactions to Onyx (`onyx-1`), on the rehearsal chann
 | `Press` / `Run`, title card, 300 cycles | 11,743,201 to 14,162,097 | |
 | `Press`, Maze Walker, 300 cycles | 11,943,889 to 16,099,665 (further into the maze costs more) | |
 | `Press` on the shared arcade, Maze Walker (second run) | 17,601,454 | 2,049 B |
-| The finishing `Press` (writes the score) | 15,536,319 | 2,493 B |
-| `New` (Maze Walker) | 16,748,318 | 9,747 B |
-| `New` (title card) | 14,060,742 | 8,406 B |
-| `Fork`, a new address's first machine | 12,768,107 | 11,362 B |
+| The finishing `Press` (writes the score) | 15,536,319 | 2,490 B |
+| `New` (Maze Walker) | 16,748,318 | 9,744 B |
+| `New` (title card) | 14,060,742 | 8,403 B |
+| `Fork`, a new address's first machine | 12,768,107 | 11,359 B |
 | `Press` of the **costliest possible ROM** at the default batch, shared arcade | 53,226,764 | |
 
 Costs are linear in cycles (run onyx dev0 on onyx-1, like the table): a fixed 12,218,348 gas per call (the transaction base plus loading, restoring and storing the machine) plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured) for a private machine; a press on the shared arcade also writes the cooldown and its state, so its worst case measured 53,226,764 at 300 cycles (the row above). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090.
