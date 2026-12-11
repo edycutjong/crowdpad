@@ -14,7 +14,7 @@
 
   <br/>
 
-  ![Gno](https://img.shields.io/badge/Gno.land-built_for_Onyx_(not_deployed_yet)-black?style=flat)
+  [![Live on Onyx](https://img.shields.io/badge/▶_Live_on-Onyx_testnet-black?style=flat)](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1)
   ![Interpreter](https://img.shields.io/badge/CHIP--8-35_opcodes_decoded_·_0NNN_refused_as_in_Octo-4c1?style=flat)
   ![Conformance](https://img.shields.io/badge/conformance-9%2F9_%C2%B7_32%2F32-4c1?style=flat)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
@@ -24,9 +24,11 @@
 
 ---
 
-> **Status.** Built and tested; not on Onyx yet. Everything below was measured on **gnodev built from gnolang/gno commit `296f29ac3`, the commit the Onyx testnet runs**, with Onyx's gas parameters, and every number says where it was measured. The first Onyx deploy waits on testnet funds (the faucet has a captcha); the deploy scripts are under [Live Deployment](#️-live-deployment).
+> **Status.** Live on the Onyx testnet (`onyx-1`) since 2026-12-11: [`gno.land/r/nym-crowdpad001/crowdpad/v1`](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1), interpreter `gno.land/p/nym-crowdpad001/chip8/v0`. The gas table below is read from Onyx receipts ([`evidence/realm/onyx/dev0/`](evidence/realm/onyx/dev0/)). Older figures and stills from before the deploy come from **gnodev built from gnolang/gno commit `296f29ac3`, the commit the Onyx testnet runs**, and each one says where it was measured. The deploy scripts are under [Live Deployment](#️-live-deployment).
 
 ## 📸 See it in Action
+
+**Live on Onyx: https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1** (the shared arcade is machine 1, the exhibit machine 2; reading needs no wallet).
 
 Maze Walker, four steps in a row, drawn from the realm's own `Render()` SVG on gnodev, with the gas of each step printed on the image. These are steps 27 to 30 of gnodev run dev20, whose 31 receipts and the realm's page after each step are in [`evidence/site/dev20/`](evidence/site/dev20/).
 
@@ -84,7 +86,7 @@ Gno, `gnodev` and `gnokey` are built from gnolang/gno at the Onyx commit `296f29
 
 ## ⛓️ Live Deployment
 
-Not on Onyx yet (see the status note at the top). The deploy is scripted and idempotent, and rehearsed on gnodev at the Onyx commit (`evidence/deploy/gnodev/`):
+Live on Onyx: [https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1) (deploy log: [`evidence/deploy/onyx/final/`](evidence/deploy/onyx/final/)). The deploy is scripted and idempotent; it was rehearsed on gnodev at the Onyx commit (`evidence/deploy/gnodev/`) and on the Onyx rehearsal path `dev0` (`evidence/deploy/onyx/dev0/`) first:
 
 ```bash
 scripts/onyx-first-deploy.sh dev0                 # funds check, deploy to a rehearsal path, receipts
@@ -97,7 +99,7 @@ Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad0
 
 ## 🚀 Getting Started
 
-### Quickstart (once the realm is on Onyx)
+### Quickstart
 
 0. **No wallet?** On the home page, press *Try key … free*: the exhibit's next frame is computed while the page renders. Chain up to 4 keys on the machine page.
 1. **Get testnet GNOT** at the [faucet](https://faucet.gno.land). A first machine's storage deposit measured 0.97 GNOT for `New` (Maze Walker, 9,747 B); the realm's pages print a cap of 1.03 GNOT for `New` and 1.20 GNOT for `Fork`, and each press needs gas fees (see [the gas table](#-engineering-rigor)).
