@@ -1,0 +1,48 @@
+route: 6 6 8 8 4 4 8 8 6 6 6 6 6 6 8 8 6 6 2 2 6 6 6 6 6 6 6 8 8 8 (30 steps)
+height: 0
+data: ("team g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn 69 30 8\n" string)
+shared=5 exhibit=7 fork=8 maze=2
+label                       status  gas_used  storage_delta_bytes  result_or_panic
+set-shared                  OK      17260970  -574                 5
+shared-press-p2-1           OK      16997749  574                  -
+shared-press-p2-2-too-soon  FAIL    9174123   0                    crowdpad: slow down: 2 more block(s) until g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn can press the shared arcade again
+shared-press-deployer       OK      17601454  2049                 -
+shared-run-p2               FAIL    5378783   0                    crowdpad: no Run on the shared arcade (anyone could burn its fuel with no key): press a key instead
+shared-press-cycles-301     FAIL    8701712   0                    crowdpad: the shared arcade takes at most 300 cycles per press, got 301
+new-exhibit                 OK      20166817  8361                 7
+exhibit-press-0             OK      16643631  634                  -
+exhibit-press-1             OK      16954956  0                    -
+exhibit-press-2             OK      17137204  0                    -
+exhibit-press-3             OK      17927014  0                    -
+exhibit-press-4             OK      16767092  0                    -
+exhibit-press-5             OK      14858382  0                    -
+exhibit-press-6             OK      16387085  0                    -
+exhibit-press-7             OK      16913625  0                    -
+exhibit-press-8             OK      17035532  0                    -
+exhibit-press-9             OK      17035532  0                    -
+exhibit-press-10            OK      17640449  0                    -
+exhibit-press-11            OK      17640449  0                    -
+exhibit-press-12            OK      17113909  0                    -
+exhibit-press-13            OK      17903719  0                    -
+set-exhibit-not-admin       FAIL    3057889   0                    crowdpad: only the admin can call SetExhibit
+set-exhibit                 OK      7101260   31                   -
+set-exhibit-shared          FAIL    5159658   0                    crowdpad: the exhibit must be a machine the admin owns (so only the admin can advance it); machine 5 is owned by g13ypxj3k7axnfmeyf0c
+shared-fork-into-p2         FAIL    6701629   0                    crowdpad: machine 5 is the shared arcade: anyone can press it, nobody owns it; fork it to play your own copy
+fork-exhibit                OK      14566839  8960                 8
+fork-press-14               OK      17719311  60                   -
+fork-press-15               OK      17411196  0                    -
+fork-press-16               OK      17124631  0                    -
+fork-press-17               OK      17651171  0                    -
+fork-press-18               OK      16771874  0                    -
+fork-press-19               OK      17298414  0                    -
+fork-press-20               OK      17651171  0                    -
+fork-press-21               OK      17387901  0                    -
+fork-press-22               OK      17651171  0                    -
+fork-press-23               OK      17387901  0                    -
+fork-press-24               OK      17651171  0                    -
+fork-press-25               OK      17124631  0                    -
+fork-press-26               OK      14874274  0                    -
+fork-press-27               OK      16661077  0                    -
+fork-press-28               OK      16661077  0                    -
+fork-press-29               OK      15536319  2490                 -
+fork-press-after-finish     FAIL    7938034   0                    crowdpad: machine 8 is HALTED: keys do nothing until its owner resets it (Reset reloads the ROM, or loads another)

@@ -1,0 +1,354 @@
+{
+ "home-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     222,
+     772,
+     464
+    ],
+    "alt": "the exhibit, machine 7: Maze Walker, frame dea96ef34593"
+   },
+   {
+    "box": [
+     40,
+     1864,
+     772,
+     464
+    ],
+    "alt": "shared arcade screen"
+   },
+   {
+    "box": [
+     57,
+     2764,
+     171,
+     86
+    ],
+    "alt": "machine 8"
+   },
+   {
+    "box": [
+     261,
+     2764,
+     171,
+     86
+    ],
+    "alt": "machine 7"
+   },
+   {
+    "box": [
+     465,
+     2764,
+     171,
+     86
+    ],
+    "alt": "machine 5"
+   },
+   {
+    "box": [
+     668,
+     2764,
+     171,
+     86
+    ],
+    "alt": "machine 6"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 96540
+ },
+ "shared-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     186,
+     772,
+     464
+    ],
+    "alt": "machine 5 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 92311
+ },
+ "exhibit-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     186,
+     772,
+     464
+    ],
+    "alt": "machine 7 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 78897
+ },
+ "preview-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     186,
+     772,
+     464
+    ],
+    "alt": "machine 7 screen"
+   },
+   {
+    "box": [
+     57,
+     1962,
+     375,
+     189
+    ],
+    "alt": "committed frame"
+   },
+   {
+    "box": [
+     465,
+     1963,
+     374,
+     188
+    ],
+    "alt": "preview after 6"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 81920
+ },
+ "fork-finished-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     40,
+     186,
+     772,
+     464
+    ],
+    "alt": "machine 8 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 79750
+ },
+ "rom-board-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 70474
+ },
+ "gas-desktop": {
+  "docScrollW": 1280,
+  "vw": 1280,
+  "hScroll": false,
+  "screens": [],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 79829
+ },
+ "home-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     435,
+     358,
+     216
+    ],
+    "alt": "the exhibit, machine 7: Maze Walker, frame dea96ef34593"
+   },
+   {
+    "box": [
+     16,
+     2791,
+     358,
+     216
+    ],
+    "alt": "shared arcade screen"
+   },
+   {
+    "box": [
+     33,
+     3618,
+     56,
+     29
+    ],
+    "alt": "machine 8"
+   },
+   {
+    "box": [
+     122,
+     3618,
+     56,
+     29
+    ],
+    "alt": "machine 7"
+   },
+   {
+    "box": [
+     212,
+     3618,
+     56,
+     29
+    ],
+    "alt": "machine 5"
+   },
+   {
+    "box": [
+     301,
+     3618,
+     56,
+     29
+    ],
+    "alt": "machine 6"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 96540
+ },
+ "shared-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     391,
+     358,
+     216
+    ],
+    "alt": "machine 5 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 16,
+  "htmlBytes": 92311
+ },
+ "exhibit-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     391,
+     358,
+     216
+    ],
+    "alt": "machine 7 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 78897
+ },
+ "preview-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     391,
+     358,
+     216
+    ],
+    "alt": "machine 7 screen"
+   },
+   {
+    "box": [
+     33,
+     2409,
+     147,
+     75
+    ],
+    "alt": "committed frame"
+   },
+   {
+    "box": [
+     213,
+     2410,
+     144,
+     73
+    ],
+    "alt": "preview after 6"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 81920
+ },
+ "fork-finished-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [
+   {
+    "box": [
+     16,
+     391,
+     358,
+     216
+    ],
+    "alt": "machine 8 screen"
+   }
+  ],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 79750
+ },
+ "rom-board-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 70474
+ },
+ "gas-390": {
+  "docScrollW": 390,
+  "vw": 390,
+  "hScroll": false,
+  "screens": [],
+  "tables": [],
+  "pressButtons": 0,
+  "htmlBytes": 79829
+ }
+}

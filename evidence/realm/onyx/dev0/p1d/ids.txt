@@ -1,0 +1,1 @@
+shared=5 exhibit=7 fork=8 maze=2

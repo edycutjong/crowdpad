@@ -1,0 +1,15 @@
+# 2026-12-11T16:41:29Z gnokey maketx call -pkgpath gno.land/r/sys/namereg/v0 -func Register -args nym-crowdpad001 -gas-fee 40000ugnot -gas-wanted 40000000
+Enter password.
+
+
+
+OK!
+GAS WANTED: 40000000
+GAS USED:   36539606
+HEIGHT:     1786225
+STORAGE DELTA:  2327 bytes
+STORAGE FEE:    232700ugnot
+TOTAL TX COST:  272700ugnot
+EVENTS:     [{"type":"Registered","attrs":[{"key":"name","value":"nym-crowdpad001"},{"key":"address","value":"g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg"}],"pkg_path":"gno.land/r/sys/users"},{"type":"Registration","attrs":[{"key":"address","value":"g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg"},{"key":"name","value":"nym-crowdpad001"}],"pkg_path":"gno.land/r/sys/namereg/v0"},{"bytes_delta":-4,"fee_refund":{"denom":"ugnot","amount":400},"pkg_path":"gno.land/r/sys/namereg/v0","refund_withheld":false},{"bytes_delta":2331,"fee_delta":{"denom":"ugnot","amount":233100},"pkg_path":"gno.land/r/sys/users"}]
+INFO:       
+TX HASH:    ZvX3obk9uUuq957CJEaZmqApYI3Xl8pV5zHOtMvzzKE=
