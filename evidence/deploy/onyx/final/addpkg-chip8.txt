@@ -1,0 +1,11 @@
+# 2026-12-11T17:11:51Z gnokey maketx addpkg -pkgpath gno.land/p/nym-crowdpad001/chip8/v0 -pkgdir /var/folders/hy/h4_prwdj11d1p_gf5kr77k5r0000gn/T/tmp.yQFDvaMROp/p -gas-fee 60000ugnot -gas-wanted 60000000 -max-deposit 10000000ugnot
+Enter password.
+
+OK!
+GAS WANTED: 60000000
+GAS USED:   49878272
+HEIGHT:     1786733
+EVENTS:     []
+INFO:       
+TX HASH:    vYQSdtSllW72nF8OQin7jI+Rfa6y6SakEFa2z0uy8R4=
+PKGPATH:    gno.land/p/nym-crowdpad001/chip8/v0

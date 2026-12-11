@@ -1,0 +1,115 @@
+  addpkg-chip8: GAS USED:   49878272
+  addpkg-chip8: HEIGHT:     1786733
+  addpkg-chip8: EVENTS:     []
+  addpkg-chip8: TX HASH:    vYQSdtSllW72nF8OQin7jI+Rfa6y6SakEFa2z0uy8R4=
+  addpkg-crowdpad: GAS USED:   128132099
+  addpkg-crowdpad: HEIGHT:     1786736
+  addpkg-crowdpad: EVENTS:     []
+  addpkg-crowdpad: TX HASH:    TC7ypbhFeccA7l2ALSog7MCuECXMdQQ9uMoniD3WS5A=
+net	onyx
+chip8	gno.land/p/nym-crowdpad001/chip8/v0
+realm	gno.land/r/nym-crowdpad001/crowdpad/v1
+live_wait_s	44
+meta	"status":"live"
+height: 0
+data: (300 int)
+height: 0
+data: ("g187uq7s9g4npp5v8kx0x2dtzzw8c0ay0jjmj0eg" .uverse.address)
+crowdpad.gno	same	0de4714374398f00
+gas_table.gno	same	b295b55835f2f86c
+gas.gno	same	3a1dd1d1db866f96
+machines.gno	same	46667e840ce442d2
+params.gno	same	61dce9df008ed210
+registry.gno	same	54d09f727551f63c
+render_hero.gno	same	6eb18029e57239b9
+render_play.gno	same	7a7a833d49fa1684
+render.gno	same	8f1ab80483131b24
+shared.gno	same	0cb696ebeab02afe
+  title.ch8: ("1" string)
+  title.ch8: OK!
+  title.ch8: GAS USED:   13762664
+  title.ch8: STORAGE DELTA:  6967 bytes
+  title.ch8: TX HASH:    ZhKrNANgQPJaayuWZti8RrHeXSYBL7dAw6tfp0TL9II=
+  maze.ch8: ("2" string)
+  maze.ch8: OK!
+  maze.ch8: GAS USED:   18846829
+  maze.ch8: STORAGE DELTA:  9215 bytes
+  maze.ch8: TX HASH:    dW0veAX9CpHRewd5hhha3OaFnPs+UK2IhOXnWH+jsr0=
+  g1jzpsk0dusuwyy2hfv4p6nln6yedg3x9c7af2sn marked team
+  Maze Walker is ROM 2; DefaultCycles 300
+  SetShared: OK!
+  SetShared: GAS USED:   16196542
+  SetShared: STORAGE DELTA:  8327 bytes
+  SetShared: TX HASH:    jZLwb2bzPkgqBJ4D55es/5TJptGybDWXtJuWFbyGFFI=
+  shared arcade: machine 1
+  New: OK!
+  New: GAS USED:   17070466
+  New: STORAGE DELTA:  9772 bytes
+  New: TX HASH:    gVRXy8vq8HO5xbfvtczxBZRYrZ3+jJIAFYWrUHadJ8I=
+  Press: OK!
+  Press: GAS USED:   15982841
+  Press: STORAGE DELTA:  610 bytes
+  Press: TX HASH:    hlF/Ts3iB9P64O/PIE5P+5dsRow7yKbU2+QTsCsNN9w=
+  Press: OK!
+  Press: GAS USED:   16293701
+  Press: TX HASH:    hsGR3kpU0+GRdRd8XAFYLWyzcLfzHNkTD3fN/j+cHfs=
+  Press: OK!
+  Press: GAS USED:   16475949
+  Press: TX HASH:    CLO2pEGu0z0UNn2KQ6ytt6WOD+OnEPuSltZJyV5JnJA=
+  Press: OK!
+  Press: GAS USED:   17265759
+  Press: TX HASH:    q4tKr2XMOLmYXWbN74cEJp6WYyKwrSQ3bnjm6g00ytk=
+  Press: OK!
+  Press: GAS USED:   16105837
+  Press: TX HASH:    i2fRY8cVGQfJzn+i2w5xHANw47g2Ku7/73EjM0CDEas=
+  Press: OK!
+  Press: GAS USED:   14197127
+  Press: TX HASH:    5AiWYIe2FCszakFhIB4itQbq0dlBucZcFHHadKbEp/A=
+  Press: OK!
+  Press: GAS USED:   15725830
+  Press: TX HASH:    KTSWK+/umVOj6cxKOCXfqMziwkA8G9ib1pUA3RefU7Q=
+  Press: OK!
+  Press: GAS USED:   16252370
+  Press: TX HASH:    fmeOF8hDSJTHp+x7u+4LOp25YhdDFn4rxN+HXq2VjPY=
+  Press: OK!
+  Press: GAS USED:   16374277
+  Press: TX HASH:    dM9lydteDrpuT2aGlg4XBECCq7U0WT6IUVSqzF6uUwI=
+  Press: OK!
+  Press: GAS USED:   16374277
+  Press: TX HASH:    kFMm7MFsN2nuetliJggM+aFo2AoqBBrXBbu20Z1EZ0I=
+  Press: OK!
+  Press: GAS USED:   16979194
+  Press: TX HASH:    0Txf4/i7jQUcogIzjwPWJdyPlTjp7EJ6ZpzCacnszn8=
+  Press: OK!
+  Press: GAS USED:   16979194
+  Press: TX HASH:    nenjtAzQtwoVHs1xVqfBmTpDndfN7q0vCMRMqWBLQJQ=
+  Press: OK!
+  Press: GAS USED:   16452654
+  Press: TX HASH:    PE59hhARTljVDSObk/DydQNEGswfZ5hlZ5UnREwMIq8=
+  Press: OK!
+  Press: GAS USED:   17242464
+  Press: TX HASH:    QiehnzTRNns43DLNmYsTr4SLGJs0eoLStvHCjqEgNfs=
+  Press: OK!
+  Press: GAS USED:   16739219
+  Press: TX HASH:    BnL37z4kekYX5wBgwhx29OSkALqHBBDYkd2O/FFonaI=
+  Press: OK!
+  Press: GAS USED:   16739219
+  Press: TX HASH:    GcaS/i90gW0FpN8tPL7ellncyZhM0p3P4WgiX6scH5U=
+  Press: OK!
+  Press: GAS USED:   16452654
+  Press: TX HASH:    6PFK/vBEIzMttu4GSJ8XwEF8trIxwNNGuGvzvE9em5A=
+  Press: OK!
+  Press: GAS USED:   16979194
+  Press: TX HASH:    TZTazWUAa/j3ho3yl1rcEao7s8vqDoU52u2k15box0I=
+  Press: OK!
+  Press: GAS USED:   16099897
+  Press: TX HASH:    o9H7XBKkiKuBUefWBNBiWS1QLE9S7l7PSMzJ90Y+XIE=
+  Press: OK!
+  Press: GAS USED:   16626437
+  Press: TX HASH:    odkNvHS+rL+Jk2KJPCLbzhadJtSp6ePXMeu0fE8qMMQ=
+  exhibit machine 2 is at step 20 of the path (frame 6279342f9adbd3b1)
+  SetExhibit: OK!
+  SetExhibit: GAS USED:   6774579
+  SetExhibit: STORAGE DELTA:  31 bytes
+  SetExhibit: TX HASH:    Q+oWrhCmfZULZZV6A4335o3wmVT7pO25qjeDao1if4A=
+  exhibit: machine 2
