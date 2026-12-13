@@ -108,6 +108,8 @@ scripts/redeploy.sh onyx final                    # deploy + seed + open the arc
 
 Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad001/crowdpad/v1`. Deployed Gno packages can't be changed, so a defect means a new versioned path. Reading any page needs no wallet. Playing needs a funded testnet key.
 
+**What the admin key can and cannot do.** The admin is the constant `deployer` in [`crowdpad.gno`](r/crowdpad/crowdpad.gno), with no setter. It can review or hide ROMs (`Hide`), change a ROM's name, author, licence, profile and key map but not its bytes (`Relabel`), point the shared arcade at a reviewed ROM and reboot it (`SetShared`), set the arcade's cooldown (0 to 1,000 blocks), pick the exhibit from machines it owns (`SetExhibit`) and mark team keys (`SetTeam`). It cannot press, run, reset or fork over anyone else's machine (`mustOwn`), and no function changes a ROM's bytes or deletes a machine or a score.
+
 | Transaction on `onyx-1` | Block | Tx hash | Receipt |
 |---|--:|---|---|
 | `addpkg` `p/nym-crowdpad001/chip8/v0` | 1,786,733 | `vYQSdtSllW72nF8OQin7jI+Rfa6y6SakEFa2z0uy8R4=` | [`addpkg-chip8.txt`](evidence/deploy/onyx/final/addpkg-chip8.txt) |
@@ -116,7 +118,7 @@ Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad0
 
 The deploy script read the realm's 10 files back from the chain (`vm/qfile`) and found them identical to the staged copy ([`verify-bytes.txt`](evidence/deploy/onyx/final/verify-bytes.txt)); the staged files' SHA-256 equal this repo's `p/chip8` and `r/crowdpad` sources ([`staged-sha256.txt`](evidence/deploy/onyx/final/staged-sha256.txt)).
 
-GitHub's **Deployments** panel tracks two environments: `production` is the landing page, deployed to Vercel by [`deploy.yml`](.github/workflows/deploy.yml) whenever `site/` changes, which then checks that the live bytes equal `site/`; `onyx-1` is recorded only when [`onyx-liveness.yml`](.github/workflows/onyx-liveness.yml) (daily, read-only, [`scripts/onyx-liveness.py`](scripts/onyx-liveness.py)) finds the six judge pages on gnoweb answering with the expected frames and nothing failing. The same run asks the public RPC for the key-6 preview (`vm/qrender`) and reads the 15 deployed files back (`vm/qfile`) to compare their SHA-256 with the deploy record. Onyx's public RPC is sometimes slow: a check it does not answer is marked inconclusive and the run ends with a warning; only a 404, a wrong frame or different bytes fail it.
+GitHub's **Deployments** panel tracks two environments: `production` is the landing page, deployed to Vercel by [`deploy.yml`](.github/workflows/deploy.yml) whenever `site/` changes, which then checks that the live bytes equal `site/`; `onyx-1` is recorded only when [`onyx-liveness.yml`](.github/workflows/onyx-liveness.yml) (daily, every 3 hours from 17 to 22 December, read-only, [`scripts/onyx-liveness.py`](scripts/onyx-liveness.py)) finds the six judge pages on gnoweb answering with the expected frames and nothing failing. The same run asks the public RPC for the key-6 preview (`vm/qrender`) and reads the 15 deployed files back (`vm/qfile`) to compare their SHA-256 with the deploy record. Onyx's public RPC is sometimes slow: a check it does not answer is marked inconclusive and the run ends with a warning; only a 404, a wrong frame, different bytes, or every Crowdpad page failing while another realm on the same gnoweb answers fail it. On every push, CI also checks that this repo's 15 `p/chip8` and `r/crowdpad` source files hash to the deploy record (`onyx-liveness.py --repo-only`).
 
 ## 🚀 Getting Started
 
@@ -142,6 +144,21 @@ The next frame is on the machine page when the transaction confirms. On gnodev, 
 
 > The `gnokey` command printed by gnoweb's call page asks for `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`, and the chain charges the whole `-gas-fee` you set. As printed, every press costs 1 GNOT. The flags above are the measured ones, and the machine page prints them too. A call that reverts still pays its fee: a shared-arcade key pressed before your cooldown is over (the page cannot know who is reading it), a key on a machine you do not own, or `Fork` of a machine whose ROM is unreviewed or hidden.
 
+### Check the free preview against the chain (two transactions)
+
+The free preview [`:m/2?preview=6`](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6) computes key 6 on the exhibit without a transaction and shows frame `d7b95c8941a067d3`. Fork the exhibit, press 6 on your fork, and your machine should commit that frame. The filetest [`z_preview`](r/crowdpad/filetests/z_preview_filetest.gno) does exactly this in a fresh realm (another address forks the exhibit at step 20, presses 6, and gets `d7b95c8941a067d3`, equal to the preview); we have not sent these two transactions on `onyx-1` ourselves. They need up to 1.36 GNOT: the 1.20 GNOT deposit cap of `Fork` plus both fees.
+
+```bash
+R=gno.land/r/nym-crowdpad001/crowdpad/v1; RPC=https://rpc.onyx.testnets.gno.land:443
+gnokey maketx call -pkgpath $R -func Fork -args 2 -args "" \
+  -gas-wanted 70000000 -gas-fee 84000ugnot -max-deposit 1200000ugnot \
+  -broadcast -chainid onyx-1 -remote $RPC YOURKEY        # prints ("<id>" string): your fork
+gnokey maketx call -pkgpath $R -func Press -args <id> -args 6 -args 300 \
+  -gas-wanted 60000000 -gas-fee 72000ugnot -max-deposit 400000ugnot \
+  -broadcast -chainid onyx-1 -remote $RPC YOURKEY
+gnokey query vm/qeval -data "$R.FrameHash(\"<id>\")" -remote $RPC   # ("d7b95c8941a067d3…" string)
+```
+
 ### Run it all locally
 
 Needs Go 1.25+ and `gno` built from gnolang/gno at `296f29ac3` (`GNOROOT` pointing at that checkout), the way CI installs it:
@@ -153,6 +170,7 @@ git clone https://github.com/edycutjong/crowdpad && cd crowdpad
 scripts/test.sh          # gno test + gno lint + realm filetests + exhibit replay check + /gas check + go test on the mirror
 scripts/conformance.sh   # the third-party oracles (needs a C compiler)
 scripts/mutate.sh        # 35 deliberate bugs against the tests
+scripts/mutate.sh realm  # 14 loosened realm guards against the filetests
 ```
 
 ### Use the interpreter from your own realm
@@ -184,7 +202,7 @@ func demo(rom []byte) string {
 | `p/chip8` unit tests | 22 tests, run under **both** `gno test` and `go test` (same files); the opcode table has 98 cases over 35 opcodes, at least 2 per opcode | `scripts/test.sh` |
 | `r/crowdpad` realm filetests | 15 files, all pass ([`test-sh.log`](evidence/test/test-sh.log)) | `scripts/test.sh` |
 | Conformance | 9 of 9 test-ROM cases, 32 of 32 differential traces, 3,000 random programs with 0 mismatches (below) | `scripts/conformance.sh` |
-| Mutation check | 35 deliberate bugs, 35 caught by the unit tests ([`mutation-unit.log`](evidence/conformance/mutation-unit.log)) | `scripts/mutate.sh` |
+| Mutation check | 35 deliberate bugs, 35 caught by the unit tests ([`mutation-unit.log`](evidence/conformance/mutation-unit.log)); 14 loosened realm guards (owner, admin, review, cooldown, caps, canonical ids, the finish rule, the same bytes once), 14 caught by the realm filetests ([`mutation-realm.log`](evidence/conformance/mutation-realm.log)) | `scripts/mutate.sh`, `scripts/mutate.sh realm` |
 
 ### Conformance
 
@@ -259,7 +277,7 @@ Per-class numbers are from [`evidence/p1a/gas-vm.tsv`](evidence/p1a/gas-vm.tsv).
 3. **CHIP-8 only.** SCHIP and XO-CHIP programs trap. Only the `vip` profile is confirmed by the test ROMs, and `octo` is checked against c-octo only.
 4. **One key per transaction.** There is no input between transactions, and the game clock advances only when someone sends one.
 5. **Oracle gaps.** See the conformance section: memory is not compared whole, and the oracles do not see stack depth beyond c-octo's own 12.
-6. **Known defects in the deployed version.** A deployed package cannot be edited, so these stay on `crowdpad/v1` until a new version and are handled by how the admin runs it. The score board orders team and outside rows when each score is written, so changing `SetTeam` for an address that already has a score can print a row out of order, or drop the wrong one from a full board: the admin marks team keys before they play (the onyx-1 board is still empty). On the exhibit, a preview of several keys says to press "the same key" on your fork; it takes the same keys, in order. The home page's *Try key … free* button writes the ROM's key label without the filter the keypad buttons use, so a reviewed ROM's key map could break that button's markup (only reviewed ROMs reach the exhibit or the shared arcade; the reviewed key maps are Maze Walker's `2:▲ 4:◀ 6:▶ 8:▼` and none). A hidden ROM's machine page still shows a Fork button that reverts. The admin address is fixed in the source.
+6. **Known defects in the deployed version.** A deployed package cannot be edited, so these stay on `crowdpad/v1` until a new version and are handled by how the admin runs it. The score board orders team and outside rows when each score is written, so changing `SetTeam` for an address that already has a score can print a row out of order, or drop the wrong one from a full board: the admin marks team keys before they play (the onyx-1 board is still empty). On the exhibit, a preview of several keys says to press "the same key" on your fork; it takes the same keys, in order. The home page's *Try key … free* button writes the ROM's key label without the filter the keypad buttons use, so a reviewed ROM's key map could break that button's markup (only reviewed ROMs reach the exhibit or the shared arcade; the reviewed key maps are Maze Walker's `2:▲ 4:◀ 6:▶ 8:▼` and none). A hidden ROM's machine page still shows a Fork button that reverts. The admin address is fixed in the source. Three comments in the deployed source no longer match the code: `Rom.Reviewed` and `Hide` say reviewed ROMs are listed "with a thumbnail" (the gallery is a table without images), `WaitingKey` says "No cycles burn while waiting" (the rest of the batch passes as idle time, see Writing a ROM), and the doc comment of `group` sits on `atoiOr0` in `gas.gno`; `params.gno`'s intercept is covered under Gas.
 7. **State only grows.** Machines are never deleted, so their storage deposit stays locked (there is no Close); each address may own 4 machines and upload 10 ROMs. The shared arcade's cooldown table keeps every address that has pressed it: the gas of a first press, measured inside `gno test`, rose from 4,479,655 with one address in it to 5,039,672 with 4,096 ([`cooldown-gas.tsv`](evidence/realm/cooldown/cooldown-gas.tsv)), inside the printed flag's 6.8 M headroom. Rendering grows with what machines show: with checkerboard frames on the exhibit, the shared arcade and the wall, the home page costs 1,992 M gas to render ([`render-budget-stress.tsv`](evidence/render/render-budget-stress.tsv)), inside a node's default 3,000 M query budget but over the 1,000 M we design for; only the admin can put such frames there.
 
 
@@ -275,7 +293,7 @@ scripts/render-budget.sh            # every page stays under its size and gas bu
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs gno at the Onyx commit and runs the same scripts. Four more workflows: [`release.yml`](.github/workflows/release.yml) (release-please: Conventional Commits → a release PR → a tagged GitHub Release with the deployable `.gno` files and their SHA-256 attached), [`pr-title.yml`](.github/workflows/pr-title.yml) (PR titles must be Conventional Commits), [`deploy.yml`](.github/workflows/deploy.yml) (the landing page to production) and [`onyx-liveness.yml`](.github/workflows/onyx-liveness.yml) (the read-only `onyx-1` check). `python3 scripts/site-check.py` checks that the judge page and [`JUDGE.md`](JUDGE.md) carry the README's one-sentence claim, and, given a URL, that the live site serves the bytes in `site/`.
 
-CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. The latest `scripts/test.sh` run (59 PASS lines: 22 `p/chip8` tests and 15 realm filetests under `gno test`, then the same 22 tests under `go test`) is in [`evidence/test/test-sh.log`](evidence/test/test-sh.log) (2026-12-13, on the commit whose `r/` and `p/` files are the deployed ones; the 2026-12-05 run is [`evidence/p5b/test-sh.log`](evidence/p5b/test-sh.log)); an earlier local run of the whole CI (55 PASS lines when the realm had 11 filetests, 35/35 mutants caught, gitleaks clean over the full history) is in [`evidence/p3/`](evidence/p3/).
+CI also runs the conformance script, the 35-mutant check, the 14 realm-guard mutants and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. The latest `scripts/test.sh` run (59 PASS lines: 22 `p/chip8` tests and 15 realm filetests under `gno test`, then the same 22 tests under `go test`) is in [`evidence/test/test-sh.log`](evidence/test/test-sh.log) (2026-12-13, on the commit whose `r/` and `p/` files are the deployed ones; the 2026-12-05 run is [`evidence/p5b/test-sh.log`](evidence/p5b/test-sh.log)); an earlier local run of the whole CI (55 PASS lines when the realm had 11 filetests, 35/35 mutants caught, gitleaks clean over the full history) is in [`evidence/p3/`](evidence/p3/).
 
 ## 📖 Writing a ROM
 
@@ -294,7 +312,7 @@ A ROM is a CHIP-8 program of 2 to 3,584 bytes (4,096 minus the 512-byte start ad
 
 ```bash
 gnokey maketx call -pkgpath gno.land/r/nym-crowdpad001/crowdpad/v1 -func Upload \
-  -args "My Game" -args "Your Name" -args "CC0-1.0" -args "vip" -args "2:^ 4:< 6:> 8:v" \
+  -args "My Game" -args "Your Name" -args "CC0-1.0" -args "vip" -args "2:▲ 4:◀ 6:▶ 8:▼" \
   -args "$(xxd -p -c 99999 game.ch8)" \
   -gas-wanted 100000000 -gas-fee 120000ugnot -max-deposit 3000000ugnot \
   -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 YOURKEY
@@ -310,7 +328,7 @@ gnokey maketx call -pkgpath gno.land/r/nym-crowdpad001/crowdpad/v1 -func New -ar
   -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 YOURKEY
 ```
 
-The arguments are: name, author, **licence (required)**, profile (`vip` or `octo`), an optional key map (up to 16 entries of `<hex key>:<label of 1 to 4 characters>`, 96 bytes in all), and the ROM as hex. Each address may upload 10 ROMs. The same bytes register once. Uploads by anyone but the admin start **unreviewed**: listed as text only, and only the uploader and the admin can start a machine from them until the admin reviews them.
+The arguments are: name, author, **licence (required)**, profile (`vip` or `octo`), an optional key map (up to 16 entries of `<hex key>:<label of 1 to 4 characters>`, 96 bytes in all), and the ROM as hex. Key buttons drop the characters `"`, `<`, `>`, `&`, `'`, `|` and the backtick from labels, so use symbols such as Maze Walker's `▲ ◀ ▶ ▼` rather than `^ < > v`. Each address may upload 10 ROMs. The same bytes register once. Uploads by anyone but the admin start **unreviewed**: listed as text only, and only the uploader and the admin can start a machine from them until the admin reviews them.
 
 Only ROMs you wrote, or ones with an explicit permissive licence, belong in the registry. Do not upload commercial ROM packs.
 
