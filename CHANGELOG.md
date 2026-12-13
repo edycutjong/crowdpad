@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.1](https://github.com/edycutjong/crowdpad/compare/v1.1.0...v1.1.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ci:** the gas-figure check skips ids inside links (the X status id in the README) ([8ec3525](https://github.com/edycutjong/crowdpad/commit/8ec35250ca462c9e5d7409e6211f884cbba06fa6))
+
+
+### Documentation
+
+* link the dev.to write-up ([1f8b914](https://github.com/edycutjong/crowdpad/commit/1f8b914e4d6b711c24be00c622fffb6ef370db07))
+* link the DoraHacks BUIDL page and the launch post on X ([c771661](https://github.com/edycutjong/crowdpad/commit/c771661130c06f1dd05bb64e353d5620a970c00c))
+* **readme:** launch badges for the hackathon, BUIDL, dev.to write-up and X post ([557d814](https://github.com/edycutjong/crowdpad/commit/557d814aa5edea7538def1642d0d36d6d63a6625))
+* **readme:** use the animated icon ([299c46e](https://github.com/edycutjong/crowdpad/commit/299c46e71d8082df44c33d7960c811512ef768e1))
+
 ## [1.1.0](https://github.com/edycutjong/crowdpad/compare/v1.0.0...v1.1.0) (2026-12-13)
 
 
