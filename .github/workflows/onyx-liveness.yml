@@ -1,8 +1,9 @@
 name: onyx-liveness
 
-# Read-only check that the realm is live on Onyx (onyx-1). It fetches the six gnoweb pages a judge opens
-# (home, the exhibit, the free key-6 preview, the Fork call page, :gas, p/chip8) and asks the public RPC
-# for the preview (vm/qrender) and the 15 deployed files (vm/qfile, SHA-256 against the deploy record).
+# Read-only check that the realm is live on Onyx (onyx-1). It checks that this checkout's sources are the 15 deployed
+# files, fetches the six gnoweb pages a judge opens (home with its rendered Fork button, the exhibit, the free key-6
+# preview, the Fork call page, :gas, p/chip8) and asks the public RPC for the preview (vm/qrender) and the 15 deployed
+# files (vm/qfile, SHA-256 against the deploy record).
 # No key, no transaction.
 #
 # The public RPC sometimes stalls. A timeout, a 5xx or a 429 is INCONCLUSIVE: a warning, never a red run.
@@ -38,10 +39,15 @@ jobs:
         name: six gnoweb pages, vm/qrender, vm/qfile
         run: |
           set +e
-          python3 scripts/onyx-liveness.py --tries 4 --timeout 45 --backoff 5 \
+          # --budget 2700: after 45 min no new try starts, so the job (60 min) ends in a warning, never cancelled red.
+          python3 scripts/onyx-liveness.py --tries 4 --timeout 45 --backoff 5 --budget 2700 \
             --second-pass --json "$RUNNER_TEMP/onyx.json" --summary "$GITHUB_STEP_SUMMARY"
           code=$?
           set -e
+          if [ ! -s "$RUNNER_TEMP/onyx.json" ]; then
+            echo "::error title=onyx-liveness crashed::scripts/onyx-liveness.py exited $code without writing its JSON (see the log above)"
+            exit 1
+          fi
           python3 - "$RUNNER_TEMP/onyx.json" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
           d = json.load(open(sys.argv[1]))

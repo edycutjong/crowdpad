@@ -28,6 +28,8 @@ jobs:
           echo "GNOROOT=$RUNNER_TEMP/gno" >> "$GITHUB_ENV"
       - name: Test under both runners
         run: scripts/test.sh
+      - name: p/chip8 and r/crowdpad here are the 15 files deployed on onyx-1 (deploy record, no network)
+        run: python3 scripts/onyx-liveness.py --repo-only
       - name: The /gas page table matches its receipts
         run: python3 scripts/measure.py --check
       - name: Render budget (every page <= 400 KB and <= 1,000 M render gas, worst-case content)
