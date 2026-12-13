@@ -30,6 +30,12 @@
 
 **Live on Onyx: https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1** (the shared arcade is machine 1, the exhibit machine 2; reading needs no wallet).
 
+<p align="center">
+  <img src="docs/broll.gif" alt="Left: the live Crowdpad realm on the Gno.land Onyx testnet, Maze Walker after 20 signed key presses, frame hash 6279342f9adbd3b1. Right: the landing page re-running the same 20 presses in WebAssembly, its hash changing each press. At press 20 the screens and hashes are identical: same presses, same frame." width="100%">
+</p>
+
+<sub>Real screens, not redrawn: the realm's page on Onyx (gnoweb, dark theme) and one capture of the [landing page](https://crowdpad-gno.vercel.app) per replay state, played at the page's own pace (230 ms a press). The labels, hash rows, receipt ticker, the = sign and the glow at the match are added on top. The left ticker walks the 21 Onyx receipts in [`evidence/deploy/onyx/final/`](evidence/deploy/onyx/final/) at the replay's pace; the transactions themselves went out between 17:13:41 and 17:16:00 UTC on 2026-12-11, so the ticker is sped up. The right side replays run dev20, recorded on gnodev at the commit Onyx runs (its block numbers are gnodev's); the hash the tab computes at press 20 equals the Onyx exhibit's.</sub>
+
 Maze Walker, four steps in a row, drawn from the realm's own `Render()` SVG on gnodev, with the gas of each step printed on the image. These are steps 27 to 30 of gnodev run dev20, whose 31 receipts and the realm's page after each step are in [`evidence/site/dev20/`](evidence/site/dev20/).
 
 **Landing page and pitch deck: https://crowdpad-gno.vercel.app** ([`site/`](site/)). The page loads `p/chip8` compiled to WebAssembly ([`scripts/sitewasm/`](scripts/sitewasm/)), replays run dev20 in your browser and checks every frame against the hash the realm printed: 31 of 31 match, and each SVG is byte-identical to the realm's ([`evidence/site/replay-dev20.log`](evidence/site/replay-dev20.log); CI repeats the check on every push). Then the keypad plays on from the exhibit position as a local fork in the tab, not a transaction.
