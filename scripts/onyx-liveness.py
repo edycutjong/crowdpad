@@ -57,11 +57,11 @@ LIVE, FAIL, INFRA = "live", "FAIL", "inconclusive"
 
 
 class Infra(Exception):
-    """No definite answer: timeout, connection error, 5xx, 429."""
+    """No definite answer: timeout, connection error, 5xx, 429, or a 4xx other than 404/410 (gnoweb 400)."""
 
 
 class Definite(Exception):
-    """A definite answer that is wrong: 404, other 4xx, an error from the VM."""
+    """A definite answer that is wrong: 404/410, an error from the VM, a different frame or different bytes."""
 
 
 def get(url, timeout):
@@ -70,9 +70,11 @@ def get(url, timeout):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read()
     except urllib.error.HTTPError as e:
-        if e.code >= 500 or e.code == 429:
-            raise Infra("HTTP %d" % e.code)
-        raise Definite("HTTP %d" % e.code)
+        if e.code in (404, 410):
+            raise Definite("HTTP %d" % e.code)
+        # gnoweb answers 400 "Invalid path" both for a page that does not exist and when its own node query fails
+        # (seen on r/gnoland/home and on this realm while the Onyx RPC stalled, 2026-12-13): not a definite answer.
+        raise Infra("HTTP %d%s" % (e.code, ' "Invalid path" (gnoweb: missing page or node query failed)' if e.code == 400 else ""))
     except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, ssl.SSLError, OSError) as e:
         raise Infra(type(e).__name__ + (": " + str(getattr(e, "reason", "")) if getattr(e, "reason", "") else ""))
 
