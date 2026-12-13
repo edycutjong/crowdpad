@@ -97,7 +97,18 @@ else
     prev=$at
     [ "$at" -lt "$last" ] || break
     nk=$(awk -F'\t' -v n=$((at + 1)) '/^[0-9]/ && $1 == n {print $2}' "$path")
+    rf="$out/open-exhibit-press-$(printf %02d $((at + 1))).txt"
+    # A press already recorded as OK is never sent again (and its receipt never overwritten): if the chain still
+    # shows the step before it, the read is stale or the chain was reset; stop and let a human look.
+    if [ -e "$rf" ] && grep -q '^OK!' "$rf"; then
+      echo "FAILED: ${rf#$root/} records an OK press, but machine $EX reads as step $at (stale read or reset?): nothing sent" >&2; exit 1
+    fi
     call "exhibit-press-$(printf %02d $((at + 1)))" "$PRESS_W" "$PRESS_F" "$PRESS_D" Press "$EX" "$nk" "$CYC"
+    # Read after write: wait (up to 60 s) until the RPC shows a new frame, so a node that lags behind the one that
+    # took the tx does not read as "still at step $at".
+    for _ in $(seq 1 20); do
+      nfh=$(qstr "FrameHash(\"$EX\")"); [ "${nfh:0:16}" != "$fh" ] && break; sleep 3
+    done
   done
   echo "  exhibit machine $EX is at step $last of the path (frame $fh)"
   call exhibit-set "$SEED_W" "$SEED_F" "$PRESS_D" SetExhibit "$EX"
