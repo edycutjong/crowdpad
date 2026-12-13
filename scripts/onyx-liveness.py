@@ -10,7 +10,8 @@ Sends no transaction and uses no key. It checks four things:
   3. the deployed package files, read back through vm/qfile, hash to the SHA-256 recorded at deploy time
      (evidence/deploy/onyx/final/staged-sha256.txt), so the code on onyx-1 is the code in this repo.
 
-Exit codes: 0 live · 1 definitely broken (404, wrong content, different bytes) · 2 inconclusive (gnoweb or the RPC
+Exit codes: 0 live · 1 definitely broken (404, wrong content, different bytes, or every page 400 while another realm's
+page on the same gnoweb answers 200) · 2 inconclusive (gnoweb or the RPC
 timed out or answered 5xx on every try). Onyx's public RPC is often slow, so 2 happens; it says nothing about Crowdpad.
 --json also writes pages_live: true when every gnoweb page answered with its expected frames (gnoweb renders through
 its own connection to an onyx-1 node, so the pages can be up while the public RPC is not).
@@ -41,6 +42,9 @@ RPC = "https://rpc.onyx.testnets.gno.land:443"
 CHAIN = "onyx-1"
 P = "gno.land/p/nym-crowdpad001/chip8/v0"
 R = "gno.land/r/nym-crowdpad001/crowdpad/v1"
+# Another realm on the same gnoweb (200 on 2026-12-13). Fetched only when every Crowdpad page answered 400, to tell
+# "gnoweb or its node is failing" (control fails too: inconclusive) from "only this realm's pages fail" (a FAIL).
+CONTROL = "/r/sys/users"
 EXHIBIT = "6279342f9adbd3b1"   # machine 2 after the 20 presses of scripts/exhibit-path.tsv
 PREVIEW6 = "d7b95c8941a067d3"  # the same position after key 6 (z_preview filetest, evidence/site/dev20/maze.tsv step 21)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -291,7 +295,20 @@ def main():
             r = rows.pop(n0)
             r["detail"] += " (second pass)"
             rows[P0 + i] = r
-    pages_live = all(r["verdict"] == LIVE for r in rows[P0:P0 + len(PAGES)])
+    prow = rows[P0:P0 + len(PAGES)]
+    if all(r["verdict"] == INFRA and r["detail"].startswith("HTTP 400") for r in prow):
+        try:
+            (cs, cb), _ = retry(lambda: get(WEB + CONTROL, a.timeout), 2, a.backoff)
+            control_ok = cs == 200 and len(cb) > 512
+        except (Definite, Infra) as e:
+            control_ok = False
+            print("control page %s: %s" % (CONTROL, e), flush=True)
+        if control_ok:
+            print("-- every page answered 400 and the control page %s answered 200: the pages count as FAIL" % CONTROL, flush=True)
+            for r in prow:
+                r["verdict"] = FAIL
+                r["detail"] += "; the control page %s answered 200, so it is this realm's pages that fail, not gnoweb" % CONTROL
+    pages_live = all(r["verdict"] == LIVE for r in prow)
     fails = [r for r in rows if r["verdict"] == FAIL]
     infra = [r for r in rows if r["verdict"] == INFRA]
     overall = FAIL if fails else (INFRA if infra else LIVE)
