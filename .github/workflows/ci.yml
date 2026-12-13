@@ -32,8 +32,10 @@ jobs:
         run: python3 scripts/onyx-liveness.py --repo-only
       - name: The /gas page table matches its receipts
         run: python3 scripts/measure.py --check
-      - name: Render budget (every page <= 400 KB and <= 1,000 M render gas, worst-case content)
+      - name: Render budget (every page <= 400 KB and <= 1,000 M render gas, dense frames everywhere)
         run: scripts/render-budget.sh
+      - name: Render budget, stress (checkerboard frames; every page <= 400 KB and inside a node's default 3,000 M query budget)
+        run: scripts/render-budget.sh --stress
       - name: Mutation check
         run: scripts/mutate.sh
 

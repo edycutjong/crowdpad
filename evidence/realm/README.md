@@ -85,10 +85,16 @@ sits beside it):
 | exhibit: deployer machine 14 steps in, `SetExhibit`; a non-admin and the shared id are refused | `new-exhibit`, `exhibit-press-*`, `set-exhibit*` | home opens on it |
 | player2 forks the exhibit and finishes Maze Walker on the fork (shortest route, 30 steps: `../p1d/maze-solution.txt`, found by `conformance/maze_solve_test.go`) | `fork-exhibit`, `fork-press-*`, `fork-press-after-finish` | `board.txt`: `1 g1jzps… 69 30 7` (on the current bytes the same entry prints `team …`: team keys are unranked, `gnodev2/final/p1d/board.txt`), score 99 − 30 = 69 credited to player2; one more press on the halted machine changes nothing |
 
-Render budget (spec A22, worst-case content, deterministic gas inside `gno test`): `../render/render-budget.tsv`, produced
-by `scripts/render-budget.sh`. Home page 90 KB, 574 M gas, +0.14 s VM time (all 7 SVG slots are random-noise frames);
-`m/<id>?preview=k` 330 M; a 3,584-byte ROM's disassembly page 241 M; every other route under 160 M. The gate is 1,000 M (a
-third of the 3 B query limit; it was 300 M until the shared arcade, score board and wall made the home page the heaviest query). `gnodev/dev10/p1d/render-budget.tsv`
+Render budget (spec A22, deterministic gas inside `gno test`): `../render/render-budget.tsv`, produced
+by `scripts/render-budget.sh` with dense frames (the font sprite piled up by XOR, one key in) on the shared arcade, the exhibit
+and the wall: home page 129 KB, 766 M gas, +0.2 s VM time; `m/<id>?preview=k` 325 M; a 3,584-byte ROM's disassembly page 250 M;
+every other route at most 367 M. The gate is 1,000 M (a third of a node's default 3 B query budget, `DefaultQueryMaxGas`; it
+was 300 M until the shared arcade, score board and wall made the home page the heaviest query). A dense frame is not the worst
+frame: `scripts/render-budget.sh --stress` (`../render/render-budget-stress.tsv`) runs a checkerboard ROM there instead (1,024
+lit one-pixel runs, and each key swaps the frame for its inverse, so the afterglow adds 1,024 erased runs), and the home page then costs 1,992 M gas and 286 KB: inside the 3 B query
+budget, over the 1,000 M design gate (the exhibit's preview page 939 M). Only the admin can build that page: it picks the
+exhibit and the shared arcade, and the wall shows machines of reviewed ROMs only. On onyx-1 the exhibit and the shared arcade
+run Maze Walker, and the gallery lists two ROMs, Maze Walker and the title card (home page, 2026-12-13). `gnodev/dev10/p1d/render-budget.tsv`
 is the same routes on the deployed seed content through `vm/qrender` (bytes and wall seconds on gnodev: home 11–12 KB, 0.2 s).
 Screenshots at 1280 px and 390 px of home, the shared arcade, the exhibit, a preview, a finished fork, the ROM board and
 `/gas`: `gnodev/dev10/p1d/shots/` (no horizontal scroll on any page, `measurements.json`).

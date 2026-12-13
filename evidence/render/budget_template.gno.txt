@@ -18,8 +18,19 @@ import (
 
 const which = "WHICH"
 
+// stress = true: the shared arcade, the exhibit and the wall run the checkerboard ROM instead of the dense one
+// (scripts/render-budget.sh --stress).
+const stress = STRESS
+
 // Dense frame: draws the font sprite at moving positions forever (XOR piles up).
 const denseHex = "a050d01f700771031202"
+
+// Checkerboard: the frame with the most runs (1,024 lit one-pixel runs), and each key swaps it for its inverse, so the
+// afterglow after a press is also maximal (every lit pixel newly drawn, every dark one just erased). Octo source:
+//   loop: clear  i := a  draw-all  v0 := key  clear  i := b  draw-all  v0 := key  jump loop
+//   draw-all: 8 x 4 sprites of 8 rows (a = 0xAA 0x55 ..., b = 0x55 0xAA ...) over the whole 64x32 screen.
+// On p/chip8 (site/assets/chip8.wasm) its frame after one key is 40,252 bytes of SVG against 16,699 for the dense frame.
+const checkerHex = "00e0a2262212f00a00e0a22e2212f00a1200610060" + "00d01870083040121671083120121400ee" + "aa55aa55aa55aa55" + "55aa55aa55aa55aa"
 
 // Finishing ROM: wait for a key, V0 = 1, V1 = key, jump to self.
 const arcadeHex = "f20a600181201206"
@@ -36,7 +47,7 @@ func maxRom(seed int) string {
 func main(cur realm) {
 	admin := crowdpad.Admin()
 	testing.SetRealm(testing.NewUserRealm(admin))
-	// 10 admin ROMs (reviewed) + the dense ROM + the finishing ROM.
+	// 8 admin ROMs of 3,584 bytes + the dense and finishing ROMs (reviewed: the admin uploaded them; 10 is the per-address cap).
 	for i := 0; i < 8; i++ {
 		crowdpad.Upload(cross(cur), "Max ROM "+strconv.Itoa(i), "the Crowdpad authors", "CC0-1.0", "vip", "2:^ 4:< 6:> 8:v", maxRom(i))
 	}
@@ -55,16 +66,29 @@ func main(cur realm) {
 			crowdpad.Upload(cross(cur), "Unreviewed "+who+" "+strconv.Itoa(i), who, "MIT", "vip", "", maxRom(200+i+len(who)*50))
 		}
 	}
+	// The checkerboard ROM, by erin (the admin is at the 10-upload cap), reviewed below.
+	testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("erin")))
+	checker := crowdpad.Upload(cross(cur), "Checkerboard", "erin", "CC0-1.0", "octo", "", checkerHex)
 	testing.SetRealm(testing.NewUserRealm(admin))
-	for _, id := range bobs {
+	for _, id := range append(bobs, checker) {
 		crowdpad.Hide(cross(cur), id, false)
 	}
-	// Shared arcade, exhibit and wall: dense machines.
-	shared := crowdpad.SetShared(cross(cur), dense)
-	ex := crowdpad.New(cross(cur), dense)
+	// Shared arcade, exhibit and wall: dense machines one key in, or (stress) checkerboard machines, the largest frame
+	// and afterglow a reviewed ROM can show. erin's dense machine (route machine-dense) is the same in both setups.
+	pick := dense
+	if stress {
+		pick = checker
+	}
+	shared := crowdpad.SetShared(cross(cur), pick)
+	ex := crowdpad.New(cross(cur), pick)
 	crowdpad.Press(cross(cur), ex, 5, 300)
 	crowdpad.SetExhibit(cross(cur), ex)
 	crowdpad.Press(cross(cur), shared, 5, 300)
+	// (erin owns it: the admin's 4-machine cap goes to the exhibit and the 3 wall machines)
+	testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("erin")))
+	dm := crowdpad.New(cross(cur), dense)
+	crowdpad.Press(cross(cur), dm, 5, 300)
+	testing.SetRealm(testing.NewUserRealm(admin))
 	// A full board: 10 addresses finish the arcade ROM with distinct scores.
 	var mid string
 	for i := 1; i <= 10; i++ {
@@ -77,13 +101,16 @@ func main(cur realm) {
 	_ = mid
 	testing.SetRealm(testing.NewUserRealm(admin))
 	for i := 0; i < 3; i++ {
-		crowdpad.New(cross(cur), dense)
+		w := crowdpad.New(cross(cur), pick)
+		crowdpad.Press(cross(cur), w, 5, 300)
 	}
 	route := ""
 	switch which {
 	case "home":
 		route = ""
 	case "machine-dense":
+		route = "m/" + dm
+	case "exhibit":
 		route = "m/" + ex
 	case "machine-preview":
 		route = "m/" + ex + "?preview=5"
