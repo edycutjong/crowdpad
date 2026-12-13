@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crowdpad — for judges: the 30-second path</title>
+<meta name="description" content="A CHIP-8 computer that runs inside a Gno realm. Every keypress is a transaction, the validators compute the next frame, and anyone can fork a game where it stands.">
+<meta name="author" content="Edy Cu">
+<meta name="theme-color" content="#14110D">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://crowdpad.edycu.dev/judge/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crowdpad">
+<meta property="og:title" content="Crowdpad — for judges: the 30-second path">
+<meta property="og:description" content="Six links on the Onyx testnet, no wallet. Every receipt linked to its file, the reproduce commands, the limits.">
+<meta property="og:url" content="https://crowdpad.edycu.dev/judge/">
+<meta property="og:image" content="https://crowdpad.edycu.dev/assets/og-image.png?v=78b9ed6c83">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@edycutjong">
+<meta name="twitter:image" content="https://crowdpad.edycu.dev/assets/og-image.png?v=78b9ed6c83">
+<link rel="preload" href="../assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+:root{--bg:#14110D;--bezel:#2A2219;--brass:#B08D57;--ink:#EFE6D6;--ink-dim:#9C8F7A;--phosphor:#FFB000;--before:#8C5A14;--after:#FFF1C9;--ok:#7FD28B;--trap:#FF5A3C;
+--font-display:"Departure Mono","IBM Plex Mono",ui-monospace,monospace;--font-body:"IBM Plex Sans",system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,monospace;--radius:2px;--hair:1px;--step:8px}
+/* fonts (self-hosted, SIL OFL 1.1: assets/fonts/OFL-*.txt) */
+@font-face{font-family:"Departure Mono";src:url("../assets/fonts/DepartureMono-Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Departure Fallback";src:local("Menlo"),local("Consolas"),local("DejaVu Sans Mono");size-adjust:96%}
+
+/* ---------- monitor: the realm's exhibit, re-built around the realm's own SVG ---------- */
+.cp-monitor{position:relative;background:linear-gradient(180deg,#30271c,var(--bezel) 40%,#211a13);border:1px solid var(--brass);
+  border-radius:22px;padding:18px 18px 14px;box-shadow:0 0 0 6px #1a150f,0 0 0 7px #3a2f22,0 40px 80px -30px rgba(0,0,0,.85),0 0 120px -20px rgba(255,176,0,.22)}
+.cp-screen{position:relative;border-radius:12px;overflow:hidden;background:var(--bg);aspect-ratio:2/1;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 40px 8px rgba(0,0,0,.9)}
+.cp-screen svg,.cp-screen img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.cp-screen .cp-frame{filter:drop-shadow(0 0 3px rgba(255,176,0,.55)) drop-shadow(0 0 14px rgba(255,176,0,.25))}
+.cp-screen::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.10) 2px 3px),
+  radial-gradient(ellipse at 50% 45%,rgba(255,190,60,.05),rgba(0,0,0,.35) 95%)}
+.cp-bezel{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:0 6px}
+.cp-lamp{width:9px;height:9px;border-radius:50%;background:var(--phosphor);box-shadow:0 0 10px 2px rgba(255,176,0,.6);flex:none}
+.cp-lamp.idle{background:#6b4a14;box-shadow:none}
+.cp-readout{display:flex;align-items:center;gap:12px;min-width:0}
+.cp-pix{display:block;height:clamp(14px,4.4vw,22px);width:auto;max-width:100%;fill:var(--brass)}
+.cp-pix.lg{height:clamp(18px,5.8vw,30px)}
+
+/* ---------- keypad: COSMAC VIP 4x4 ---------- */
+.cp-keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cp-key{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;aspect-ratio:1;min-height:44px;
+  font:400 20px/1 "Departure Mono","Departure Fallback",monospace;color:var(--ink-dim);background:linear-gradient(180deg,#33291e,var(--bezel));
+  border:1px solid #4a3c2b;border-radius:6px;box-shadow:0 3px 0 #0d0a07,inset 0 1px 0 rgba(255,235,200,.06);cursor:default;
+  transition:transform .08s ease,box-shadow .08s ease,color .15s ease,border-color .15s ease}
+.cp-key small{position:absolute;bottom:4px;right:6px;font:500 10px/1 "IBM Plex Mono",monospace;color:var(--ink-dim);opacity:.8}
+.cp-key.live{color:var(--ink);border-color:var(--brass)}
+.cp-keypad.on .cp-key.live{cursor:pointer}
+.cp-keypad.on .cp-key.live:hover{color:var(--phosphor);border-color:var(--phosphor);box-shadow:0 3px 0 #0d0a07,0 0 18px -4px rgba(255,176,0,.6)}
+.cp-keypad.on .cp-key.live:active,.cp-key.down{transform:translateY(3px);box-shadow:0 0 0 #0d0a07,0 0 22px -2px rgba(255,176,0,.7);color:var(--phosphor)}
+.cp-key:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
+
+/* ---------- shared type ---------- */
+.cp-label{font:500 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.cp-hl{color:var(--phosphor);text-shadow:0 0 18px rgba(255,176,0,.45),0 0 2px rgba(255,176,0,.6)}
+.cp-cursor{display:inline-block;width:.55em;height:.9em;margin-left:.08em;vertical-align:-.06em;background:var(--phosphor);
+  box-shadow:0 0 14px rgba(255,176,0,.6);animation:cp-blink 1.06s steps(1) infinite}
+@keyframes cp-blink{50%{opacity:0}}
+.cp-chip{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 "IBM Plex Mono",monospace;color:var(--ink);
+  border:1px solid #4a3c2b;background:#1d1812;padding:5px 8px;border-radius:var(--radius)}
+.cp-state{display:inline-block;width:10px;height:10px;vertical-align:-1px;margin-right:6px}
+.cp-state.kept{background:var(--phosphor)}.cp-state.drawn{background:var(--after)}
+.cp-state.erased{background:transparent;box-shadow:inset 0 0 0 2px var(--before)}
+.cp-term{background:#0c0a07;border:1px solid #3a2f22;border-radius:8px;font:400 13px/1.6 "IBM Plex Mono",monospace;color:var(--ink);
+  font-variant-ligatures:none;overflow:hidden}
+.cp-term-head{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;border-bottom:1px solid #2a2219;color:var(--ink-dim);font-size:11px;letter-spacing:.06em}
+.cp-term pre{margin:0;padding:14px 16px;white-space:pre-wrap;word-break:break-all}
+.cp-term .p{color:var(--brass)}.cp-term .ok{color:var(--ok)}.cp-term .k{color:var(--phosphor)}.cp-term .d{color:var(--ink-dim)}
+@media (prefers-reduced-motion:reduce){.cp-cursor{animation:none}*{scroll-behavior:auto!important}}
+:root{--wood:#1b1610;--wood-hi:#231c14;--measure:68ch;--pad:clamp(20px,4vw,56px)}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;background:var(--bg);scrollbar-color:#4a3c2b var(--bg)}
+body{margin:0;color:var(--ink);background:var(--bg);font:400 17px/1.6 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--phosphor);color:#14110d}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--phosphor);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
+.d{font-family:"Departure Mono","Departure Fallback",monospace;font-weight:400}
+.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+code{font:400 .9em "IBM Plex Mono",monospace;color:var(--ink);background:#221b13;border:1px solid #33291e;border-radius:3px;padding:.05em .35em;font-variant-ligatures:none}
+
+/* world texture: lantern pool + wood grain (feTurbulence, ~4%) */
+.room{position:relative;isolation:isolate}
+.room::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 520px at 72% 30%,rgba(255,176,0,.10),transparent 70%),radial-gradient(700px 400px at 10% 0%,rgba(176,141,87,.08),transparent 70%)}
+.grain::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .75 0 0 0 0 .55 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E")}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(20,17,13,.86);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid #2a2219}
+.top .wrap{display:flex;align-items:center;gap:18px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:20px;letter-spacing:.02em}
+.brand img{width:28px;height:28px}
+.tag{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--ink-dim);border:1px solid #3a2f22;padding:5px 8px;border-radius:2px;white-space:nowrap}
+.nav{margin-left:auto;display:flex;gap:22px;align-items:center;font-size:14px}
+.nav a{text-decoration:none;color:var(--ink-dim);transition:color .15s ease}
+.nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font:600 15px/1 "IBM Plex Sans",sans-serif;padding:13px 18px;border-radius:4px;
+  border:1px solid var(--brass);color:var(--ink);background:#1d1812;transition:background .15s ease,border-color .15s ease,color .15s ease,transform .1s ease}
+.btn:hover{background:#2a2219;border-color:var(--phosphor);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.lit{background:var(--phosphor);border-color:var(--phosphor);color:#1a1209;box-shadow:0 0 30px -8px rgba(255,176,0,.7)}
+.btn.lit:hover{background:#ffc13a;color:#1a1209}
+.btn svg{width:16px;height:16px;flex:none}
+.btn.sm{padding:9px 13px;font-size:14px}
+.status{display:inline-flex;align-items:center;gap:9px;font:500 13px/1.35 "IBM Plex Mono",monospace;color:var(--ink-dim);border:1px dashed #4a3c2b;padding:10px 13px;border-radius:4px}
+
+/* hero */
+.hero{padding:clamp(40px,7vh,88px) 0 72px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(34px,4.3vw,60px);line-height:1.06;letter-spacing:-.01em;margin:16px 0 24px}
+.hero h1 .ln{display:block;white-space:nowrap}
+.hero .sub{max-width:56ch;color:#d9cfbf;font-size:18px;margin:0 0 28px}
+.hero .sub b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.proof{margin-top:22px;font:500 12.5px/1.6 "IBM Plex Mono",monospace;color:var(--ink-dim);letter-spacing:.02em}
+.proof b{color:var(--ink);font-weight:500}
+.rig{position:relative}
+.rig-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:0 6px 10px;font:500 12px/1.4 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+.rig-top .live{color:var(--phosphor)}
+.rig-run{display:block;gap:12px;overflow-wrap:anywhere;align-items:center;margin:12px 6px 0;font:500 12.5px/1.45 "IBM Plex Mono",monospace;color:var(--ink-dim);min-height:38px}
+.rig-run b{color:var(--ink);font-weight:500}
+.rig-run .ok{color:var(--ok)}.rig-run .bad{color:var(--trap)}
+.rig-pad{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.rig-pad .cp-keypad{gap:6px}
+.rig-pad .cp-key{font-size:17px;border-radius:5px}
+.yourmove{font:500 12.5px/1.55 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+.yourmove .cp-label{display:block;margin-bottom:6px}
+.yourmove pre{margin:8px 0 0;padding:10px 12px;background:#0c0a07;border:1px solid #2a2219;border-radius:6px;color:var(--ink);white-space:pre-wrap;word-break:break-all;font-size:11.5px;line-height:1.5;font-variant-ligatures:none}
+.yourmove .act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.yourmove button{all:unset;cursor:pointer;font:500 12px/1 "IBM Plex Mono",monospace;color:var(--ink);border:1px solid #4a3c2b;padding:8px 10px;border-radius:3px;transition:border-color .15s ease,color .15s ease}
+.yourmove button:hover{border-color:var(--phosphor);color:var(--phosphor)}
+.yourmove button:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
+
+/* load sequence (from a visible default: only runs when JS adds .armed) */
+.armed .stg{opacity:0;transform:translateY(14px)}
+.play .stg{animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+.play .cp-monitor{animation:poweron 1.1s cubic-bezier(.3,.7,.2,1) .25s forwards}
+@keyframes poweron{0%{filter:brightness(.35) saturate(.5);transform:scale(.99)}30%{filter:brightness(1.9) saturate(.6)}100%{filter:none;transform:none}}
+.settled .stg,.settled .cp-monitor{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+
+/* receipts */
+.receipts{border-top:1px solid #2a2219;border-bottom:1px solid #2a2219;background:linear-gradient(180deg,#17130e,#14110d)}
+.receipts .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rc{padding:30px 22px 28px;border-left:1px solid #2a2219}
+.rc:first-child{border-left:0;padding-left:0}
+.rc .v{font-size:clamp(28px,2.9vw,42px);line-height:1;color:var(--ink);white-space:nowrap}
+.rc .v .u{color:var(--ink-dim);font-size:.55em}
+.rc p{margin:10px 0 6px;font-size:14.5px;line-height:1.45;color:#d9cfbf;max-width:28ch}
+.rc a{font:500 11.5px/1.3 "IBM Plex Mono",monospace;color:var(--ink-dim);text-decoration:none;border-bottom:1px dotted #5a4a36;word-break:break-all}
+.rc a:hover{color:var(--phosphor)}
+
+/* sections */
+section.s{padding:clamp(72px,10vh,120px) 0}
+.s-head{max-width:760px;margin-bottom:44px}
+.s-head h2{font-size:clamp(30px,3.4vw,46px);line-height:1.08;margin:12px 0 16px;font-weight:400}
+.s-head p{margin:0;color:#d9cfbf;max-width:var(--measure)}
+
+/* the check: contact sheet of 31 transactions */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:16px 14px}
+.fr{margin:0;position:relative;background:#18130e;border:1px solid #2e251b;border-radius:6px;padding:8px 8px 9px;transition:border-color .2s ease,transform .2s ease}
+.fr:hover{border-color:var(--brass);transform:translateY(-2px)}
+.fr .img{border-radius:3px;overflow:hidden;aspect-ratio:2/1;background:var(--bg)}
+.fr .img svg{display:block;width:100%;height:100%}
+.fr .meta{display:flex;justify-content:space-between;gap:6px;margin-top:7px;font:500 11px/1.35 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+.fr .meta b{color:var(--ink);font-weight:500}
+.fr .h{font:500 11px/1.3 "IBM Plex Mono",monospace;color:var(--ink-dim);margin-top:3px;display:flex;justify-content:space-between;gap:6px}
+.fr .v{color:var(--ink-dim)}
+.fr.ok{border-top:2px solid var(--ok)}.fr.ok .v{color:var(--ok);font-size:12px}
+.fr.bad{border-color:var(--trap)}.fr.bad .v{color:var(--trap)}
+.fr.cur{border-color:var(--phosphor);box-shadow:0 0 0 1px var(--phosphor),0 0 26px -8px rgba(255,176,0,.6)}
+.fr.mark::before{content:attr(data-mark);position:absolute;top:-10px;left:10px;font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;
+  color:#1a1209;background:var(--brass);padding:4px 6px;border-radius:2px}
+.fr.ex{border-color:var(--brass)}
+.check-foot{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;margin-top:40px;align-items:start}
+.check-foot p{margin:0 0 12px;color:#d9cfbf;max-width:var(--measure)}
+.tally{font-size:clamp(28px,3vw,40px);line-height:1.1;margin:0 0 10px}
+.tally .ok{color:var(--ok)}
+
+/* demo pair */
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.shot{margin:0;min-width:0;background:#0f0c09;border:1px solid #3a2f22;border-radius:10px;overflow:hidden}
+.shot .bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #2a2219;font:500 11.5px/1 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+.shot .bar i{width:8px;height:8px;border-radius:50%;background:#3a2f22;display:inline-block}
+.shot .bar span{margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption,.cap{font:500 11.5px/1.5 "IBM Plex Mono",monospace;color:var(--ink-dim);padding:10px 12px;border-top:1px solid #2a2219}
+.pair .cp-term{display:flex;flex-direction:column}
+.pair .cp-term pre{flex:1;min-height:300px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.card{position:relative;background:linear-gradient(180deg,#1c1711,#17130e);border:1px solid #2e251b;border-radius:10px;padding:24px 24px 22px;overflow:hidden}
+.card h3{font-family:"Departure Mono","Departure Fallback",monospace;font-weight:400;font-size:22px;line-height:1.2;margin:14px 0 10px}
+.card p{margin:0 0 14px;color:#d9cfbf;font-size:15.5px}
+.card .cp-chip{position:absolute;top:20px;right:20px}
+.card .ico{width:34px;height:34px;display:block}
+.c-a{grid-column:span 4;grid-row:span 2}.c-b{grid-column:span 2}.c-c{grid-column:span 2}.c-d{grid-column:span 3}.c-e{grid-column:span 3}
+.loupe{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:8px}
+.loupe .big{position:relative;border-radius:8px;overflow:hidden;border:1px solid #3a2f22;background:var(--bg)}
+.loupe .big svg{display:block;width:100%;height:auto}
+.loupe .ring{position:absolute;border:2px solid var(--brass);border-radius:50%;box-shadow:0 0 0 999px rgba(20,17,13,.45);pointer-events:none}
+.loupe .zoom{border-radius:50%;overflow:hidden;border:2px solid var(--brass);aspect-ratio:1;background:var(--bg);box-shadow:0 0 0 6px #1a150f,0 20px 40px -20px #000}
+.loupe .zoom svg{display:block;width:100%;height:100%}
+.legend{display:flex;flex-direction:column;gap:6px;margin-top:14px;font:500 12.5px/1.4 "IBM Plex Mono",monospace;color:#d9cfbf}
+.bars{display:flex;flex-direction:column;gap:13px;margin-top:14px}
+.bar-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:end;font:500 12px/1.3 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+.bar-r .l{color:var(--ink-dim);min-width:0}
+.bar-r .t{grid-column:1/-1}
+.bar-r .t{position:relative;height:10px;background:#14110d;border:1px solid #2a2219;border-radius:2px}
+.bar-r .t i{position:absolute;inset:0 auto 0 0;background:var(--brass);border-radius:1px;transform-origin:left;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.bar-r .g{text-align:right;color:var(--ink)}
+.armed-bars .bar-r .t i{transform:scaleX(0)}
+.code{margin:6px 0 0;background:#0c0a07;border:1px solid #2a2219;border-radius:6px;padding:14px 16px;font:400 12.5px/1.6 "IBM Plex Mono",monospace;color:var(--ink);overflow-x:auto;font-variant-ligatures:none;tab-size:2}
+.code .c{color:var(--ink-dim)}.code .k{color:var(--phosphor)}.code .s{color:#e8c98e}
+
+/* honest band */
+.honest{background:linear-gradient(180deg,#201912,#1a140f);border-top:1px solid #3a2f22;border-bottom:1px solid #3a2f22;position:relative;isolation:isolate}
+.quotes{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid #3a2f22}
+.q{margin:0;padding:28px 26px 8px 0}
+.q+.q{padding-left:26px;border-left:1px solid #3a2f22}
+.q blockquote{margin:0;font-size:18px;line-height:1.5;color:var(--ink)}
+.q:first-child blockquote{font-family:"Departure Mono","Departure Fallback",monospace;font-size:22px;line-height:1.35}
+.q figcaption{margin-top:12px;font:500 11.5px/1.4 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+details{border-top:1px solid #2e251b}
+details:last-child{border-bottom:1px solid #2e251b}
+summary{list-style:none;cursor:pointer;display:block;position:relative;padding:20px 40px 20px 0;font-size:18px;color:var(--ink);transition:color .15s ease}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:16px;font:400 24px/1 "Departure Mono","Departure Fallback",monospace;color:var(--brass);transition:transform .2s ease}
+details[open] summary::after{content:"\2212"}
+summary:hover{color:var(--phosphor)}
+details p{margin:0 0 20px;color:#d9cfbf;max-width:var(--measure)}
+
+/* last call */
+.last{text-align:left;padding:clamp(80px,12vh,140px) 0}
+.last h2{font-size:clamp(44px,6vw,88px);line-height:1;margin:14px 0 22px}
+.last p{color:#d9cfbf;max-width:60ch;margin:0 0 28px}
+footer{border-top:1px solid #2a2219;padding:30px 0 46px;font:500 12px/1.7 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+footer a{color:var(--ink-dim)}footer a:hover{color:var(--ink)}
+
+@media (max-width:1080px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero .copy{display:contents}
+  .hero .lbl{order:1}.hero h1{order:2}.rig{order:3}.hero .sub{order:4}.cta{order:5}.proof{order:6}
+  .receipts .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rc:nth-child(3){border-left:0;padding-left:0}.rc:nth-child(n+3){border-top:1px solid #2a2219}
+  .pair,.check-foot,.faq{grid-template-columns:minmax(0,1fr)}
+  .bento{grid-template-columns:minmax(0,1fr)}.bento .card{grid-column:auto;grid-row:auto}
+  .quotes{grid-template-columns:minmax(0,1fr)}.q+.q{padding-left:0;border-left:0;border-top:1px solid #3a2f22}
+  .nav a.hide-m{display:none}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .hero h1{font-size:clamp(26px,8vw,40px)}
+  .tag{display:none}
+  .nav{gap:14px}
+  .rig-pad{grid-template-columns:minmax(0,1fr)}
+  .rig-pad .cp-keypad{max-width:260px}
+  .sheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .rc{padding:22px 12px 20px}.rc:nth-child(odd){padding-left:0}
+  .loupe{grid-template-columns:minmax(0,1fr)}
+  .loupe .zoom{max-width:220px}
+  .pair .cp-term pre{min-height:0}
+}
+@media (max-width:420px){.nav a:not(.keep){display:none}}
+@media (max-width:380px){.nav a.keep:not(.btn){display:none}.brand{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.armed .stg,.armed .cp-monitor{opacity:1!important;transform:none!important;animation:none!important}.armed-bars .bar-r .t i{transform:none}}
+@media print{.top{position:static}.grain::after,.room::before{display:none}.armed .stg,.armed .cp-monitor{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}body{background:#14110d;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.sheet-key{color:var(--ink-dim);margin:0 0 18px;letter-spacing:.08em}
+#check .cp-term pre{white-space:pre;word-break:normal;overflow-x:auto;tab-size:2;font-size:11.5px}
+#check .cp-term pre:focus-visible{outline:2px solid var(--phosphor)}
+
+.lbl{text-wrap:balance}
+.vs{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:3px;margin:14px 6px 0}
+.vs i{display:block;height:14px;border:1px solid #4a3c2b;border-radius:1px;background:#1a150f;transition:background .2s ease,border-color .2s ease}
+.vs i[data-s="20"]{border-color:var(--brass)}
+.vs i.ok{background:var(--ok);border-color:var(--ok)}.vs i.bad{background:var(--trap);border-color:var(--trap)}
+.vs i.at{box-shadow:0 0 0 1px var(--phosphor),0 0 10px rgba(255,176,0,.6)}
+.vs-cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:6px 6px 0;font:500 11.5px/1.4 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+#vs-count{color:var(--ink)}#vs-count.ok{color:var(--ok)}
+.onchain{margin-top:10px;border:0}
+.onchain summary{font:500 12px/1.4 "IBM Plex Mono",monospace;padding:8px 22px 8px 0;color:var(--ink-dim)}
+.onchain summary::after{top:4px;font-size:18px}
+.onchain[open] summary{color:var(--ink)}
+.onchain summary:hover,.onchain summary:focus-visible{color:var(--phosphor)}
+.zoom-f{margin:0}.zoom-f figcaption{margin-top:8px;text-align:center;font:500 11px/1.4 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+.tally{margin:0 0 6px}
+
+/* judge entry points (nav + hero line + last call) */
+.jlink{color:var(--ink);text-decoration:none;border-bottom:1px solid #5a4a36;transition:color .15s ease,border-color .15s ease}
+.jlink:hover{color:var(--phosphor);border-color:var(--phosphor)}
+.nav a.jd{color:var(--ink)}
+.nav a.jd:hover{color:var(--phosphor)}
+@media (max-width:420px){.nav a.dk{display:none}}
+@media (max-width:380px) and (min-width:341px){.nav a.keep.jd:not(.btn){display:inline}}
+
+/* ================= judge page: same lantern room, a bench for one reader ================= */
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:12px;top:12px;z-index:50;background:var(--phosphor);color:#1a1209;padding:8px 12px;border-radius:3px}
+.nav a.cur{color:var(--ink)}
+
+/* hero: the claim + the live pair */
+.jhero{padding:clamp(40px,7vh,84px) 0 64px}
+.jhero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center}
+.claim{font-size:clamp(25px,2.65vw,38px);line-height:1.24;letter-spacing:-.005em;margin:16px 0 22px;max-width:24ch;text-wrap:balance}
+.jsub{max-width:58ch;color:#d9cfbf;font-size:17.5px;margin:0 0 24px}
+.jsub b{color:var(--ink);font-weight:600}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:60ch}
+.facts li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:baseline;font-size:15px;color:#d9cfbf;padding-top:8px;border-top:1px solid #2a2219}
+.facts li>span{font:500 11px/1.3 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+.facts code{word-break:break-all}
+.facts a,.slow a,.s-head a,.crit a,.limits a,.lv-act a{color:var(--ink);text-decoration:none;border-bottom:1px solid #5a4a36;transition:color .15s ease,border-color .15s ease}
+.facts a:hover,.slow a:hover,.s-head a:hover,.crit a:hover,.limits a:hover,.lv-act a:hover{color:var(--phosphor);border-color:var(--phosphor)}
+
+.live{background:linear-gradient(180deg,#1c1711,#15110d);border:1px solid #3a2f22;border-radius:14px;padding:18px 18px 16px;box-shadow:0 30px 70px -40px #000}
+.live-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.lv-state{display:inline-flex;align-items:center;gap:8px;font:500 11.5px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);border:1px solid #3a2f22;padding:6px 9px;border-radius:3px;transition:color .2s ease,border-color .2s ease}
+.lv-state.on{color:var(--ok);border-color:#3c5a40}
+.lv-state.bad{color:var(--trap);border-color:#5a2a20}
+.lv-state.off{color:var(--brass);border-color:#4a3c2a}
+.lv-state.busy .cp-lamp{animation:lvpulse 1s ease-in-out infinite}
+@keyframes lvpulse{50%{opacity:.25}}
+.pairmon{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.mon{margin:0;min-width:0}
+.cp-monitor.sm{border-radius:14px;padding:10px 10px 8px;box-shadow:0 0 0 4px #1a150f,0 0 0 5px #3a2f22,0 24px 50px -24px rgba(0,0,0,.85),0 0 70px -20px rgba(255,176,0,.2)}
+.cp-monitor.sm .cp-screen{border-radius:8px}
+.cp-monitor.sm .cp-bezel{margin-top:8px;padding:0 2px;justify-content:flex-start}
+.cp-monitor.sm .cp-pix{height:clamp(10px,1.2vw,14px)}
+.cp-frame img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.mon figcaption{margin-top:10px;font:500 11.5px/1.5 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+.mon figcaption code{font-size:12px;word-break:break-all}
+.arrow{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--brass);font:400 18px/1 "Departure Mono","Departure Fallback",monospace}
+.arrow .k6{width:40px;min-height:40px;font-size:17px;color:var(--phosphor);border-color:var(--phosphor);box-shadow:0 3px 0 #0d0a07,0 0 18px -4px rgba(255,176,0,.6)}
+.lv-line{margin:14px 0 10px;font:500 12.5px/1.55 "IBM Plex Mono",monospace;color:var(--ink-dim);min-height:58px}
+.lv-line b{color:var(--ink);font-weight:500}.lv-line .ok{color:var(--ok)}.lv-line .bad{color:var(--trap)}
+.lv-act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font:500 12.5px/1.3 "IBM Plex Mono",monospace}
+.lv-act button{all:unset;cursor:pointer;color:var(--ink);border:1px solid #4a3c2b;padding:8px 11px;border-radius:3px;transition:border-color .15s ease,color .15s ease}
+.lv-act button:hover{border-color:var(--phosphor);color:var(--phosphor)}
+.lv-act button:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
+
+/* the path: a program listing, one step per line */
+.steps{list-style:none;margin:0;padding:0;position:relative;counter-reset:st}
+.steps::before{content:"";position:absolute;left:31px;top:28px;bottom:28px;width:1px;background:linear-gradient(180deg,var(--brass),rgba(176,141,87,.15))}
+.step{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,250px);gap:8px 26px;padding:22px 0;border-top:1px solid #2a2219}
+.step:last-child{border-bottom:1px solid #2a2219}
+.step .no{position:relative;z-index:1;display:grid;place-items:center;width:64px;height:48px;background:var(--bg);color:var(--brass);font-size:26px;border:1px solid #3a2f22;border-radius:6px;transition:color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.step:hover .no{color:var(--phosphor);border-color:var(--phosphor);box-shadow:0 0 22px -6px rgba(255,176,0,.6)}
+.step h3{font:400 21px/1.25 "Departure Mono","Departure Fallback",monospace;margin:4px 0 8px}
+.step p{margin:0 0 12px;color:#d9cfbf;max-width:var(--measure)}
+.go{display:inline-flex;align-items:center;gap:8px;max-width:100%;font:500 13px/1.35 "IBM Plex Mono",monospace;color:var(--ink);text-decoration:none;border:1px solid var(--brass);background:#1d1812;padding:9px 12px;border-radius:4px;overflow-wrap:anywhere;transition:background .15s ease,border-color .15s ease,color .15s ease,transform .1s ease}
+.go:hover{border-color:var(--phosphor);color:var(--phosphor);background:#2a2219}
+.go:active{transform:translateY(1px)}
+.go .gl{color:var(--ink-dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.go:hover .gl{color:var(--brass)}
+.shows{align-self:start;margin-top:6px;padding:12px 14px;border-left:2px solid var(--brass);background:#18130e;font-size:14.5px;line-height:1.45;color:#d9cfbf}
+.shows .cp-label{display:block;margin-bottom:6px;font-size:10.5px}
+.slow{display:flex;gap:14px;align-items:flex-start;margin-top:30px;padding:18px 20px;border:1px dashed #4a3c2b;border-radius:8px;background:#17130e;max-width:900px}
+.slow .cp-lamp{margin-top:8px}
+.slow p{margin:0;color:#d9cfbf;font-size:15.5px}
+.slow b{color:var(--ink)}
+
+/* receipts: thermal slips, perforated at the top */
+.band{background:linear-gradient(180deg,#17130e,#14110d);border-top:1px solid #2a2219;border-bottom:1px solid #2a2219}
+.slips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.col h3{font:500 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 12px}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.slip{position:relative;background:#0f0c09;border:1px solid #3a2f22;border-radius:0 0 8px 8px;padding:18px 18px 14px;
+  -webkit-mask:radial-gradient(circle 5px at 10px 0,#0000 98%,#000) -10px 0/20px 100% repeat-x;mask:radial-gradient(circle 5px at 10px 0,#0000 98%,#000) -10px 0/20px 100% repeat-x;
+  transition:border-color .2s ease,transform .2s ease}
+.slip:hover{border-color:var(--brass);transform:translateY(-2px)}
+.slip .k{font:500 11px/1.3 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+.slip .v{font-size:clamp(24px,2.3vw,32px);line-height:1.1;color:var(--ink);margin:8px 0 4px;overflow-wrap:anywhere}
+.slip .v .u{font-size:.55em;color:var(--ink-dim)}
+.slip .v.ok{color:var(--ok)}
+.slip p{margin:4px 0 10px;font-size:14px;line-height:1.45;color:#d9cfbf}
+.slip .tx{display:block;font:400 11.5px/1.45 "IBM Plex Mono",monospace;color:var(--brass);background:none;border:0;padding:0;margin:0 0 10px;word-break:break-all}
+.slip a.f{display:inline-block;font:500 11.5px/1.3 "IBM Plex Mono",monospace;color:var(--ink-dim);text-decoration:none;border-bottom:1px dotted #5a4a36;word-break:break-all;transition:color .15s ease,border-color .15s ease}
+.slip a.f:hover{color:var(--phosphor);border-color:var(--phosphor)}
+.slip a.f+a.f{margin-left:10px}
+
+/* reproduce */
+.repro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.repro .cp-term{display:flex;flex-direction:column}
+.repro .cp-term pre{flex:1;white-space:pre-wrap;word-break:break-all;font-size:12.5px}
+.repro .cp-term .c{color:var(--ink-dim)}
+.repro p.note,.ciline p{margin:0;padding:10px 16px 14px;font:500 12px/1.55 "IBM Plex Mono",monospace;color:var(--ink-dim);border-top:1px solid #2a2219}
+.copy{all:unset;cursor:pointer;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--ink);border:1px solid #4a3c2b;padding:5px 8px;border-radius:3px;transition:border-color .15s ease,color .15s ease}
+.copy:hover{border-color:var(--phosphor);color:var(--phosphor)}
+.copy:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}
+.copy.done{color:var(--ok);border-color:#3c5a40}
+.ciline{margin-top:18px;border:1px dashed #4a3c2b;border-radius:8px;background:#110e0a}
+.ciline .cp-term-head{display:flex;justify-content:space-between;gap:12px;padding:9px 16px;border-bottom:1px solid #2a2219;font:500 11px/1.3 "IBM Plex Mono",monospace;color:var(--ink-dim);letter-spacing:.06em}
+.ciline pre{margin:0;padding:12px 16px;font:400 12.5px/1.6 "IBM Plex Mono",monospace;color:var(--ink);white-space:pre-wrap;word-break:break-all;font-variant-ligatures:none}
+.ciline .c{color:var(--ink-dim)}
+
+/* limits */
+.limits{list-style:none;margin:0;padding:0;counter-reset:lim;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;border-top:1px solid #3a2f22}
+.limits li{counter-increment:lim;position:relative;padding:22px 0 20px 56px;border-bottom:1px solid #3a2f22;color:#d9cfbf;font-size:15.5px;line-height:1.55}
+.limits li:first-child{grid-column:1/-1}
+.limits li::before{content:counter(lim);position:absolute;left:0;top:18px;font:400 30px/1 "Departure Mono","Departure Fallback",monospace;color:var(--brass)}
+.limits li b{display:block;font:400 19px/1.3 "Departure Mono","Departure Fallback",monospace;color:var(--ink);margin-bottom:6px}
+.limits li .src{display:block;margin-top:8px;font:500 11px/1.4 "IBM Plex Mono",monospace;color:var(--ink-dim)}
+
+/* criteria: the 100-cell weight strip, then one row per criterion */
+.weights{display:grid;grid-template-columns:repeat(100,minmax(0,1fr));gap:2px;margin:0 0 26px;height:14px}
+.weights i{display:block;border-radius:1px;background:#2a2219}
+.weights i.w1{background:var(--phosphor)}.weights i.w2{background:#d99a1e}.weights i.w3{background:var(--brass)}.weights i.w4{background:#7c6440}
+.crit{display:grid;gap:0;border-top:1px solid #2a2219}
+.cr{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:10px 40px;padding:24px 0;border-bottom:1px solid #2a2219}
+.cr .wt{display:flex;align-items:baseline;gap:14px}
+.cr .pc{font:400 44px/1 "Departure Mono","Departure Fallback",monospace;color:var(--phosphor)}
+.cr.c2 .pc{color:#d99a1e}.cr.c3 .pc{color:var(--brass)}.cr.c4 .pc{color:#b39a72}
+.cr h3{font:400 21px/1.2 "Departure Mono","Departure Fallback",monospace;margin:0}
+.cr blockquote{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--ink-dim);font-style:italic}
+.cr ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.cr li{position:relative;padding-left:20px;color:#d9cfbf;font-size:15.5px;line-height:1.5}
+.cr li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;background:var(--brass)}
+
+/* links */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:6px;min-width:0;text-decoration:none;background:linear-gradient(180deg,#1c1711,#17130e);border:1px solid #2e251b;border-radius:10px;padding:18px 18px 16px;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.tile:hover{border-color:var(--phosphor);transform:translateY(-2px);box-shadow:0 0 30px -12px rgba(255,176,0,.5)}
+.tile .t{font:400 19px/1.2 "Departure Mono","Departure Fallback",monospace;color:var(--ink)}
+.tile .u{font:500 11.5px/1.4 "IBM Plex Mono",monospace;color:var(--ink-dim);overflow-wrap:anywhere}
+.tile p{margin:2px 0 0;font-size:14px;line-height:1.45;color:#d9cfbf}
+.tile.lit{border-color:var(--brass)}
+
+@media (max-width:1080px){
+  .jhero .wrap{grid-template-columns:minmax(0,1fr)}
+  .claim{max-width:30ch}
+  .step{grid-template-columns:64px minmax(0,1fr)}
+  .shows{grid-column:2}
+  .slips{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .slips .col:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .slips .col:last-child h3{grid-column:1/-1;margin-bottom:0}
+  .repro{grid-template-columns:minmax(0,1fr)}
+  .cr{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .claim{font-size:clamp(22px,6.4vw,30px)}
+  .facts li{grid-template-columns:minmax(0,1fr);gap:2px}
+  .pairmon{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+  .arrow .k6{width:32px;min-height:32px;font-size:14px}
+  .steps::before{left:21px}
+  .step{grid-template-columns:44px minmax(0,1fr);gap:6px 14px}
+  .step .no{width:44px;height:38px;font-size:19px}
+  .shows{grid-column:1/-1}
+  .slips,.slips .col:last-child{grid-template-columns:minmax(0,1fr)}
+  .limits{grid-template-columns:minmax(0,1fr)}
+  .limits li{padding-left:44px}
+  .weights{gap:1px}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.lv-state.busy .cp-lamp{animation:none}.slip:hover,.tile:hover{transform:none}}
+@media print{.live .lv-act,.copy{display:none}}
+.limits li,.step p,.cr li,.slip p,.slow p,.jsub{overflow-wrap:anywhere}
+.limits code,.step code,.cr code,.slip p code{word-break:break-word}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.step .no .cp-pix{height:20px;fill:currentColor}
+.slip .fl{display:flex;flex-wrap:wrap;gap:6px 14px}
+.slip a.f+a.f{margin-left:0}
+.repro .cp-term pre,.ciline pre{white-space:pre;word-break:normal;overflow-x:auto;tab-size:2}
+.repro .cp-term pre:focus-visible,.ciline pre:focus-visible{outline:2px solid var(--phosphor);outline-offset:-2px}
+.claim{font-size:clamp(24px,2.4vw,35px);max-width:none}
+.facts li>span:last-child{text-transform:none;letter-spacing:0;font:inherit;color:inherit}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand d" href="../"><img src="../assets/icon.svg" alt="" width="28" height="28">Crowdpad</a>
+    <span class="tag">FOR JUDGES · GNOME TAVERN</span>
+    <nav class="nav" aria-label="Sections">
+      <a class="hide-m" href="#path">Path</a>
+      <a class="hide-m" href="#receipts">Receipts</a>
+      <a class="hide-m" href="#reproduce">Reproduce</a>
+      <a class="hide-m" href="#criteria">Criteria</a>
+      <a class="keep" href="../">Landing</a>
+      <a class="btn sm keep" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="jhero room grain" id="top">
+  <div class="wrap">
+    <div class="jcopy">
+      <div class="cp-label">For judges · the claim</div>
+      <h1 class="d claim">A CHIP-8 computer that runs <span class="cp-hl">inside a Gno realm</span>. Every keypress is a transaction, the validators compute the next frame, and anyone can <span class="cp-hl">fork a game where it stands</span>.<span class="cp-cursor" aria-hidden="true"></span></h1>
+      <p class="jsub">Live on the Onyx testnet (<code>onyx-1</code>) since 2026-12-11. Everything here opens in a browser, with <b>no wallet, no clone, no install</b>, and every number links to the file it came from.</p>
+      <ul class="facts" aria-label="Deployed paths">
+        <li><span>realm</span><code>gno.land/r/nym-crowdpad001/crowdpad/v1</code></li>
+        <li><span>interpreter</span><code>gno.land/p/nym-crowdpad001/chip8/v0</code></li>
+        <li><span>source</span><span><a href="https://github.com/edycutjong/crowdpad/releases/tag/v1.0.0">v1.0.0</a>, the code deployed to onyx-1</span></li>
+      </ul>
+    </div>
+    <aside class="live" id="live" aria-labelledby="lv-title">
+      <div class="live-head"><span class="cp-label" id="lv-title">Ask onyx-1 from this tab</span><span class="lv-state" id="lv-state"><span class="cp-lamp idle"></span><span id="lv-word">recorded</span></span></div>
+      <div class="pairmon">
+        <figure class="mon">
+          <div class="cp-monitor sm"><div class="cp-screen"><div class="cp-frame" id="lv-s0"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 32' preserveAspectRatio='xMidYMid meet' shape-rendering='crispEdges'><rect width='64' height='32' fill='#14110D'/><path fill='none' stroke='#8C5A14' stroke-width='.24' d='M33.12 21.12h1.76v.76h-1.76zM33.12 22.12h1.76v.76h-1.76z'/><path fill='#FFB000' d='M12 0h4v1h-4zM12 1h4v1h-4zM12 2h4v1h-4zM12 3h4v1h-4zM0 4h8v1h-8zM12 4h4v1h-4zM0 5h8v1h-8zM12 5h4v1h-4zM0 6h8v1h-8zM12 6h4v1h-4zM0 7h8v1h-8zM12 7h4v1h-4zM4 12h20v1h-20zM28 12h4v1h-4zM4 13h20v1h-20zM28 13h4v1h-4zM4 14h20v1h-20zM28 14h4v1h-4zM4 15h20v1h-20zM28 15h4v1h-4zM28 16h4v1h-4zM28 17h4v1h-4zM28 18h4v1h-4zM28 19h4v1h-4zM0 20h24v1h-24zM28 20h4v1h-4zM36 20h4v1h-4zM0 21h24v1h-24zM28 21h4v1h-4zM36 21h4v1h-4zM0 22h24v1h-24zM28 22h4v1h-4zM36 22h4v1h-4zM0 23h24v1h-24zM28 23h4v1h-4zM36 23h4v1h-4zM20 24h4v1h-4zM36 24h4v1h-4zM20 25h4v1h-4zM36 25h4v1h-4zM20 26h4v1h-4zM36 26h4v1h-4zM20 27h4v1h-4zM36 27h4v1h-4zM28 28h4v1h-4zM61 28h2v1h-2zM28 29h4v1h-4zM60 29h1v1h-1zM63 29h1v1h-1zM28 30h4v1h-4zM60 30h1v1h-1zM63 30h1v1h-1zM28 31h4v1h-4zM61 31h2v1h-2z'/><path fill='#FFF1C9' d='M32 12h8v1h-8zM32 13h8v1h-8zM32 14h8v1h-8zM32 15h8v1h-8zM33 17h2v1h-2zM33 18h2v1h-2z'/></svg></div></div>
+            <div class="cp-bezel"><div class="cp-readout" id="lv-p0"><svg class="cp-pix lg" viewBox="0 0 39 5" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM8 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM13 1h1v1h-1zM12 2h1v1h-1zM11 3h1v1h-1zM11 4h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM23 1h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM23 3h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM25 0h1v1h-1zM28 0h1v1h-1zM25 1h1v1h-1zM28 1h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM28 3h1v1h-1zM28 4h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM33 0h1v1h-1zM33 1h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM30 3h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM35 0h1v1h-1zM36 0h1v1h-1zM37 0h1v1h-1zM38 0h1v1h-1zM35 1h1v1h-1zM35 2h1v1h-1zM36 2h1v1h-1zM37 2h1v1h-1zM38 2h1v1h-1zM35 3h1v1h-1zM35 4h1v1h-1z"/></svg></div></div></div>
+          <figcaption>machine 2, committed<br><code id="lv-h0">6279342f9adbd3b1</code></figcaption>
+        </figure>
+        <div class="arrow" aria-hidden="true"><span class="cp-key live k6">6</span><span class="ar">&rarr;</span></div>
+        <figure class="mon">
+          <div class="cp-monitor sm"><div class="cp-screen"><div class="cp-frame" id="lv-s1"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 32' preserveAspectRatio='xMidYMid meet' shape-rendering='crispEdges'><rect width='64' height='32' fill='#14110D'/><path fill='none' stroke='#8C5A14' stroke-width='.24' d='M33.12 17.12h1.76v.76h-1.76zM33.12 18.12h1.76v.76h-1.76z'/><path fill='#FFB000' d='M12 0h4v1h-4zM12 1h4v1h-4zM12 2h4v1h-4zM12 3h4v1h-4zM0 4h8v1h-8zM12 4h4v1h-4zM0 5h8v1h-8zM12 5h4v1h-4zM0 6h8v1h-8zM12 6h4v1h-4zM0 7h8v1h-8zM12 7h4v1h-4zM4 12h20v1h-20zM28 12h12v1h-12zM4 13h20v1h-20zM28 13h12v1h-12zM4 14h20v1h-20zM28 14h12v1h-12zM4 15h20v1h-20zM28 15h12v1h-12zM28 16h4v1h-4zM28 17h4v1h-4zM28 18h4v1h-4zM28 19h4v1h-4zM0 20h24v1h-24zM28 20h4v1h-4zM36 20h4v1h-4zM0 21h24v1h-24zM28 21h4v1h-4zM36 21h4v1h-4zM0 22h24v1h-24zM28 22h4v1h-4zM36 22h4v1h-4zM0 23h24v1h-24zM28 23h4v1h-4zM36 23h4v1h-4zM20 24h4v1h-4zM36 24h4v1h-4zM20 25h4v1h-4zM36 25h4v1h-4zM20 26h4v1h-4zM36 26h4v1h-4zM20 27h4v1h-4zM36 27h4v1h-4zM28 28h4v1h-4zM61 28h2v1h-2zM28 29h4v1h-4zM60 29h1v1h-1zM63 29h1v1h-1zM28 30h4v1h-4zM60 30h1v1h-1zM63 30h1v1h-1zM28 31h4v1h-4zM61 31h2v1h-2z'/><path fill='#FFF1C9' d='M40 12h4v1h-4zM40 13h4v1h-4zM40 14h4v1h-4zM40 15h4v1h-4zM37 17h2v1h-2zM37 18h2v1h-2zM40 20h4v1h-4zM40 21h4v1h-4zM40 22h4v1h-4zM40 23h4v1h-4z'/></svg></div></div>
+            <div class="cp-bezel"><div class="cp-readout" id="lv-p1"><svg class="cp-pix lg" viewBox="0 0 39 5" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM8 1h1v1h-1zM7 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM20 1h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM23 3h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM25 1h1v1h-1zM25 2h1v1h-1zM25 3h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM33 0h1v1h-1zM30 1h1v1h-1zM33 1h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM30 3h1v1h-1zM33 3h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM35 0h1v1h-1zM36 0h1v1h-1zM37 0h1v1h-1zM38 0h1v1h-1zM35 1h1v1h-1zM38 1h1v1h-1zM35 2h1v1h-1zM36 2h1v1h-1zM37 2h1v1h-1zM38 2h1v1h-1zM38 3h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM37 4h1v1h-1zM38 4h1v1h-1z"/></svg></div></div></div>
+          <figcaption>if you press 6, free<br><code id="lv-h1">d7b95c8941a067d3</code></figcaption>
+        </figure>
+      </div>
+      <p class="lv-line" id="lv-line" aria-live="polite">Recorded frames (gnodev run dev20, same hashes). With JavaScript on, this tab asks the Onyx RPC to compute the preview, read-only: <code>vm/qrender …:m/2?preview=6</code>.</p>
+      <div class="lv-act"><button type="button" id="lv-ask" hidden>Ask onyx-1 again</button><a href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6">Same preview in gnoweb &#8599;</a></div>
+    </aside>
+  </div>
+</section>
+
+<section class="s" id="path">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="cp-label">The 30-second path</div>
+      <h2 class="d">Six links, in order.</h2>
+      <p>Steps 1 to 5 are pages the realm renders on Onyx; step 6 runs the interpreter in your browser. Only signing <code>Fork</code> in step 3 needs a funded key.</p>
+    </div>
+    <ol class="steps"><li class="step"><span class="no" aria-hidden="true"><svg class="cp-pix lg" viewBox="0 0 4 5" aria-hidden="true"><path d="M2 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1z"/></svg></span><span class="sr">Step 1.</span><div class="body"><h3>Open the realm: the exhibit</h3><p>A monitor drawn from realm state: Maze Walker after 20 signed presses, the last move's afterglow, and the frame hash <code>6279342f</code> on the bezel in the machine's own font. <i>Validators computed this.</i></p><a class="go" href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1"><span class="gl">open</span>onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1 <span aria-hidden="true">&#8599;</span></a></div><div class="shows"><span class="cp-label">Shows</span>The computer lives in the realm; gnoweb is its screen.</div></li><li class="step"><span class="no" aria-hidden="true"><svg class="cp-pix lg" viewBox="0 0 4 5" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1z"/></svg></span><span class="sr">Step 2.</span><div class="body"><h3>Press key 6, free</h3><p>Runs 300 cycles from the exhibit in the node's VM while the page renders: no wallet, no transaction. It prints <code>d7b95c8941a067d3</code>, the hash a real <code>Press</code> of key 6 on a fork commits (<code>z_preview</code>).</p><a class="go" href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6"><span class="gl">open</span>…/crowdpad/v1:m/2?preview=6 <span aria-hidden="true">&#8599;</span></a></div><div class="shows"><span class="cp-label">Shows</span>Frames are deterministic chain computation.</div></li><li class="step"><span class="no" aria-hidden="true"><svg class="cp-pix lg" viewBox="0 0 4 5" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1z"/></svg></span><span class="sr">Step 3.</span><div class="body"><h3>Fork this position</h3><p>The <i>Fork this position</i> button opens gnoweb's call page for <code>Fork(2, "")</code> with its <code>gnokey</code> command. Signed with a funded <code>onyx-1</code> key, it copies machine 2 whole (memory, registers, screen, timers, RNG) into one the signer owns, same frame hash (<code>z_fork</code>). Deposit: at most 1.20 GNOT.</p><a class="go" href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1$help&amp;func=Fork&amp;id=2&amp;into="><span class="gl">open</span>…/crowdpad/v1$help&amp;func=Fork&amp;id=2 <span aria-hidden="true">&#8599;</span></a></div><div class="shows"><span class="cp-label">Shows</span>Any position is a save state anyone can play on.</div></li><li class="step"><span class="no" aria-hidden="true"><svg class="cp-pix lg" viewBox="0 0 4 5" aria-hidden="true"><path d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1z"/></svg></span><span class="sr">Step 4.</span><div class="body"><h3>Read the gas page</h3><p>Generated from Onyx receipts by <code>scripts/measure.py</code>: 12,218,348 gas per call plus at most 134,113 per cycle, per opcode class, with the flags to send. CI fails if page and receipts disagree.</p><a class="go" href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:gas"><span class="gl">open</span>…/crowdpad/v1:gas <span aria-hidden="true">&#8599;</span></a></div><div class="shows"><span class="cp-label">Shows</span>Cost is measured, not estimated.</div></li><li class="step"><span class="no" aria-hidden="true"><svg class="cp-pix lg" viewBox="0 0 4 5" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1z"/></svg></span><span class="sr">Step 5.</span><div class="body"><h3>Read the interpreter</h3><p>Five files (CPU, quirks, snapshot, disassembler, SVG), pure Gno with no chain imports. The same files pass <code>gno test</code> and <code>go test</code>.</p><a class="go" href="https://onyx.testnets.gno.land/p/nym-crowdpad001/chip8/v0"><span class="gl">open</span>onyx.testnets.gno.land/p/nym-crowdpad001/chip8/v0 <span aria-hidden="true">&#8599;</span></a></div><div class="shows"><span class="cp-label">Shows</span>A library first; the realm is one user.</div></li><li class="step"><span class="no" aria-hidden="true"><svg class="cp-pix lg" viewBox="0 0 4 5" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1z"/></svg></span><span class="sr">Step 6.</span><div class="body"><h3>Re-check 31 frames in your browser</h3><p><code>p/chip8</code> compiled to WebAssembly replays a recorded 31-transaction run (gnodev at Onyx's commit) and checks every frame against the realm's hash: 31 / 31, SVGs byte-identical.</p><a class="go" href="../#check"><span class="gl">open</span>crowdpad.edycu.dev/#check <span aria-hidden="true">&#8599;</span></a></div><div class="shows"><span class="cp-label">Shows</span>Same code, same frames, off the chain too.</div></li></ol>
+    <aside class="slow" aria-label="If an Onyx page is slow">
+      <span class="cp-lamp idle" aria-hidden="true"></span>
+      <p><b>If an Onyx page is slow.</b> Onyx's public RPC sometimes stalls; gnoweb usually still loads. Nothing below depends on it: every figure is a file on GitHub, and the <a href="https://github.com/edycutjong/crowdpad/actions/workflows/onyx-liveness.yml">daily onyx-1 check</a> records the last run in which all six pages answered (<a href="https://github.com/edycutjong/crowdpad/deployments">Deployments</a>).</p>
+    </aside>
+  </div>
+</section>
+
+<section class="s band" id="receipts">
+  <div class="wrap">
+    <div class="s-head">
+      <h2 class="d">The receipts.</h2>
+      <p>Read from the linked files by the generator that builds this page, which stops on any mismatch. They open on GitHub even when Onyx is slow.</p>
+    </div>
+    <div class="slips"><div class="col"><h3>On onyx-1</h3><article class="slip"><div class="k">addpkg · p/chip8/v0</div><div class="v d">block 1,786,733</div><p>gas used 49,878,272 · 2026-12-11 17:11:51 UTC</p><code class="tx" title="tx hash">vYQSdtSllW72nF8OQin7jI+Rfa6y6SakEFa2z0uy8R4=</code><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/deploy/onyx/final/addpkg-chip8.txt">addpkg-chip8.txt &#8599;</a></div></article><article class="slip"><div class="k">addpkg · r/crowdpad/v1</div><div class="v d">block 1,786,736</div><p>gas used 128,132,099 · live 44 s later (approval oracle)</p><code class="tx" title="tx hash">TC7ypbhFeccA7l2ALSog7MCuECXMdQQ9uMoniD3WS5A=</code><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/deploy/onyx/final/addpkg-crowdpad.txt">addpkg-crowdpad.txt &#8599;</a><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/deploy/onyx/final/summary.tsv">summary.tsv &#8599;</a></div></article><article class="slip"><div class="k">exhibit · 20th press</div><div class="v d">6279342f9adbd3b1</div><p>block 1,786,803 · gas 16,626,437 · <code>z_replay</code> replays the 20 presses to the same hashes</p><code class="tx" title="tx hash">odkNvHS+rL+Jk2KJPCLbzhadJtSp6ePXMeu0fE8qMMQ=</code><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/deploy/onyx/final/open-exhibit-press-20.txt">open-exhibit-press-20.txt &#8599;</a><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/deploy/onyx/final/redeploy-20261211T171147Z.log">redeploy-20261211T171147Z.log &#8599;</a></div></article><article class="slip"><div class="k">same bytes</div><div class="v d ok">15 / 15</div><p>files staged from this repo, SHA-256 recorded; the realm's 10 read back identical (<code>vm/qfile</code>)</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/deploy/onyx/final/staged-sha256.txt">staged-sha256.txt &#8599;</a><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/deploy/onyx/final/verify-bytes.txt">verify-bytes.txt &#8599;</a></div></article><article class="slip"><div class="k">a keypress, timed once</div><div class="v d">6,875<span class="u"> ms</span></div><p>to confirm on Onyx; frame on gnoweb 9,083 ms later; a fresh key to that frame 40,956 ms</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/realm/onyx/dev0/onboard.tsv">onboard.tsv &#8599;</a></div></article></div><div class="col"><h3>Cost · Onyx receipts</h3><article class="slip"><div class="k">gas per call</div><div class="v d">12,218,348</div><p>fixed, plus at most 134,113 per cycle (the costliest instruction)</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/realm/onyx/dev0/constants.txt">constants.txt &#8599;</a></div></article><article class="slip"><div class="k">Maze Walker press, 300 cycles</div><div class="v d">11,943,889–16,099,665</div><p>gas; deeper in the maze costs more</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/realm/onyx/dev0/receipts.tsv">receipts.tsv &#8599;</a></div></article><article class="slip"><div class="k">worst case, default batch</div><div class="v d">53,226,764</div><p>gas, costliest possible ROM on the shared arcade; the flags ask <code>-gas-wanted 60000000</code></p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/realm/onyx/dev0/receipts.tsv">receipts.tsv &#8599;</a></div></article><article class="slip"><div class="k">storage, a new machine</div><div class="v d">9,744<span class="u"> B</span></div><p>974,400 ugnot deposit, <code>New</code> on Maze Walker</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/realm/onyx/dev0/receipts.tsv">receipts.tsv &#8599;</a></div></article></div><div class="col"><h3>Correctness</h3><article class="slip"><div class="k">unit tests, two runners</div><div class="v d">22 × 2</div><p><code>gno test</code> + <code>go test</code> (98 opcode cases) + 15 realm filetests: 59 PASS lines</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/p5b/test-sh.log">test-sh.log &#8599;</a></div></article><article class="slip"><div class="k">third-party test ROMs</div><div class="v d ok">9 / 9</div><p>pixel-exact vs their authors' images</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/conformance/conformance.md">conformance.md &#8599;</a></div></article><article class="slip"><div class="k">differential vs c-octo</div><div class="v d ok">32 / 32</div><p>traces; 1,073,746 + 1,073,577 random instructions, 0 mismatches</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/conformance/conformance.md">conformance.md &#8599;</a></div></article><article class="slip"><div class="k">mutation check</div><div class="v d ok">35 / 35</div><p>planted bugs, all caught by the unit tests</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/conformance/mutation-unit.log">mutation-unit.log &#8599;</a></div></article><article class="slip"><div class="k">browser replay</div><div class="v d ok">31 / 31</div><p>frames re-computed in WebAssembly: hash-equal, SVG byte-identical</p><div class="fl"><a class="f" href="https://github.com/edycutjong/crowdpad/blob/main/evidence/site/replay-dev20.log">replay-dev20.log &#8599;</a></div></article></div></div>
+  </div>
+</section>
+
+<section class="s" id="reproduce">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="cp-label">Reproduce</div>
+      <h2 class="d">Run it yourself.</h2>
+      <p>The first block asks the live chain, read-only; the second rebuilds the proof from source. The CI line replays a recording, so it stands apart.</p>
+    </div>
+    <div class="repro"><div class="cp-term"><div class="cp-term-head"><span>On Onyx · read-only, no key</span><button type="button" class="copy" data-for="cmd-onyx">copy</button></div><pre id="cmd-onyx" tabindex="0"><span class="c"># key 6 from the exhibit, computed by the node (no tx)</span>
+gnokey query vm/qrender --data &quot;gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6&quot; \
+  -remote https://rpc.onyx.testnets.gno.land:443 | grep -o d7b95c8941a067d3
+<span class="c"># no gnokey? the same page through gnoweb</span>
+curl -s &#x27;https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6&#x27; | grep -o d7b95c8941a067d3
+<span class="c"># from a clone: 6 pages + vm/qrender + 15 files&#x27; SHA-256</span>
+python3 scripts/onyx-liveness.py</pre><p class="note">Both one-liners print <code>d7b95c8941a067d3</code> (checked 2026-12-13). If the RPC times out, the <code>curl</code> line goes through gnoweb instead.</p></div><div class="cp-term"><div class="cp-term-head"><span>From source · the proof, rebuilt</span><button type="button" class="copy" data-for="cmd-src">copy</button></div><pre id="cmd-src" tabindex="0">git clone https://github.com/gnolang/gno ~/gno &amp;&amp; git -C ~/gno checkout 296f29ac3
+(cd ~/gno &amp;&amp; go install ./gnovm/cmd/gno) &amp;&amp; export GNOROOT=~/gno
+git clone https://github.com/edycutjong/crowdpad &amp;&amp; cd crowdpad
+scripts/test.sh          # gno test + gno lint + realm filetests + exhibit replay check + /gas check + go test on the mirror
+scripts/conformance.sh   # the third-party oracles (needs a C compiler)
+scripts/mutate.sh        # 35 deliberate bugs against the tests</pre><p class="note">As CI does it: gno built at the Onyx commit, then the same scripts (<a href="https://github.com/edycutjong/crowdpad/blob/main/.github/workflows/ci.yml"><code>ci.yml</code></a>).</p></div></div>
+    <div class="ciline"><div class="cp-term-head"><span>CI / deterministic replay · a recording, not the chain</span><button type="button" class="copy" data-for="cmd-ci">copy</button></div><pre id="cmd-ci" tabindex="0">node scripts/sitewasm/verify.cjs     # replays recorded gnodev run dev20 in WebAssembly: 31/31
+python3 scripts/measure.py --check   # the realm&#x27;s /gas table equals its receipts
+python3 scripts/site-check.py        # this page and JUDGE.md carry the README&#x27;s claim</pre><p>These replay recorded data and check generated files on every push; they prove the code is consistent with its records, not that Onyx is up. For that, use the block above.</p></div>
+  </div>
+</section>
+
+<section class="s honest grain" id="limits">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="cp-label">Honest limits</div>
+      <h2 class="d">What it does not do.</h2>
+      <p>Verbatim from the README, all five.</p>
+    </div>
+    <ol class="limits"><li><b>A testnet, timed once.</b>Wall-clock time on Onyx was timed once: a keypress took 6,875 ms to confirm, and its frame showed on gnoweb 9,083 ms after that. The run is <a href="https://github.com/edycutjong/crowdpad/blob/main/evidence/realm/onyx/dev0/onboard.tsv"><code>evidence/realm/onyx/dev0/onboard.tsv</code></a> (a fresh key to that frame: 40,956 ms, funded by a transfer, not the hCaptcha faucet). The gas and storage figures above are Onyx receipts, but the landing page's replay and the stills marked gnodev were recorded on gnodev at the Onyx commit. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, <a href="https://github.com/edycutjong/crowdpad/tree/main/evidence/day0/"><code>evidence/day0/</code></a>), not under Crowdpad transactions. Onyx runs a new package only after an automated approval oracle has typechecked it; the final realm went live 44 s after its <code>addpkg</code> (<a href="https://github.com/edycutjong/crowdpad/blob/main/evidence/deploy/onyx/final/summary.tsv"><code>summary.tsv</code></a>).<span class="src">README · Honest limits 1</span></li><li><b>Wallets.</b>gnoweb at this commit has no wallet button, only the printed <code>gnokey</code> command. Signing from the Adena browser wallet has not been verified.<span class="src">README · Honest limits 2</span></li><li><b>CHIP-8 only.</b>SCHIP and XO-CHIP programs trap. Only the <code>vip</code> profile is confirmed by the test ROMs, and <code>octo</code> is checked against c-octo only.<span class="src">README · Honest limits 3</span></li><li><b>One key per transaction.</b>There is no input between transactions, and the game clock advances only when someone sends one.<span class="src">README · Honest limits 4</span></li><li><b>Oracle gaps.</b>See the conformance section: memory is not compared whole, and the oracles do not see stack depth beyond c-octo's own 12.<span class="src">README · Honest limits 5</span></li></ol>
+  </div>
+</section>
+
+<section class="s" id="criteria">
+  <div class="wrap">
+    <div class="s-head">
+      <h2 class="d">Where each criterion shows.</h2>
+      <p>The listing's four criteria (<a href="https://dorahacks.io/hackathon/gnome-tavern/detail">What We Look For</a>), quoted, and where each one shows.</p>
+    </div>
+    <div class="weights" aria-hidden="true"><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w1"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w2"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w3"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i><i class="w4"></i></div>
+    <div class="crit"><div class="cr c1"><div><div class="wt"><span class="pc">40</span><h3>Technical quality</h3></div><blockquote>“correct, clear code that works as described in the deployment”</blockquote></div><ul><li>Source: <a href="https://github.com/edycutjong/crowdpad/tree/main/p/chip8"><code>p/chip8</code></a> and <a href="https://github.com/edycutjong/crowdpad/tree/main/r/crowdpad"><code>r/crowdpad</code></a>, the bytes on <code>onyx-1</code>.</li><li>Checked by other people's tests: <a href="https://github.com/edycutjong/crowdpad/blob/main/evidence/conformance/conformance.md">conformance</a> (9 / 9 ROMs, 32 / 32 traces), <a href="https://github.com/edycutjong/crowdpad/blob/main/evidence/conformance/mutation-unit.log">35 planted bugs caught</a>.</li><li>Cost from receipts: the <a href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:gas"><code>:gas</code> page</a>, checked in <a href="https://github.com/edycutjong/crowdpad/actions/workflows/ci.yml">CI</a>.</li><li><a href="https://github.com/edycutjong/crowdpad/blob/main/docs/architecture.html"><code>docs/architecture.html</code></a>: every box names code.</li></ul></div><div class="cr c2"><div><div class="wt"><span class="pc">20</span><h3>User appeal</h3></div><blockquote>“something people would want to use or share, with a clear and polished experience”</blockquote></div><ul><li>The <a href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1">realm's home page</a>: exhibit monitor, share line, positions wall.</li><li>No wallet to start: <a href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6">a free preview</a>, then fork and play.</li><li>The <a href="https://crowdpad.edycu.dev/">landing page</a>: its keypad plays on from the exhibit.</li><li>The <a href="https://github.com/edycutjong/crowdpad#-see-it-in-action">README loop</a>: Onyx and the browser reach one frame.</li></ul></div><div class="cr c3"><div><div class="wt"><span class="pc">20</span><h3>Creativity</h3></div><blockquote>“an original idea, or a fresh take on what can be built on Gno.land”</blockquote></div><ul><li>A whole computer as realm state, moved one transaction at a time.</li><li>Every position forkable, same frame hash (<a href="https://github.com/edycutjong/crowdpad/blob/main/r/crowdpad/filetests/z_fork_filetest.gno"><code>z_fork</code></a>).</li><li><code>Render()</code> is the screen, with the last move's afterglow.</li><li>A free render-time move equal to the paid one (<a href="https://github.com/edycutjong/crowdpad/blob/main/r/crowdpad/filetests/z_preview_filetest.gno"><code>z_preview</code></a>).</li></ul></div><div class="cr c4"><div><div class="wt"><span class="pc">20</span><h3>Docs and demo</h3></div><blockquote>“a clear README and a demo that clearly shows what the product does”</blockquote></div><ul><li>The <a href="https://github.com/edycutjong/crowdpad#readme">README</a>: quickstart, conformance and gas tables, ROM guide.</li><li>This page as <a href="https://github.com/edycutjong/crowdpad/blob/main/JUDGE.md"><code>JUDGE.md</code></a>; the <a href="https://crowdpad.edycu.dev/deck/">pitch deck</a>.</li><li>Demo video: attached to the DoraHacks BUIDL; in the repo, <a href="https://github.com/edycutjong/crowdpad#️-demo-materials">Demo Materials</a>.</li></ul></div></div>
+  </div>
+</section>
+
+<section class="s room grain" id="links">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="cp-label">Links</div>
+      <h2 class="d">Everything, one click away.</h2>
+    </div>
+    <div class="tiles"><a class="tile lit" href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1"><span class="t">Live realm</span><span class="u">onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1</span><p>the exhibit is machine 2</p></a><a class="tile lit" href="https://github.com/edycutjong/crowdpad"><span class="t">Repository</span><span class="u">github.com/edycutjong/crowdpad</span><p>MIT · every receipt in evidence/</p></a><a class="tile" href="https://crowdpad.edycu.dev/"><span class="t">Landing page</span><span class="u">crowdpad.edycu.dev</span><p>the in-browser re-check</p></a><a class="tile" href="https://crowdpad.edycu.dev/deck/"><span class="t">Pitch deck</span><span class="u">crowdpad.edycu.dev/deck</span><p>10 slides</p></a><a class="tile" href="https://github.com/edycutjong/crowdpad#️-demo-materials"><span class="t">Demo video</span><span class="u">attached to the DoraHacks BUIDL</span><p>in the repo: Demo Materials</p></a><a class="tile" href="https://dorahacks.io/hackathon/gnome-tavern/detail"><span class="t">DoraHacks</span><span class="u">dorahacks.io · Gnome Tavern</span><p>the event</p></a><a class="tile" href="https://github.com/edycutjong/crowdpad/releases/tag/v1.0.0"><span class="t">Release v1.0.0</span><span class="u">github.com/edycutjong/crowdpad/releases</span><p>the source of crowdpad/v1</p></a><a class="tile" href="https://github.com/edycutjong/crowdpad/deployments"><span class="t">Deployments</span><span class="u">production · onyx-1</span><p>this site · the daily onyx-1 check</p></a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Crowdpad · code MIT · ROMs CC0-1.0 · Departure Mono and IBM Plex under SIL OFL 1.1 · <a href="https://github.com/edycutjong/crowdpad/blob/main/JUDGE.md">JUDGE.md</a> is this page as Markdown</span>
+    <span>Generated from build/ evidence · data a0e424b · built for <a href="https://dorahacks.io/hackathon/gnome-tavern/detail">Gnome Tavern</a></span>
+  </div>
+</footer>
+<script>window.JD={"rpc":"https://rpc.onyx.testnets.gno.land:443","query":"gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6","exhibit":"6279342f9adbd3b1","preview":"d7b95c8941a067d3","font":[[240,144,144,144,240],[32,96,32,32,112],[240,16,240,128,240],[240,16,240,16,240],[144,144,240,16,16],[240,128,240,16,240],[240,128,240,144,240],[240,16,32,64,64],[240,144,240,144,240],[240,144,240,16,240],[240,144,240,144,144],[224,144,224,144,224],[240,128,128,128,240],[224,144,144,144,224],[240,128,240,128,240],[240,128,240,128,128]]};</script>
+<script>/* Judge page: ask onyx-1 for the free key-6 preview (read-only vm/qrender over the public RPC), and copy buttons.
+   The recorded frames stay on screen until a live answer arrives; a failed or slow RPC only changes the status line. */
+(function () {
+  var D = window.JD, $ = function (s) { return document.querySelector(s); };
+  // CHIP-8 hex sprites (p/chip8 font table at 0x050) as a pixel SVG, as on the realm's bezel
+  function pix(hex, cls) {
+    var x = 0, d = '';
+    hex.toUpperCase().split('').forEach(function (ch) {
+      var g = D.font[parseInt(ch, 16)];
+      for (var r = 0; r < 5; r++) for (var c = 0; c < 4; c++) if (g[r] & (0x80 >> c)) d += 'M' + (x + c) + ' ' + r + 'h1v1h-1z';
+      x += 5;
+    });
+    return '<svg class="cp-pix ' + (cls || '') + '" viewBox="0 0 ' + (x - 1) + ' 5" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+  function hexOf(s) { var b = new TextEncoder().encode(s), o = ''; for (var i = 0; i < b.length; i++) o += (b[i] < 16 ? '0' : '') + b[i].toString(16); return o; }
+  function utf8(b64) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
+  function get(url, ms) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms);
+    return fetch(url, { signal: c.signal, cache: 'no-store' }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
+      function (e) { clearTimeout(t); throw e; });
+  }
+  function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  var st = $('#lv-state'), word = $('#lv-word'), line = $('#lv-line'), btn = $('#lv-ask');
+  function state(cls, w) { st.className = 'lv-state ' + cls; word.textContent = w; st.querySelector('.cp-lamp').className = 'cp-lamp' + (cls === 'on' ? '' : ' idle'); }
+  function setFrame(i, dataUri, hash, alt) {
+    var img = new Image(); img.alt = alt; img.src = dataUri; img.width = 640; img.height = 320;
+    var s = $('#lv-s' + i); s.innerHTML = ''; s.appendChild(img);
+    $('#lv-p' + i).innerHTML = pix(hash.slice(0, 8), 'lg');
+    $('#lv-h' + i).textContent = hash;
+  }
+  function once() {
+    var t0 = performance.now();
+    var url = D.rpc + '/abci_query?path=%22vm/qrender%22&data=0x' + hexOf(D.query);
+    return get(url, 12000).then(function (j) {
+      var rb = j && j.result && j.result.response && j.result.response.ResponseBase;
+      if (!rb) throw new Error('no result');
+      if (rb.Error) throw new Error('VM error');
+      var md = utf8(rb.Data || ''), m = md.match(/Frame `([0-9a-f]{16})` after the press, `([0-9a-f]{16})` now/);
+      if (!m) throw new Error('no preview line');
+      var a = md.match(/!\[committed frame\]\((data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+)\)/),
+          b = md.match(/!\[preview after 6\]\((data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+)\)/);
+      return { ms: Math.round(performance.now() - t0), next: m[1], now: m[2], a: a && a[1], b: b && b[1] };
+    });
+  }
+  var busy = false;
+  function ask() {
+    if (busy) return; busy = true; btn.hidden = true;
+    state('busy', 'asking');
+    var tries = 3, n = 0;
+    var height = get(D.rpc + '/status', 9000).then(function (j) { return j.result.sync_info.latest_block_height; }, function () { return null; });
+    (function attempt() {
+      n++;
+      line.innerHTML = 'Asking the Onyx RPC to render <code>…:m/2?preview=6</code> (read-only), try ' + n + ' of ' + tries + '…';
+      once().then(function (r) {
+        if (r.a) setFrame(0, r.a, r.now, 'Machine 2, the committed frame, rendered by onyx-1 just now');
+        if (r.b) setFrame(1, r.b, r.next, 'The frame after key 6, computed by onyx-1 just now');
+        var same = r.now === D.exhibit && r.next === D.preview;
+        state(same ? 'on' : 'bad', same ? 'live · onyx-1' : 'differs');
+        height.then(function (h) {
+          line.innerHTML = 'An onyx-1 node computed this preview just now (' + (r.ms / 1000).toFixed(1) + ' s, try ' + n + ')' +
+            (h ? ', at block <b>' + Number(h).toLocaleString('en-US') + '</b>' : '') + ': <b>' + r.next + '</b> from <b>' + r.now + '</b>. ' +
+            (same ? '<span class="ok">Both equal the recorded hashes.</span> Nothing was signed or sent.'
+                  : '<span class="bad">These differ from the recorded hashes ' + D.exhibit + ' / ' + D.preview + '.</span>');
+          busy = false; btn.hidden = false;
+        });
+      }).catch(function () {
+        if (n < tries) return wait(1500 * n).then(attempt);
+        state('off', 'rpc silent');
+        line.innerHTML = 'The Onyx RPC did not answer ' + tries + ' tries (its public endpoint is sometimes slow). The frames shown are the recorded ones, ' +
+          'with the same hashes; the <a href="#receipts">receipts</a> below are files on GitHub and load without Onyx.';
+        busy = false; btn.hidden = false;
+      });
+    })();
+  }
+  btn.addEventListener('click', ask);
+  if ('fetch' in window && 'TextDecoder' in window) ask();
+  // copy buttons
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.copy'); if (!b) return;
+    var pre = document.getElementById(b.dataset.for), txt = pre ? pre.innerText.split('\n').filter(function (l) { return l.trim() && l.indexOf('# ') !== 0; }).join('\n') : '';
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () {
+      b.textContent = 'copied'; b.classList.add('done'); setTimeout(function () { b.textContent = 'copy'; b.classList.remove('done'); }, 1600);
+    }, function () { b.textContent = 'select + copy'; });
+  });
+})();
+</script>
+</body>
+</html>

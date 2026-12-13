@@ -68,6 +68,32 @@ jobs:
           scripts/sitewasm/build.sh "$RUNNER_TEMP/wasm"
           SITE_ASSETS="$RUNNER_TEMP/wasm" node scripts/sitewasm/verify.cjs
 
+  site:
+    name: judge page (JUDGE.md + site/judge/ carry the README claim; live /judge/ shows it)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: JUDGE.md exists and site/judge/ shows the README tagline
+        run: python3 scripts/site-check.py
+      - name: The live judge page shows the claim (on main; site/ may be ahead of the last deploy on other branches)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          python3 - <<'PY'
+          import re, sys, time, urllib.request, html
+          claim = re.search(r"<p><em>(.+?)</em></p>", open("README.md", encoding="utf-8").read()).group(1)
+          for i in range(6):  # ~5 min: a push that adds site/ files is deployed by deploy.yml in parallel
+              try:
+                  page = urllib.request.urlopen("https://crowdpad.edycu.dev/judge/", timeout=20).read().decode()
+                  text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S))))
+                  if claim in text:
+                      print("PASS live /judge/ shows the README claim"); sys.exit(0)
+                  print("live /judge/ answered without the claim, attempt", i + 1)
+              except Exception as e:
+                  print("attempt", i + 1, type(e).__name__, e)
+              time.sleep(15 * (i + 1))
+          sys.exit("FAIL live /judge/ does not show the README claim")
+          PY
+
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest
