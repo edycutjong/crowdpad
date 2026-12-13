@@ -275,11 +275,12 @@ known = _ints(text) | _ints(constants_text)
 for src in [run / "receipts.tsv", p1d_path, ev / "p1a/gas-vm.tsv", ev / "realm/cooldown/cooldown-gas.tsv"]:
     known |= _ints(src.read_text())
 # The onyx-1 deploy receipts (raw gnokey output: block heights, gas used) are evidence too; the README quotes them.
-for src in sorted((ev / "deploy/onyx/final").glob("*.txt")):
+for src in sorted((ev / "deploy/onyx/final").glob("*.txt")) + sorted((ev / "deploy/onyx/dev0").glob("seed-*.txt")):
     known |= _ints(src.read_text())
 # The README's Upload command (Writing a ROM). No 3,584-byte ROM has been uploaded on chain, so its flags are sized
-# from a straight line through the two Onyx uploads: dev0's upload-drawwall (a 1,404-byte ROM) and the final path's
-# seed of the title card (roms/title.ch8), with the table's margins: gas x 1.3 up to the next 10 M, the fee at the
+# from a straight line through two Onyx uploads on the same path (dev0), so both points share one fixed cost: the
+# upload-drawwall receipt (a 1,404-byte ROM) and the seed of the title card (roms/title.ch8, seed-title.txt),
+# with the table's margins: gas x 1.3 up to the next 10 M, the fee at the
 # 1 ugnot / 1,000 gas floor x 1.2, the deposit x 1.5 up to the next 1 GNOT. The README must print exactly these.
 def upload_flags():
     ups = [r for r in read_tsv(ev / "realm/onyx/dev0/receipts.tsv") if r["label"] == "upload-drawwall"]
@@ -287,7 +288,7 @@ def upload_flags():
         sys.exit("evidence/realm/onyx/dev0/receipts.tsv: expected one upload-drawwall row")
     hexarg = max(ups[0]["args"].split(" "), key=len)
     big = (len(hexarg) // 2, int(ups[0]["gas_used"]), int(ups[0]["storage_delta_bytes"]))
-    t = (ev / "deploy/onyx/final/seed-title.txt").read_text()
+    t = (ev / "deploy/onyx/dev0/seed-title.txt").read_text()  # same path as upload-drawwall
     small = ((root / "roms/title.ch8").stat().st_size, int(re.search(r"GAS USED:\s+(\d+)", t).group(1)),
              int(re.search(r"STORAGE DELTA:\s+(\d+)", t).group(1)))
     at = lambda i: big[i] + (big[i] - small[i]) * (3584 - big[0]) / (big[0] - small[0])
