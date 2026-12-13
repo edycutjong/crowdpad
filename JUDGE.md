@@ -8,7 +8,7 @@ Live on the Onyx testnet (`onyx-1`) since 2026-12-11: realm `gno.land/r/nym-crow
 
 ## The 30-second path
 
-Steps 1 to 5 are pages the realm renders on Onyx through gnoweb; step 6 runs the interpreter in your browser. Reading needs no wallet; only step 3's last move, signing `Fork`, needs a funded testnet key. No key? Steps 1, 2, 4, 5 and 6 are the whole check, and the `Fork` copy is the `z_fork` filetest.
+Steps 1 and 2 are the 30 seconds; 3 to 6 are the closer look. Steps 1 to 5 are pages the realm renders on Onyx through gnoweb; step 6 runs the interpreter in your browser. Reading needs no wallet; only step 3's last move, signing `Fork`, needs a funded testnet key. No key? Steps 1, 2, 4, 5 and 6 are the whole check, and the `Fork` copy is the `z_fork` filetest.
 
 1. **[Open the realm: the exhibit](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1)**: A monitor drawn from realm state: Maze Walker after 20 signed presses, the last move's afterglow, and the frame hash `6279342f` on the bezel in the machine's own font. *Validators computed this.* *Shows:* The computer lives in the realm; gnoweb is its screen.
 2. **[Press key 6, free](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6)**: Runs 300 cycles from the exhibit in the node's VM while the page renders: no wallet, no transaction. It prints `d7b95c8941a067d3`, the hash a real `Press` of key 6 on a fork commits (`z_preview`). *Shows:* Frames are deterministic chain computation.

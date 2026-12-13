@@ -34,7 +34,7 @@
 
 ## 📸 See it in Action
 
-**Live on Onyx: https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1** (the shared arcade is machine 1, the exhibit machine 2; reading needs no wallet).
+**Live on Onyx: https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1** (the shared arcade is machine 1, the exhibit machine 2; reading needs no wallet). **Try it free:** [press key 6 on the exhibit as a preview](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6): the node's VM runs 300 cycles while the page renders, no wallet, no transaction.
 
 <p align="center">
   <img src="docs/broll.gif" alt="Left: the live Crowdpad realm on the Gno.land Onyx testnet, Maze Walker after 20 signed key presses, frame hash 6279342f9adbd3b1. Right: the landing page re-running the same 20 presses in WebAssembly, its hash changing each press. At press 20 the screens and hashes are identical: same presses, same frame." width="100%">
@@ -141,7 +141,7 @@ gnokey maketx call \
   YOURKEY
 ```
 
-The next frame is on the machine page when the transaction confirms. On gnodev, a fresh key got from nothing to a rendered first frame after its first keypress in 2.29 to 3.15 seconds in three runs ([`evidence/realm/gnodev/dev5/onboard.tsv`](evidence/realm/gnodev/dev5/onboard.tsv)). That is gnodev's block time, not Onyx's.
+The next frame is on the machine page when the transaction confirms. On onyx-1, timed once, a fresh key got from nothing to its first keypress's frame on gnoweb in 40,956 ms: 6,875 ms for the keypress to confirm and 9,083 ms more for gnoweb to show the frame; the rest was making the key, funding it and `New` ([`evidence/realm/onyx/dev0/onboard.tsv`](evidence/realm/onyx/dev0/onboard.tsv)). On gnodev the same path took 2.29 to 3.15 seconds in three runs ([`evidence/realm/gnodev/dev5/onboard.tsv`](evidence/realm/gnodev/dev5/onboard.tsv)); that is gnodev's block time, not Onyx's.
 
 > The `gnokey` command printed by gnoweb's call page asks for `-gas-wanted 1_000_000_000 -gas-fee 1000000ugnot`, and the chain charges the whole `-gas-fee` you set. As printed, every press costs 1 GNOT. The flags above are the measured ones, and the machine page prints them too. A call that reverts still pays its fee: a shared-arcade key pressed before your cooldown is over (the page cannot know who is reading it), a key on a machine you do not own, or `Fork` of a machine whose ROM is unreviewed or hidden.
 
