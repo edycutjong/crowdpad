@@ -1,0 +1,55 @@
+name: deploy
+
+# Publishes site/ (landing, deck, judge page) to Vercel production at https://crowdpad.edycu.dev.
+# The job runs in the `production` environment, so every deploy is listed under the repo's Deployments.
+# Headers come from .github/vercel.json. After the deploy, scripts/site-check.py fetches every file of
+# site/ from the live domain and fails unless each is byte-identical, and the head tags name the domain.
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/vercel.json", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  production:
+    name: site/ → Vercel production
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://crowdpad.edycu.dev
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Offline checks (judge page and JUDGE.md carry the README claim)
+        run: python3 scripts/site-check.py
+      - name: Stage site/ as Vercel's output directory
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/deploy"
+          mkdir -p "$out/public"
+          cp -R site/. "$out/public/"
+          cp .github/vercel.json "$out/vercel.json"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+      - name: Deploy to production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        working-directory: ${{ env.OUT }}
+        run: npx --yes vercel@53.2.0 deploy --prod --yes --token "$VERCEL_TOKEN" | tail -1
+      - name: Live == site/ byte for byte, head tags name crowdpad.edycu.dev
+        run: |
+          for i in 1 2 3 4 5; do
+            python3 scripts/site-check.py https://crowdpad.edycu.dev && exit 0
+            echo "::notice::attempt $i: the edge may still serve the previous build; retrying in $((i * 10)) s"
+            sleep $((i * 10))
+          done
+          exit 1

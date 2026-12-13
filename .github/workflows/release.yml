@@ -1,0 +1,94 @@
+name: release
+
+# Automatic semantic versioning. release-please reads Conventional Commit
+# messages on main (feat: → minor, fix: → patch, feat!/BREAKING CHANGE → major)
+# and keeps one open "chore(main): release X.Y.Z" pull request with the
+# CHANGELOG. Merging that PR tags vX.Y.Z and publishes a GitHub Release; the
+# sources job then attaches the deployable .gno files and their SHA-256 sums.
+#
+# The on-chain path does NOT follow these versions: the realm deployed to onyx-1
+# is gno.land/r/nym-crowdpad001/crowdpad/v1 (source = v1.0.0). A new realm path
+# is published only by a redeploy, recorded under evidence/deploy/.
+#
+# workflow_dispatch attaches the sources to an existing tag (e.g. to backfill v1.0.0).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: existing tag to attach the .gno sources to (e.g. v1.0.0)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please (semver from Conventional Commits)
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  sources:
+    name: deployable .gno sources + SHA-256 for the tag
+    needs: [release-please]
+    if: >-
+      always() &&
+      ((github.event_name == 'push' && needs.release-please.outputs.release_created == 'true') ||
+       github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release-please.outputs.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - name: package p/chip8 + r/crowdpad (the files addpkg sends, tests excluded)
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" >/dev/null
+          name="crowdpad-${TAG}-gno"
+          mkdir -p "dist/$name"
+          files=()
+          for f in p/chip8/*.gno r/crowdpad/*.gno; do
+            case "$f" in *_test.gno) continue ;; esac
+            files+=("$f"); mkdir -p "dist/$name/$(dirname "$f")"; cp "$f" "dist/$name/$f"
+          done
+          cp LICENSE "dist/$name/"
+          (cd "dist/$name" && sha256sum "${files[@]}" > ../SHA256SUMS)
+          (cd dist && tar -czf "$name.tar.gz" "$name" && sha256sum "$name.tar.gz" >> SHA256SUMS)
+          echo "ASSET=dist/$name.tar.gz" >> "$GITHUB_ENV"
+          # How these files compare with the onyx-1 deploy record (informational: a later tag may change sources
+          # without a redeploy; the record lists what onyx-1 actually runs).
+          rec=evidence/deploy/onyx/final/staged-sha256.txt
+          if [ -f "$rec" ]; then
+            awk '/^# source/{s=1;next} /^#/{s=0} s && NF==2' "$rec" > dist/deployed.sha256
+            if (cd "dist/$name" && sha256sum -c --quiet ../deployed.sha256) && [ "$(wc -l < dist/deployed.sha256)" -eq "${#files[@]}" ]; then
+              echo "same bytes as the onyx-1 deploy record ($(wc -l < dist/deployed.sha256) files)" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "differs from the onyx-1 deploy record: onyx-1 runs the v1.0.0 sources" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+      - name: upload to the GitHub Release
+        run: gh release upload "$TAG" "$ASSET" dist/SHA256SUMS --clobber

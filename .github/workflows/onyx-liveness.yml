@@ -1,0 +1,66 @@
+name: onyx-liveness
+
+# Read-only check that the realm is live on Onyx (onyx-1). It fetches the six gnoweb pages a judge opens
+# (home, the exhibit, the free key-6 preview, the Fork call page, :gas, p/chip8) and asks the public RPC
+# for the preview (vm/qrender) and the 15 deployed files (vm/qfile, SHA-256 against the deploy record).
+# No key, no transaction.
+#
+# The public RPC sometimes stalls. A timeout, a 5xx or a 429 is INCONCLUSIVE: a warning, never a red run.
+# Only a definite answer fails it: a 404, a VM error, a different frame hash or different bytes.
+# The `onyx-1` environment (Deployments) is recorded only when all six pages answered with the expected
+# content and nothing failed.
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onyx-liveness
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: probe onyx-1 (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      overall: ${{ steps.p.outputs.overall }}
+      pages_live: ${{ steps.p.outputs.pages_live }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        name: six gnoweb pages, vm/qrender, vm/qfile
+        run: |
+          set +e
+          python3 scripts/onyx-liveness.py --tries 5 --timeout 25 --backoff 4 \
+            --json "$RUNNER_TEMP/onyx.json" --summary "$GITHUB_STEP_SUMMARY"
+          code=$?
+          set -e
+          python3 - "$RUNNER_TEMP/onyx.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          print("overall=" + d["overall"])
+          print("pages_live=" + ("true" if d["pages_live"] else "false"))
+          PY
+          case $code in
+            0) echo "onyx-1 live: every check answered as recorded" ;;
+            2) echo "::warning title=onyx-1 inconclusive::the Onyx RPC or gnoweb did not answer every check (timeouts or 5xx); nothing answered wrong" ;;
+            *) echo "::error title=onyx-1 check failed::a definite wrong answer (404, VM error, different frame or bytes); see the summary"; exit 1 ;;
+          esac
+
+  record:
+    name: record onyx-1
+    needs: [probe]
+    if: needs.probe.outputs.pages_live == 'true' && needs.probe.outputs.overall != 'FAIL'
+    runs-on: ubuntu-latest
+    environment:
+      name: onyx-1
+      url: https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1
+    steps:
+      - run: echo "onyx-1 ${{ needs.probe.outputs.overall }}; all six judge pages answered with the expected content."
