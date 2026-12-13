@@ -124,15 +124,22 @@ def abci(path, data, timeout):
         j = json.loads(body)
     except ValueError:
         raise Infra("RPC answered non-JSON")
-    if "error" in j and j["error"]:
+    if isinstance(j, dict) and j.get("error"):
         raise Infra("RPC error: %s" % str(j["error"])[:120])
-    rb = j["result"]["response"]["ResponseBase"]
+    try:  # a reply of another shape (a proxy page, an API change) is no answer, not a crash
+        rb = j["result"]["response"]["ResponseBase"]
+        assert isinstance(rb, dict)
+    except (KeyError, TypeError, AssertionError):
+        raise Infra("RPC answered JSON without result.response.ResponseBase")
     if rb.get("Error"):
         msg = json.dumps(rb["Error"])[:160]
         if re.search(r"deadline|timeout|context canceled", msg, re.I):
             raise Infra("VM: " + msg)
         raise Definite("VM error: " + msg)
-    return base64.b64decode(rb.get("Data") or "")
+    try:
+        return base64.b64decode(rb.get("Data") or "", validate=True)
+    except (ValueError, TypeError):
+        raise Infra("RPC answered Data that is not base64")
 
 
 def repo_matches_staged():
@@ -251,9 +258,9 @@ def main():
         s, body = get(RPC + "/status", a.timeout)
         try:
             j = json.loads(body)["result"]
-        except (ValueError, KeyError):
-            raise Infra("RPC /status answered without a result")
-        net, h = j["node_info"]["network"], j["sync_info"]["latest_block_height"]
+            net, h = j["node_info"]["network"], j["sync_info"]["latest_block_height"]
+        except (ValueError, KeyError, TypeError):
+            raise Infra("RPC /status answered without result.node_info.network and result.sync_info")
         if net != CHAIN:
             raise Definite("chain id %s, expected %s" % (net, CHAIN))
         return "chain id %s, latest block %s" % (net, h)
