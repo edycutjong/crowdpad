@@ -14,7 +14,13 @@
   [![Landing](https://img.shields.io/badge/Landing-re--check_31_frames-2A2219?style=for-the-badge)](https://crowdpad.edycu.dev/)
   [![Pitch deck](https://img.shields.io/badge/Pitch_deck-10_slides-2A2219?style=for-the-badge)](https://crowdpad.edycu.dev/deck/)
   [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/Csm7l1mp1Wk)
-  [![Built for Gnome Tavern](https://img.shields.io/badge/DoraHacks-Gnome_Tavern-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/gnome-tavern/detail)
+
+  <br/>
+
+  [![Gnome Tavern Hackathon](https://img.shields.io/badge/🍺_Gnome_Tavern-Hackathon-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/gnome-tavern/detail)
+  [![DoraHacks BUIDL](https://img.shields.io/badge/🏗️_DoraHacks-BUIDL-ff7a00?style=for-the-badge)](https://dorahacks.io/build/54355)
+  [![dev.to write-up](https://img.shields.io/badge/dev.to-Write--up-0a0a0a?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/the-validators-compute-every-frame-fitting-a-chip-8-computer-inside-a-gno-realm-l29)
+  [![Post on X](https://img.shields.io/badge/X-Launch_post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2132230616733413447)
 
   <br/>
 
