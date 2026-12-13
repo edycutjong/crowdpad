@@ -17,7 +17,7 @@ Steps 1 to 5 are pages the realm renders on Onyx through gnoweb; step 6 runs the
 5. **[Read the interpreter](https://onyx.testnets.gno.land/p/nym-crowdpad001/chip8/v0)**: Five files (CPU, quirks, snapshot, disassembler, SVG), pure Gno with no chain imports. The same files pass `gno test` and `go test`. *Shows:* A library first; the realm is one user.
 6. **[Re-check 31 frames in your browser](https://crowdpad.edycu.dev/#check)**: `p/chip8` compiled to WebAssembly replays a recorded 31-transaction run (gnodev at Onyx's commit) and checks every frame against the realm's hash: 31 / 31, SVGs byte-identical. *Shows:* Same code, same frames, off the chain too.
 
-> **If an Onyx page is slow.** Onyx's public RPC sometimes stalls; gnoweb usually still loads. Nothing below depends on it: every figure is a file on GitHub, and the daily [onyx-1 check](https://github.com/edycutjong/crowdpad/actions/workflows/onyx-liveness.yml) records the last run in which all six pages answered ([Deployments](https://github.com/edycutjong/crowdpad/deployments)).
+> **If an Onyx page is slow.** Onyx is a public testnet: its RPC sometimes stalls, and gnoweb then times out or answers “Invalid path” for a while. Reload a minute later. Nothing below depends on it: every figure is a file on GitHub, and a [daily read-only check](https://github.com/edycutjong/crowdpad/actions/workflows/onyx-liveness.yml) logs which of the six pages answered, with the frame hashes it read.
 
 ## Receipts
 
@@ -147,4 +147,4 @@ The four criteria and weights of the Gnome Tavern listing ([What We Look For](ht
 - **[Demo video](https://github.com/edycutjong/crowdpad#️-demo-materials)** (attached to the DoraHacks BUIDL): in the repo: Demo Materials
 - **[DoraHacks](https://dorahacks.io/hackathon/gnome-tavern/detail)** (dorahacks.io · Gnome Tavern): the event
 - **[Release v1.0.0](https://github.com/edycutjong/crowdpad/releases/tag/v1.0.0)** (github.com/edycutjong/crowdpad/releases): the source of crowdpad/v1
-- **[Deployments](https://github.com/edycutjong/crowdpad/deployments)** (production · onyx-1): this site · the daily onyx-1 check
+- **[onyx-1 check](https://github.com/edycutjong/crowdpad/actions/workflows/onyx-liveness.yml)** (GitHub Actions · daily): six pages, the preview, 15 files' SHA-256
