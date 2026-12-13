@@ -112,6 +112,13 @@ func main(cur realm) {
 		w := crowdpad.New(cross(cur), pick)
 		crowdpad.Press(cross(cur), w, 5, 300)
 	}
+	// The wall shows the 4 most recently touched machines of reviewed ROMs; without a fourth one here its last slot
+	// would be a board machine running the finishing ROM, which draws nothing. gina owns it (the admin is at its
+	// 4-machine cap: the exhibit and the three above).
+	testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("gina")))
+	w4 := crowdpad.New(cross(cur), pick)
+	crowdpad.Press(cross(cur), w4, 5, 300)
+	testing.SetRealm(testing.NewUserRealm(admin))
 	route := ""
 	switch which {
 	case "home":

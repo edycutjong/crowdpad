@@ -2,12 +2,12 @@
 # Render budget (spec A22), heavy content (dense frames; --stress: checkerboard frames), deterministic: gas of Render(route) inside `gno test`
 # = gas of (setup + Render) minus gas of (setup only), from evidence/render/budget_template.gno.txt.
 # Setup: 42 ROMs (21 listed incl. eight 3,584-byte ROMs, 21 unreviewed), a shared arcade, exhibit and wall of
-# dense-frame machines one key in, a full 10-entry score board, and a machine of the costliest ROM measured on Onyx
+# dense-frame machines one key in (all four wall slots), a full 10-entry score board, and a machine of the costliest ROM measured on Onyx
 # (700 x D01F, unreviewed: anyone can make one) whose free 4-key preview is route machine-preview-draw4.
 # --stress: the same, but the shared arcade, exhibit and wall run a checkerboard ROM (the most SVG runs a frame can have,
 # and every pixel changes per key, so the afterglow is maximal too). Its gate is the node's own query budget,
 # DefaultQueryMaxGas 3,000 M (gno.land/pkg/sdk/vm/keeper.go at the Onyx commit; a node may set its own), because the
-# 1,000 M design gate does not hold there: the home page measured 1,993 M on 2026-12-13. Only the admin can make such a
+# 1,000 M design gate does not hold there: the home page measured 2,367 M on 2026-12-13. Only the admin can make such a
 # page: the exhibit and the shared arcade are set by the admin, and the wall shows machines of reviewed ROMs only. Gates: home <= 400 KB, render gas <= 1,000 M (a third of QueryMaxGas 3 B; it was 300 M until the shared arcade, score board and wall
 # made the home page the heaviest query, which still leaves a 3x margin under the node's limit).
 #   scripts/render-budget.sh          -> evidence/render/render-budget.tsv; exit 1 if any route fails a gate
