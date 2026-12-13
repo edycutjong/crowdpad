@@ -1,0 +1,15 @@
+CAUGHT   mustOwn: only the owner presses, runs, resets or forks into a machine
+CAUGHT   canonID: 07 and 7 are not one machine
+CAUGHT   mustAdmin: admin-only entrypoints
+CAUGHT   shared arcade cooldown, off by one
+CAUGHT   the finish convention reads v0 = 1
+CAUGHT   the exhibit must be a machine the admin owns
+CAUGHT   the shared arcade runs reviewed ROMs only
+CAUGHT   Hide: only the admin reviews or hides
+CAUGHT   uploads by anyone else start unreviewed
+CAUGHT   upload cap, off by one
+CAUGHT   the same bytes register once
+CAUGHT   unreviewed ROMs run only for their uploader and the admin
+CAUGHT   the machine cap is 4 per address
+CAUGHT   a hidden ROM cannot have its machines forked
+realm mutants caught: 14/14

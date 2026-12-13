@@ -38,6 +38,8 @@ jobs:
         run: scripts/render-budget.sh --stress
       - name: Mutation check
         run: scripts/mutate.sh
+      - name: Mutation check, realm guards (each loosened guard must fail a filetest)
+        run: scripts/mutate.sh realm
 
   conformance:
     name: conformance (third-party oracles, ROMs, golden filetests)

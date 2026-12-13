@@ -5,10 +5,51 @@
 #   scripts/mutate.sh conformance  -> the third-party oracles only
 #                                     (conformance/, go test -short: oracle 1,
 #                                     oracle 2 named ROMs + 100 random programs)
+#   scripts/mutate.sh realm        -> r/crowdpad's guards against its own filetests
+#                                     (gno test on a copy of p/ and r/ in a temp workspace)
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 target="${1:-unit}"
 caught=0; total=0
+
+if [ "$target" = realm ]; then
+  # Each mutant removes or loosens one guard of the realm; at least one z_*_filetest must fail.
+  realm_mutants=(  # file @ from @ to @ label ("@" because the guards contain "|")
+    'crowdpad.gno@	if b.Owner != who {@	if false {@mustOwn: only the owner presses, runs, resets or forks into a machine'
+    "crowdpad.gno@	if len(id) == 0 || len(id) > 12 || id[0] == '0' {@	if len(id) == 0 || len(id) > 12 {@canonID: 07 and 7 are not one machine"
+    'shared.gno@	if who != admin {@	if false {@mustAdmin: admin-only entrypoints'
+    'shared.gno@left > 0 {@left > 1 {@shared arcade cooldown, off by one'
+    'shared.gno@m.V[0] != 1@m.V[0] != 0@the finish convention reads v0 = 1'
+    'shared.gno@	if b.Owner != admin {@	if false {@the exhibit must be a machine the admin owns'
+    'shared.gno@	if r.Hidden || !r.Reviewed {@	if false {@the shared arcade runs reviewed ROMs only'
+    'registry.gno@	if caller(cur) != admin {@	if false {@Hide: only the admin reviews or hides'
+    'registry.gno@		Reviewed: who == admin,@		Reviewed: true,@uploads by anyone else start unreviewed'
+    'registry.gno@	if n >= MaxUploadsPerAddress {@	if n > MaxUploadsPerAddress {@upload cap, off by one'
+    'registry.gno@	if prev := RomByHash(h); prev != "" {@	if prev := RomByHash(h); false && prev != "" {@the same bytes register once'
+    'machines.gno@	if !r.Reviewed && who != r.Uploader && who != admin {@	if false {@unreviewed ROMs run only for their uploader and the admin'
+    'params.gno@MaxMachinesPerAddress = 4 @MaxMachinesPerAddress = 5 @the machine cap is 4 per address'
+    'machines.gno@		panic("crowdpad: ROM " + r.ID + " is hidden by the admin; its machines cannot be forked")@		_ = 0@a hidden ROM cannot have its machines forked'
+  )
+  tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+  for spec in "${realm_mutants[@]}"; do
+    IFS='@' read -r file from to label <<<"$spec"
+    rm -rf "$tmp/ws"; mkdir -p "$tmp/ws/r" "$tmp/ws/p"
+    cp "$root/gnowork.toml" "$tmp/ws/"; cp -R "$root/p/chip8" "$tmp/ws/p/"; cp -R "$root/r/crowdpad" "$tmp/ws/r/"
+    from_lit="$from"; to_lit="$to"
+    total=$((total+1))
+    f="$tmp/ws/r/crowdpad/$file"
+    if [ "$(grep -cF -- "$from_lit" "$f")" != 1 ]; then echo "MISSING  $label (pattern not found once)"; continue; fi
+    FROM="$from_lit" TO="$to_lit" perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$f"
+    if (cd "$tmp/ws" && gno test ./r/crowdpad >/dev/null 2>&1); then
+      echo "SURVIVED $label"
+    else
+      echo "CAUGHT   $label"; caught=$((caught+1))
+    fi
+  done
+  echo "realm mutants caught: $caught/$total"
+  [ "$caught" -eq "$total" ]
+  exit
+fi
 mutants=(
   "chip8.go|m.V[0xF] = boolByte(vx >= vy)|m.V[0xF] = boolByte(vx > vy)|8XY5 borrow off by one"
   "chip8.go|m.V[0xF] = uint8(sum >> 8)|m.V[0xF] = uint8(sum >> 9)|8XY4 carry lost"
