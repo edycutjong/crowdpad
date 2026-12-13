@@ -1,0 +1,18 @@
+{
+ "url": "https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1",
+ "captured_utc": "2026-12-13T07:47:22Z",
+ "viewport": [
+  1280,
+  800
+ ],
+ "dpr": 2,
+ "theme": "dark",
+ "how": "read-only page load in headless Chromium (Playwright), gnoweb's own dark theme; no key, no transaction",
+ "monitor_css_px": [
+  40,
+  221.5,
+  772,
+  464
+ ],
+ "paragraph_text": "Validators computed this. No server of ours, no off-chain emulator. Render() only draws the frame from state; this page is gnoweb showing it, with no backend of ours. This is the exhibit, machine 2 running \u201cMaze Walker\u201d, 20 moves in, last tx at height 1786803, frame 6279342f9adb."
+}
