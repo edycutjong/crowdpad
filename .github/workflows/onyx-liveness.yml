@@ -28,7 +28,7 @@ jobs:
   probe:
     name: probe onyx-1 (read-only)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     outputs:
       overall: ${{ steps.p.outputs.overall }}
       pages_live: ${{ steps.p.outputs.pages_live }}
@@ -38,7 +38,7 @@ jobs:
         name: six gnoweb pages, vm/qrender, vm/qfile
         run: |
           set +e
-          python3 scripts/onyx-liveness.py --tries 5 --timeout 25 --backoff 4 \
+          python3 scripts/onyx-liveness.py --tries 4 --timeout 45 --backoff 5 \
             --json "$RUNNER_TEMP/onyx.json" --summary "$GITHUB_STEP_SUMMARY"
           code=$?
           set -e
