@@ -4,6 +4,8 @@
 // boot = Load(rom, Profile(p), 0) + Run(DefaultCycles); press = Prev := FB; Press(key, cycles).
 // Like the realm, a press on a HALTED or TRAPPED machine is refused and changes nothing (the realm's Press panics,
 // so the transaction reverts): the result carries refused: true and the unchanged frame and afterglow.
+// One difference: a snapshot holds the machine, not the realm's Prev, so restore() returns the frame with no afterglow
+// (prev = FB). The landing shows the exhibit's recorded SVG after a rewind, and the next press sets Prev as the realm does.
 package main
 
 import (
