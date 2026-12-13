@@ -1,6 +1,6 @@
 // PKGPATH: gno.land/r/nym-crowdpad001/crowdpad/v1/filetests/z_budgettmp
 
-// Render budget (A22), worst-case content. Generated variant of
+// Render budget (A22), heavy content (dense frames, or checkerboard ones with --stress). Generated variant of
 // evidence/render/budget_template.gno.txt by scripts/render-budget.sh: the same setup
 // every time, then Render of ONE route (which = "..."). The route's cost is
 // the gas of the variant minus the gas of the "none" variant (setup only).

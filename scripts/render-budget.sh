@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render budget (spec A22), worst-case content, deterministic: gas of Render(route) inside `gno test`
+# Render budget (spec A22), heavy content (dense frames; --stress: checkerboard frames), deterministic: gas of Render(route) inside `gno test`
 # = gas of (setup + Render) minus gas of (setup only), from evidence/render/budget_template.gno.txt.
 # Setup: 41 ROMs (21 listed incl. eight 3,584-byte ROMs, 20 unreviewed), a shared arcade, exhibit and wall of
 # dense-frame machines one key in, a full 10-entry score board.
