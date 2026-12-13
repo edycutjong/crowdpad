@@ -133,6 +133,7 @@ def main():
     ap.add_argument("--backoff", type=float, default=3)
     ap.add_argument("--summary")
     ap.add_argument("--json")
+    ap.add_argument("--second-pass", action="store_true", help="re-probe pages that did not answer, after the RPC checks")
     a = ap.parse_args()
     rows = []
     rpc_down = [False]
@@ -142,7 +143,7 @@ def main():
         print("%-13s %-44s %s%s" % (verdict, name[:44], detail, "" if ms is None else "  (%d ms, try %d)" % (ms, tries)), flush=True)
 
     # 1. gnoweb pages
-    for name, path, ident, need in PAGES:
+    def page(name, path, ident, need):
         url = WEB + path
         t0 = time.time()
         try:
@@ -160,6 +161,9 @@ def main():
             add(name, url, FAIL, str(e))
         except Infra as e:
             add(name, url, INFRA, str(e))
+
+    for spec in PAGES:
+        page(*spec)
 
     def rpc_check(name, url, fn):
         if rpc_down[0]:
@@ -214,6 +218,17 @@ def main():
                 return "sha256 %s = staged (%d bytes)" % (got[:16], len(body))
             rpc_check("vm/qfile " + path.split("/")[-1] + (" (p/chip8)" if path.startswith(P) else " (realm)"), path, qfile)
 
+    # 4. a second pass over the pages that timed out: gnoweb under load often answers a few minutes later.
+    # A page counts once: the second answer replaces the first in the table.
+    again = [i for i in range(len(PAGES)) if rows[i]["verdict"] == INFRA]
+    if again and a.second_pass:
+        print("-- second pass over %d page(s) that did not answer" % len(again), flush=True)
+        for i in again:
+            n0 = len(rows)
+            page(*PAGES[i])
+            r = rows.pop(n0)
+            r["detail"] += " (second pass)"
+            rows[i] = r
     pages_live = all(r["verdict"] == LIVE for r in rows[:len(PAGES)])
     fails = [r for r in rows if r["verdict"] == FAIL]
     infra = [r for r in rows if r["verdict"] == INFRA]
