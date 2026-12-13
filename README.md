@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/icon.svg" alt="Crowdpad icon" width="144">
+  <img src="docs/assets/icon-animated.svg" alt="Crowdpad icon" width="144">
   <h1>Crowdpad 🕹️</h1>
   <p>Many "on-chain games" keep a few numbers on the chain and leave the computing to a browser or a server: you can't tell whether the chain ran the game, or pick up someone's exact position and play on from it.</p>
   <p><em>A CHIP-8 computer that runs inside a Gno realm. Every keypress is a transaction, the validators compute the next frame, and anyone can fork a game where it stands.</em></p>
