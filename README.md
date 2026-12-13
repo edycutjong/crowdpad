@@ -367,7 +367,7 @@ docs/           architecture diagram (html + png) and assets
 - **Live realm:** https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1 (the exhibit is machine 2; `:m/2?preview=6` previews key 6 free).
 - **Landing page:** https://crowdpad.edycu.dev (re-checks 31 recorded frames in your browser) · **pitch deck:** https://crowdpad.edycu.dev/deck/
 - **Demo video:** https://youtu.be/Csm7l1mp1Wk (2:54): filmed on a local gnodev chain built from the Onyx commit, before the Onyx deploy, and labelled LOCAL REHEARSAL on every scene; an onyx-1 cut replaces it if the testnet allows a clean take. In this repo, the loop under [See it in Action](#-see-it-in-action) shows the Onyx exhibit and the browser replay reaching the same frame hash.
-- **Hackathon & launch:** built for the [Gnome Tavern hackathon on DoraHacks](https://dorahacks.io/hackathon/gnome-tavern/detail) · BUIDL page: https://dorahacks.io/build/54355 · launch post on X: https://x.com/edycutjong/status/2132230616733413447
+- **Hackathon & launch:** built for the [Gnome Tavern hackathon on DoraHacks](https://dorahacks.io/hackathon/gnome-tavern/detail) · BUIDL page: https://dorahacks.io/build/54355 · launch post on X: https://x.com/edycutjong/status/2132230616733413447 · write-up on dev.to: https://dev.to/edycutjong/the-validators-compute-every-frame-fitting-a-chip-8-computer-inside-a-gno-realm-l29
 - **Releases:** [GitHub Releases](https://github.com/edycutjong/crowdpad/releases); versions follow Conventional Commits ([`release-please`](.github/workflows/release.yml)), and `v1.0.0` is the source deployed as `crowdpad/v1`.
 
 ## 📄 License
