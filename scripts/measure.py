@@ -308,7 +308,8 @@ for v, src in QUOTED.items():
 def stale_literals(path):
     bad = []
     for i, line in enumerate(path.read_text().splitlines(), 1):
-        nums = [m.group(1) for m in re.finditer(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d{6,})(?![\w,])", line)]
+        line = re.sub(r"https?://\S+", " ", line)  # ids inside links (an X status id) are not figures
+        nums =[m.group(1) for m in re.finditer(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d{6,})(?![\w,])", line)]
         flags = [m.group(1) for m in re.finditer(r"-(?:gas-wanted|gas-fee|max-deposit) (\d+)(?![\d_])", line)]
         for f in [n for n in nums if int(n.replace(",", "")) >= 100000] + flags:
             v = int(f.replace(",", ""))
