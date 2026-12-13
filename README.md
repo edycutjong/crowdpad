@@ -251,15 +251,15 @@ Measured by sending real transactions to Onyx (`onyx-1`), on the rehearsal chann
 | Transaction | Gas | Storage written |
 |---|--:|--:|
 | `Press` / `Run`, title card, 300 cycles | 11,743,201 to 14,162,097 | |
-| `Press`, Maze Walker, 300 cycles | 11,943,889 to 16,099,665 (further into the maze costs more) | |
+| `Press`, Maze Walker, 300 cycles | 11,943,889 to 16,099,665 (it varies from move to move) | |
 | `Press` on the shared arcade, Maze Walker (second run) | 17,601,454 | 2,049 B |
 | The finishing `Press` (writes the score) | 15,536,319 | 2,490 B |
 | `New` (Maze Walker) | 16,748,318 | 9,744 B |
 | `New` (title card) | 14,060,742 | 8,403 B |
 | `Fork`, a new address's first machine | 12,768,107 | 11,359 B |
-| `Press` of the **costliest possible ROM** at the default batch, shared arcade | 53,226,764 | |
+| `Press` of the **costliest ROM we measured** at the default batch, shared arcade | 53,226,764 | |
 
-Costs are linear in cycles (run onyx dev0 on onyx-1, like the table): a fixed 12,218,348 gas per call (the transaction base plus loading, restoring and storing the machine) plus at most **134,113 gas per cycle** (a ROM of back-to-back 15-row wrapping sprites, the costliest instruction measured) for a private machine; a press on the shared arcade also writes the cooldown and its state, so its worst case measured 53,226,764 at 300 cycles (the row above). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090. The `-gas-wanted 60000000` the realm's pages print covers the default batch (at most 52,452,248 at 300 cycles on a private machine by this fit, 53,226,764 measured on the shared arcade); a custom batch needs at least 12,218,348 + 134,113 × cycles, about 1.5 B at 11,090. The comment at the top of [`params.gno`](r/crowdpad/params.gno) still quotes the earlier gnodev fit (dev18, 12,087,791 gas per call); the `:gas` page prints the Onyx dev0 fit, 12,218,348. Both give `MaxCycles` 11,090, which `measure.py --check` checks, and the comment is in a deployed file, so it stays until a new version.
+Across all 58 Maze Walker presses of 300 cycles sent on onyx-1 (the table's rows, the full-route rehearsal in [`p1d/`](evidence/realm/onyx/dev0/p1d/receipts.tsv) and the live exhibit's 20), gas ran from 11,943,889 to 17,927,014. Costs grow linearly with cycles (run onyx dev0 on onyx-1, like the table). The line fitted through two `Run`s of the costliest ROM we measured (back-to-back 15-row wrapping sprites, the costliest instruction measured) is 12,218,348 gas per call (the transaction base plus loading, restoring and storing the machine) plus at most **134,113 gas per cycle** on a private machine. That 12,218,348 is the line's intercept, not a floor every call pays: a title-card `Run` of 300 cycles used 11,743,201. The `:gas` page labels it the fixed cost of every call, a wording in deployed code. A press on the shared arcade also writes the cooldown and its state, so its worst case measured 53,226,764 at 300 cycles (the row above). Defaults: `DefaultCycles` 300 per tx, `MaxCycles` 11,090. The `-gas-wanted 60000000` the realm's pages print covers the default batch (at most 52,452,248 at 300 cycles on a private machine by this fit, 53,226,764 measured on the shared arcade); a custom batch needs at least 12,218,348 + 134,113 × cycles, about 1.5 B at 11,090. The comment at the top of [`params.gno`](r/crowdpad/params.gno) still quotes the earlier gnodev fit (dev18, 12,087,791 gas per call); the `:gas` page prints the Onyx dev0 fit, 12,218,348. Both give `MaxCycles` 11,090, which `measure.py --check` checks, and the comment is in a deployed file, so it stays until a new version.
 
 | Opcode class (per cycle, GnoVM) | Gas |
 |---|--:|
