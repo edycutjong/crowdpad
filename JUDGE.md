@@ -4,20 +4,51 @@
 
 > **A CHIP-8 computer that runs inside a Gno realm. Every keypress is a transaction, the validators compute the next frame, and anyone can fork a game where it stands.**
 
-Live on the Onyx testnet (`onyx-1`) since 2026-12-11: realm `gno.land/r/nym-crowdpad001/crowdpad/v1`, interpreter `gno.land/p/nym-crowdpad001/chip8/v0`, source [`v1.0.0`](https://github.com/edycutjong/crowdpad/releases/tag/v1.0.0). Everything below opens in a browser: no wallet, no clone, no install. The same page, styled, with a live check against `onyx-1`: https://crowdpad.edycu.dev/judge/
+Live on the Onyx testnet (`onyx-1`) since 2026-12-11: realm `gno.land/r/nym-crowdpad001/crowdpad/v1`, interpreter `gno.land/p/nym-crowdpad001/chip8/v0`, source [`v1.0.0`](https://github.com/edycutjong/crowdpad/releases/tag/v1.0.0). No wallet, no clone, no install. The same page, styled, with a live check against `onyx-1`: https://crowdpad.edycu.dev/judge/
 
 ## The 30-second path
 
-Steps 1 and 2 are the 30 seconds; 3 to 6 are the closer look. Steps 1 to 5 are pages the realm renders on Onyx through gnoweb; step 6 runs the interpreter in your browser. Reading needs no wallet; only step 3's last move, signing `Fork`, needs a funded testnet key. No key? Steps 1, 2, 4, 5 and 6 are the whole check, and the `Fork` copy is the `z_fork` filetest.
+Steps 1 and 2 are the 30 seconds; 3 to 6 are the closer look ([each step in detail](#the-six-steps-in-detail)).
+
+1. **[See the exhibit](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1)**: machine 2 on onyx-1, frame `6279342f`
+2. **[Preview key 6, free](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6)**: the node computes `d7b95c89`; no tx
+3. **[Fork the position](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1$help&func=Fork&id=2&into=)**: a funded key; deposit ≤ 1.20 GNOT
+4. **[Read the gas page](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:gas)**: cost from onyx-1 receipts
+5. **[Read the interpreter](https://onyx.testnets.gno.land/p/nym-crowdpad001/chip8/v0)**: five pure Gno files
+6. **[Re-check 31 frames](https://crowdpad.edycu.dev/#check)**: WebAssembly, in your browser
+
+**Receipts:** [**1,786,736**](evidence/deploy/onyx/final/addpkg-crowdpad.txt) block: realm deployed on onyx-1 · [**15 / 15**](evidence/deploy/onyx/final/readback-2026-12-13.txt) deployed files = repo bytes · [**9 / 9**](evidence/conformance/conformance.md) test ROMs, pixel-exact · [**35 / 35**](evidence/conformance/mutation-unit.log) planted bugs caught · [all 14 below](#receipts)
+
+## The six steps in detail
+
+Steps 1 to 5 are pages the realm renders on Onyx through gnoweb; step 6 runs in your browser. Only signing `Fork` (step 3) needs a funded testnet key; without one, the copy is the `z_fork` filetest.
 
 1. **[Open the realm: the exhibit](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1)**: A monitor drawn from realm state: Maze Walker after 20 signed presses, the last move's afterglow, and the frame hash `6279342f` on the bezel in the machine's own font. *Validators computed this.* *Shows:* The computer lives in the realm; gnoweb is its screen.
-2. **[Preview key 6, free](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6)**: Runs 300 cycles from the exhibit in the node's VM while the page renders: no wallet, no transaction. It prints `d7b95c8941a067d3`, the hash a real `Press` of key 6 on a fork commits in the `z_preview` filetest; that `Press` has not been sent on onyx-1 yet. *Shows:* Frames are deterministic chain computation.
-3. **[Fork this position](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1$help&func=Fork&id=2&into=)**: The *Fork this position* button opens gnoweb's call page for `Fork(2, "")` with its `gnokey` command. Signed with a funded `onyx-1` key, it copies machine 2 whole (memory, registers, screen, timers, RNG) into one the signer owns, same frame hash (`z_fork`). Deposit: at most 1.20 GNOT. As printed, gnoweb's command sets `-gas-fee 1000000ugnot`, charged in full; the measured flags are `-gas-wanted 70000000 -gas-fee 84000ugnot -max-deposit 1200000ugnot` (README). On onyx-1, `Fork` has so far run only in the rehearsal realm `dev0/crowdpad/v1` (`evidence/realm/onyx/dev0/p1d-summary.txt`), not yet on `crowdpad/v1`. *Shows:* A position of a reviewed ROM is a save state anyone can play on.
-4. **[Read the gas page](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:gas)**: Generated from Onyx receipts by `scripts/measure.py`: 12,218,348 gas per call plus at most 134,113 per cycle, per opcode class, with the flags to send. CI fails if page and receipts disagree. The page calls 12,218,348 the fixed cost of every call: it is the intercept of the line fitted to the costliest ROM we measured, not a floor (a title-card `Run` of 300 cycles used 11,743,201). *Shows:* Cost is measured, not estimated.
+2. **[Preview key 6, free](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?preview=6)**: Runs 300 cycles from the exhibit in the node's VM while the page renders: no wallet, no transaction. It prints `d7b95c8941a067d3`. *Shows:* Frames are deterministic chain computation.
+   <details><summary>Detail</summary>
+
+   That is the hash a real `Press` of key 6 on a fork commits in the `z_preview` filetest; that `Press` has not been sent on onyx-1 yet.
+
+   </details>
+
+3. **[Fork this position](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1$help&func=Fork&id=2&into=)**: The *Fork this position* button opens gnoweb's call page for `Fork(2, "")` with its `gnokey` command. Signed with a funded `onyx-1` key, it copies machine 2 whole into one the signer owns, same frame hash (`z_fork`). On onyx-1, `Fork` has so far run only in the rehearsal realm, not yet on `crowdpad/v1`. *Shows:* A position of a reviewed ROM is a save state anyone can play on.
+   <details><summary>Detail</summary>
+
+   The copy takes memory, registers, screen, timers and RNG. Deposit: at most 1.20 GNOT. As printed, gnoweb's command sets `-gas-fee 1000000ugnot`, charged in full; the measured flags are `-gas-wanted 70000000 -gas-fee 84000ugnot -max-deposit 1200000ugnot` (README). The rehearsal run is `dev0/crowdpad/v1` (`evidence/realm/onyx/dev0/p1d-summary.txt`).
+
+   </details>
+
+4. **[Read the gas page](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:gas)**: Generated from Onyx receipts by `scripts/measure.py`: 12,218,348 gas per call plus at most 134,113 per cycle, per opcode class, with the flags to send. CI fails if page and receipts disagree. *Shows:* Cost is measured, not estimated.
+   <details><summary>Detail</summary>
+
+   The page calls 12,218,348 the fixed cost of every call: it is the intercept of the line fitted to the costliest ROM we measured, not a floor (a title-card `Run` of 300 cycles used 11,743,201).
+
+   </details>
+
 5. **[Read the interpreter](https://onyx.testnets.gno.land/p/nym-crowdpad001/chip8/v0)**: Five files (CPU, quirks, snapshot, disassembler, SVG), pure Gno with no chain imports. The same files pass `gno test` and `go test`. *Shows:* A library first; the realm is one user.
 6. **[Re-check 31 frames in your browser](https://crowdpad.edycu.dev/#check)**: `p/chip8` compiled to WebAssembly replays a recorded 31-transaction run (gnodev at Onyx's commit) and checks every frame against the realm's hash: 31 / 31, SVGs byte-identical. *Shows:* Same code, same frames, off the chain too.
 
-> **If an Onyx page is slow.** Onyx is a public testnet: its RPC sometimes stalls, and gnoweb then times out or answers “Invalid path” for a while. Reload a minute later. The receipts below do not depend on it: every figure is a file on GitHub, and a [daily read-only check](https://github.com/edycutjong/crowdpad/actions/workflows/onyx-liveness.yml) logs which of the six pages answered, with the frame hashes it read.
+> **If an Onyx page is slow.** Onyx is a public testnet whose RPC sometimes stalls (gnoweb then times out or answers “Invalid path”); reload a minute later. The receipts below are files on GitHub, and a [daily read-only check](https://github.com/edycutjong/crowdpad/actions/workflows/onyx-liveness.yml) logs which of the six pages answered.
 
 ## Receipts
 
@@ -66,7 +97,7 @@ curl -s 'https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1:m/2?previe
 python3 scripts/onyx-liveness.py
 ```
 
-Both one-liners print `d7b95c8941a067d3` (checked 2026-12-13). If the RPC times out, the `curl` line goes through gnoweb instead.
+Both print `d7b95c8941a067d3` (checked 2026-12-13); if the RPC times out, `curl` goes through gnoweb.
 
 ### From source
 
@@ -87,19 +118,40 @@ python3 scripts/measure.py --check   # the realm's /gas table equals its receipt
 python3 scripts/site-check.py        # this page and JUDGE.md carry the README's claim
 ```
 
-These replay recorded data and check generated files on every push ([`ci.yml`](.github/workflows/ci.yml)); they prove the code is consistent with its records, not that Onyx is up. For that, use the first block.
+On every push ([`ci.yml`](.github/workflows/ci.yml)): consistency with the recorded data, not proof that Onyx is up (the first block is).
 
 ## Honest limits
 
-Verbatim from the [README](README.md#honest-limits), all seven.
+Verbatim from the [README](README.md#honest-limits), all seven; long ones fold after their first sentence.
 
-1. **A testnet, timed once.** Wall-clock time on Onyx was timed once: a keypress took 6,875 ms to confirm, and its frame showed on gnoweb 9,083 ms after that. The run is [`evidence/realm/onyx/dev0/onboard.tsv`](evidence/realm/onyx/dev0/onboard.tsv) (a fresh key to that frame: 40,956 ms, funded by a transfer, not the hCaptcha faucet). The gas and storage figures above are Onyx receipts, but the landing page's replay and the stills marked gnodev were recorded on gnodev at the Onyx commit. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, [`evidence/day0/`](evidence/day0/)), not under Crowdpad transactions. Onyx runs a new package only after an automated approval oracle has typechecked it; the final realm went live 44 s after its `addpkg` ([`summary.tsv`](evidence/deploy/onyx/final/summary.tsv)).
+1. **A testnet, timed once.** Wall-clock time on Onyx was timed once: a keypress took 6,875 ms to confirm, and its frame showed on gnoweb 9,083 ms after that.
+
+   <details><summary>The rest of limit 1</summary>
+
+   The run is [`evidence/realm/onyx/dev0/onboard.tsv`](evidence/realm/onyx/dev0/onboard.tsv) (a fresh key to that frame: 40,956 ms, funded by a transfer, not the hCaptcha faucet). The gas and storage figures above are Onyx receipts, but the landing page's replay and the stills marked gnodev were recorded on gnodev at the Onyx commit. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, [`evidence/day0/`](evidence/day0/)), not under Crowdpad transactions. Onyx runs a new package only after an automated approval oracle has typechecked it; the final realm went live 44 s after its `addpkg` ([`summary.tsv`](evidence/deploy/onyx/final/summary.tsv)).
+
+   </details>
+
 2. **Wallets.** gnoweb at this commit has no wallet button, only the printed `gnokey` command. Signing from the Adena browser wallet has not been verified.
 3. **CHIP-8 only.** SCHIP and XO-CHIP programs trap. Only the `vip` profile is confirmed by the test ROMs, and `octo` is checked against c-octo only.
 4. **One key per transaction.** There is no input between transactions, and the game clock advances only when someone sends one.
 5. **Oracle gaps.** See the conformance section: memory is not compared whole, and the oracles do not see stack depth beyond c-octo's own 12.
-6. **Known defects in the deployed version.** A deployed package cannot be edited, so these stay on `crowdpad/v1` until a new version, and we are not deploying one before judging: every receipt, frame hash and capture here points at `crowdpad/v1`. Each says whether the paths above reach it today. **Board order:** the score board orders team and outside rows when each score is written, so changing `SetTeam` for an address that already has a score can print a row out of order, or drop the wrong one from a full board. Not reached: the admin is always team (`IsTeam`), the team's second key was marked before it played ([`seed-team.txt`](evidence/deploy/onyx/final/seed-team.txt)), and on 2026-12-13 the onyx-1 board was empty. **Preview wording:** on the exhibit, a preview of several keys says to press "the same key" on your fork; it takes the same keys, in order. **Try-key button:** the home page's *Try key … free* button writes the ROM's key label without the filter the keypad buttons use, so a reviewed ROM's key map could break that button's markup. Not reached: only reviewed ROMs reach the exhibit or the shared arcade, and the reviewed key maps are Maze Walker's `2:▲ 4:◀ 6:▶ 8:▼` and none. **Hidden ROMs:** a hidden ROM's machine page still shows a Fork button that reverts. Not reached: the two ROMs on these paths are listed in the gallery, not hidden. **Forked finish:** a fork of a finished machine records no score (`Fork` clears `Scored`; the board credits only the transaction that ran the finish), yet its page still offers *Share this finish* with a quote that says "I finished" and gives the source's score and moves. Reachable once a machine has finished. **Admin:** the admin address is fixed in the source. **Stale comments:** four comments in the deployed source no longer match the code: `Rom.Reviewed` and `Hide` say reviewed ROMs are listed "with a thumbnail" (the gallery is a table without images), `WaitingKey` says "No cycles burn while waiting" (the rest of the batch passes as idle time, see Writing a ROM), the doc comment of `group` sits on `atoiOr0` in `gas.gno`, and `MachinesOf` names `z_ids` for the cross-realm write test, which is `z_readonly`; `params.gno`'s intercept is covered under Gas.
-7. **State only grows.** Machines are never deleted, so their storage deposit stays locked (there is no Close); each address may own 4 machines and upload 10 ROMs. The shared arcade's cooldown table keeps every address that has pressed it: the gas of a first press, measured inside `gno test`, rose from 4,479,655 with one address in it to 5,039,672 with 4,096 ([`cooldown-gas.tsv`](evidence/realm/cooldown/cooldown-gas.tsv)), inside the printed flag's 6.8 M headroom. Rendering grows with what machines show: with checkerboard frames on the exhibit, the shared arcade and the wall, the home page costs 2,367 M gas to render ([`render-budget-stress.tsv`](evidence/render/render-budget-stress.tsv)), inside a node's default 3,000 M query budget but over the 1,000 M we design for; only the admin can put such frames there.
+6. **Known defects in the deployed version.** A deployed package cannot be edited, so these stay on `crowdpad/v1` until a new version, and we are not deploying one before judging: every receipt, frame hash and capture here points at `crowdpad/v1`.
+
+   <details><summary>The 7: Board order, Preview wording, Try-key button, Hidden ROMs, Forked finish, Admin, Stale comments</summary>
+
+   Each says whether the paths above reach it today. **Board order:** the score board orders team and outside rows when each score is written, so changing `SetTeam` for an address that already has a score can print a row out of order, or drop the wrong one from a full board. Not reached: the admin is always team (`IsTeam`), the team's second key was marked before it played ([`seed-team.txt`](evidence/deploy/onyx/final/seed-team.txt)), and on 2026-12-13 the onyx-1 board was empty. **Preview wording:** on the exhibit, a preview of several keys says to press "the same key" on your fork; it takes the same keys, in order. **Try-key button:** the home page's *Try key … free* button writes the ROM's key label without the filter the keypad buttons use, so a reviewed ROM's key map could break that button's markup. Not reached: only reviewed ROMs reach the exhibit or the shared arcade, and the reviewed key maps are Maze Walker's `2:▲ 4:◀ 6:▶ 8:▼` and none. **Hidden ROMs:** a hidden ROM's machine page still shows a Fork button that reverts. Not reached: the two ROMs on these paths are listed in the gallery, not hidden. **Forked finish:** a fork of a finished machine records no score (`Fork` clears `Scored`; the board credits only the transaction that ran the finish), yet its page still offers *Share this finish* with a quote that says "I finished" and gives the source's score and moves. Reachable once a machine has finished. **Admin:** the admin address is fixed in the source. **Stale comments:** four comments in the deployed source no longer match the code: `Rom.Reviewed` and `Hide` say reviewed ROMs are listed "with a thumbnail" (the gallery is a table without images), `WaitingKey` says "No cycles burn while waiting" (the rest of the batch passes as idle time, see Writing a ROM), the doc comment of `group` sits on `atoiOr0` in `gas.gno`, and `MachinesOf` names `z_ids` for the cross-realm write test, which is `z_readonly`; `params.gno`'s intercept is covered under Gas.
+
+   </details>
+
+7. **State only grows.** Machines are never deleted, so their storage deposit stays locked (there is no Close); each address may own 4 machines and upload 10 ROMs.
+
+   <details><summary>The rest of limit 7</summary>
+
+   The shared arcade's cooldown table keeps every address that has pressed it: the gas of a first press, measured inside `gno test`, rose from 4,479,655 with one address in it to 5,039,672 with 4,096 ([`cooldown-gas.tsv`](evidence/realm/cooldown/cooldown-gas.tsv)), inside the printed flag's 6.8 M headroom. Rendering grows with what machines show: with checkerboard frames on the exhibit, the shared arcade and the wall, the home page costs 2,367 M gas to render ([`render-budget-stress.tsv`](evidence/render/render-budget-stress.tsv)), inside a node's default 3,000 M query budget but over the 1,000 M we design for; only the admin can put such frames there.
+
+   </details>
+
 
 ## Where each criterion shows
 
@@ -138,7 +190,7 @@ The four criteria and weights of the Gnome Tavern listing ([What We Look For](ht
 
 - The [README](https://github.com/edycutjong/crowdpad#readme): quickstart, conformance and gas tables, ROM guide.
 - This page as [`JUDGE.md`](https://github.com/edycutjong/crowdpad/blob/main/JUDGE.md); the [pitch deck](https://crowdpad.edycu.dev/deck/).
-- [Demo video](https://youtu.be/Csm7l1mp1Wk) (2:54): filmed on a local gnodev chain at the Onyx commit before the Onyx deploy, labelled LOCAL REHEARSAL on every scene. An onyx-1 cut replaces it if the testnet allows a clean take.
+- [Demo video](https://youtu.be/Csm7l1mp1Wk) (2:54): filmed on a local gnodev chain at the Onyx commit, before the Onyx deploy, and labelled LOCAL REHEARSAL on every scene.
 
 ## Links
 
