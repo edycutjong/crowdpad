@@ -16,7 +16,7 @@ jobs:
       GNO_COMMIT: 296f29ac3a70e2110bdc84c0975aa43625b31132
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.25.9"
       - name: Install gno at the Onyx commit
@@ -42,7 +42,7 @@ jobs:
       GNO_COMMIT: 296f29ac3a70e2110bdc84c0975aa43625b31132
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.25.9"
       - uses: actions/setup-node@v7
