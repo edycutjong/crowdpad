@@ -85,10 +85,16 @@ else
   fi
   EX=$(cat "$idf")
   path="$root/scripts/exhibit-path.tsv"; last=$(awk -F'\t' '/^[0-9]/ {n=$1} END {print n}' "$path")
+  # Every press must move the machine to a later step: a press that lands (OK!) without advancing it stops the
+  # script before it pays for another one, so the walk sends at most $last presses.
+  prev=-1
   while :; do
     fh=$(qstr "FrameHash(\"$EX\")"); fh=${fh:0:16}
     at=$(awk -F'\t' -v h="$fh" '/^[0-9]/ && $3 == h {print $1}' "$path")
     [ -n "$at" ] || { echo "FAILED: machine $EX shows frame $fh, which is on no step of $path" >&2; exit 1; }
+    [ "$(printf '%s\n' "$at" | wc -l)" -eq 1 ] || { echo "FAILED: frame $fh is on more than one step of $path ($(echo $at)): fix the path" >&2; exit 1; }
+    [ "$at" -gt "$prev" ] || { echo "FAILED: machine $EX is still at step $at after the press toward step $((prev + 1)): stopping before another paid press" >&2; exit 1; }
+    prev=$at
     [ "$at" -lt "$last" ] || break
     nk=$(awk -F'\t' -v n=$((at + 1)) '/^[0-9]/ && $1 == n {print $2}' "$path")
     call "exhibit-press-$(printf %02d $((at + 1)))" "$PRESS_W" "$PRESS_F" "$PRESS_D" Press "$EX" "$nk" "$CYC"
