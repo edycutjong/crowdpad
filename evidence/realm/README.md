@@ -87,11 +87,12 @@ sits beside it):
 
 Render budget (spec A22, deterministic gas inside `gno test`): `../render/render-budget.tsv`, produced
 by `scripts/render-budget.sh` with dense frames (the font sprite piled up by XOR, one key in) on the shared arcade, the exhibit
-and the wall: home page 129 KB, 766 M gas, +0.2 s VM time; `m/<id>?preview=k` 325 M; a 3,584-byte ROM's disassembly page 250 M;
-every other route at most 367 M. The gate is 1,000 M (a third of a node's default 3 B query budget, `DefaultQueryMaxGas`; it
+and the wall: home page 129 KB, 767 M gas, +0.2 s VM time; `m/<id>?preview=k` 325 M; a 3,584-byte ROM's disassembly page 250 M;
+every other route at most 367 M, including a free 4-key preview on a machine of the costliest ROM measured on Onyx (700 back-to-back
+`D01F`, 1,200 cycles re-run inside the query: 216 M; anyone can upload such a ROM and open its page). The gate is 1,000 M (a third of a node's default 3 B query budget, `DefaultQueryMaxGas`; it
 was 300 M until the shared arcade, score board and wall made the home page the heaviest query). A dense frame is not the worst
 frame: `scripts/render-budget.sh --stress` (`../render/render-budget-stress.tsv`) runs a checkerboard ROM there instead (1,024
-lit one-pixel runs, and each key swaps the frame for its inverse, so the afterglow adds 1,024 erased runs), and the home page then costs 1,992 M gas and 286 KB: inside the 3 B query
+lit one-pixel runs, and each key swaps the frame for its inverse, so the afterglow adds 1,024 erased runs), and the home page then costs 1,993 M gas and 286 KB: inside the 3 B query
 budget, over the 1,000 M design gate (the exhibit's preview page 939 M). Only the admin can build that page: it picks the
 exhibit and the shared arcade, and the wall shows machines of reviewed ROMs only. On onyx-1 the exhibit and the shared arcade
 run Maze Walker, and the gallery lists two ROMs, Maze Walker and the title card (home page, 2026-12-13). `gnodev/dev10/p1d/render-budget.tsv`

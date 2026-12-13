@@ -9,6 +9,7 @@ package z_budgettmp
 import (
 	"encoding/hex"
 	"strconv"
+	"strings"
 	"testing"
 
 	"gno.land/p/nt/testutils/v0"
@@ -88,6 +89,13 @@ func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("erin")))
 	dm := crowdpad.New(cross(cur), dense)
 	crowdpad.Press(cross(cur), dm, 5, 300)
+	// The costliest ROM measured on Onyx (dev0 upload-drawwall: I := font 0, then 700 x D01F, octo profile, so no
+	// display wait), uploaded unreviewed by frank. Anyone can do this and open its machine page, whose free preview
+	// of 4 keys re-runs 1,200 cycles of it inside the query (route machine-preview-draw4).
+	testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("frank")))
+	wall := crowdpad.Upload(cross(cur), "drawwall", "frank", "CC0-1.0", "octo", "", "a050"+strings.Repeat("d01f", 700)+"1202")
+	fm := crowdpad.New(cross(cur), wall)
+	crowdpad.Press(cross(cur), fm, 5, 300)
 	testing.SetRealm(testing.NewUserRealm(admin))
 	// A full board: 10 addresses finish the arcade ROM with distinct scores.
 	var mid string
@@ -116,6 +124,8 @@ func main(cur realm) {
 		route = "m/" + ex + "?preview=5"
 	case "machine-preview4":
 		route = "m/" + ex + "?preview=5,5,5,5"
+	case "machine-preview-draw4":
+		route = "m/" + fm + "?preview=5,5,5,5"
 	case "shared":
 		route = "m/" + shared
 	case "rom-max-p1":
