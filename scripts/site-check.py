@@ -5,6 +5,8 @@
   python3 scripts/site-check.py https://crowdpad.edycu.dev   # + live: every file in site/ is served byte for byte,
                                                              #   pages 200 with canonical/og:url on that origin,
                                                              #   and the live judge page shows the claim
+  python3 scripts/site-check.py --submit                     # + the submit gate: README, JUDGE.md and the judge page
+                                                             #   link a public demo video (fails until they do)
 The claim is the README's tagline (the <p><em>…</em></p> under the title). Standard library only. Exit 0 = all pass.
 """
 import hashlib
@@ -101,10 +103,25 @@ def live(base, c):
     check("live == site/ byte for byte (%d/%d files)" % (same, n), same == n, ", ".join(diff[:6]))
 
 
+def submit_gate():
+    """The demo video is a hard gate of the event: before submitting, every judge-facing page must link it."""
+    readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    m = re.search(r"^- \*\*Demo video:\*\* .*?(https?://[^\s)\]>;,\"']+)", readme, re.M)
+    check("--submit: README Demo Materials links the demo video", bool(m),
+          "the line has no URL yet" if not m else m.group(1))
+    if m:
+        url = m.group(1).rstrip(".")
+        for rel in ("JUDGE.md", "site/judge/index.html"):
+            body = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+            check("--submit: %s links the same video" % rel, url in body or html.escape(url) in body, url)
+
+
 def main():
     c = claim()
     print("claim: " + c)
     offline(c)
+    if "--submit" in sys.argv:
+        submit_gate()
     for base in [a for a in sys.argv[1:] if a.startswith("http")]:
         live(base, c)
     print("%s · %d failed" % ("site-check PASS" if not fails else "site-check FAIL", len(fails)))
