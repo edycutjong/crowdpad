@@ -285,7 +285,7 @@ A ROM is a CHIP-8 program of 2 to 3,584 bytes (4,096 minus the 512-byte start ad
 
 - `Press(id, key, cycles)` holds the key down for `min(cycles, 6 frames)` (60 cycles at the default clock), releases it, then runs the rest of the batch. Keys are `0` to `F`.
 - While the key is down, `EX9E`/`EXA1` see it. A program waiting in `FX0A` latches the key, and the **release completes the wait**, so one transaction is one key event.
-- Wait for input with `FX0A` between steps. An idle machine then costs no cycles, and `Run` can resume it.
+- Wait for input with `FX0A` between steps. While it waits no instruction runs: the rest of the batch passes as idle time in one step (the timers keep ticking). Only a key ends the wait; `Run` continues a machine that ran out of fuel.
 - Display: 64×32. Between transactions the machine does not run, so animations advance only inside a batch (`DefaultCycles` = 300, half a virtual second).
 
 **The finish convention** (the score board): on reaching its goal, set `v0 = 1` and `v1 = score` (0 to 255), then jump to yourself (`1NNN` to its own address). The realm reads this as a finished game, records the score for the score board. Maze Walker scores `99 − steps`; its shortest route is 30 steps (breadth-first search over the player's positions, [`maze-solution.txt`](evidence/p1d/maze-solution.txt)), so 69 is the top score, and the team's own keys are listed after outside players, unranked. Boards are per ROM, so a ROM that just writes `v1 = 255` tops only its own board, and an uploaded ROM stays unreviewed (listed as text only; only its uploader and the admin can run it) until the admin reviews it.
