@@ -138,7 +138,7 @@ The four criteria and weights of the Gnome Tavern listing ([What We Look For](ht
 
 - The [README](https://github.com/edycutjong/crowdpad#readme): quickstart, conformance and gas tables, ROM guide.
 - This page as [`JUDGE.md`](https://github.com/edycutjong/crowdpad/blob/main/JUDGE.md); the [pitch deck](https://crowdpad.edycu.dev/deck/).
-- Demo video: being filmed on onyx-1; its link goes on the DoraHacks BUIDL when it is public. In the repo, [Demo Materials](https://github.com/edycutjong/crowdpad#️-demo-materials).
+- [Demo video](https://youtu.be/Csm7l1mp1Wk) (2:54): filmed on a local gnodev chain at the Onyx commit before the Onyx deploy, labelled LOCAL REHEARSAL on every scene. An onyx-1 cut replaces it if the testnet allows a clean take.
 
 ## Links
 
@@ -146,7 +146,7 @@ The four criteria and weights of the Gnome Tavern listing ([What We Look For](ht
 - **[Repository](https://github.com/edycutjong/crowdpad)** (github.com/edycutjong/crowdpad): MIT · every receipt in evidence/
 - **[Landing page](https://crowdpad.edycu.dev/)** (crowdpad.edycu.dev): the in-browser re-check
 - **[Pitch deck](https://crowdpad.edycu.dev/deck/)** (crowdpad.edycu.dev/deck): 10 slides
-- **[Demo video](https://github.com/edycutjong/crowdpad#️-demo-materials)** (being filmed on onyx-1, linked on the BUIDL when public): in the repo: Demo Materials
+- **[Demo video](https://youtu.be/Csm7l1mp1Wk)** (youtu.be/Csm7l1mp1Wk): 2:54 · local rehearsal, labelled
 - **[DoraHacks](https://dorahacks.io/hackathon/gnome-tavern/detail)** (dorahacks.io · Gnome Tavern): the event
 - **[Release v1.0.0](https://github.com/edycutjong/crowdpad/releases/tag/v1.0.0)** (github.com/edycutjong/crowdpad/releases): the source of crowdpad/v1
 - **[onyx-1 check](https://github.com/edycutjong/crowdpad/actions/workflows/onyx-liveness.yml)** (GitHub Actions · daily): six pages, the preview, 15 files' SHA-256

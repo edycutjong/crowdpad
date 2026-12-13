@@ -13,6 +13,7 @@
   [![For Judges](https://img.shields.io/badge/⚖️_For_Judges-30--second_path-B08D57?style=for-the-badge)](https://crowdpad.edycu.dev/judge/)
   [![Landing](https://img.shields.io/badge/Landing-re--check_31_frames-2A2219?style=for-the-badge)](https://crowdpad.edycu.dev/)
   [![Pitch deck](https://img.shields.io/badge/Pitch_deck-10_slides-2A2219?style=for-the-badge)](https://crowdpad.edycu.dev/deck/)
+  [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/Csm7l1mp1Wk)
   [![Built for Gnome Tavern](https://img.shields.io/badge/DoraHacks-Gnome_Tavern-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/gnome-tavern/detail)
 
   <br/>
@@ -365,7 +366,7 @@ docs/           architecture diagram (html + png) and assets
 - **For judges:** [crowdpad.edycu.dev/judge](https://crowdpad.edycu.dev/judge/), mirrored in [`JUDGE.md`](JUDGE.md): the 30-second path on Onyx (no wallet, no clone), the receipts with their files, the reproduce commands, the limits and a map from each judging criterion to where it shows.
 - **Live realm:** https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1 (the exhibit is machine 2; `:m/2?preview=6` previews key 6 free).
 - **Landing page:** https://crowdpad.edycu.dev (re-checks 31 recorded frames in your browser) · **pitch deck:** https://crowdpad.edycu.dev/deck/
-- **Demo video:** being filmed on onyx-1; its link goes on the DoraHacks BUIDL and here when it is public. In this repo, the loop under [See it in Action](#-see-it-in-action) shows the Onyx exhibit and the browser replay reaching the same frame hash.
+- **Demo video:** https://youtu.be/Csm7l1mp1Wk (2:54): filmed on a local gnodev chain built from the Onyx commit, before the Onyx deploy, and labelled LOCAL REHEARSAL on every scene; an onyx-1 cut replaces it if the testnet allows a clean take. In this repo, the loop under [See it in Action](#-see-it-in-action) shows the Onyx exhibit and the browser replay reaching the same frame hash.
 - **Releases:** [GitHub Releases](https://github.com/edycutjong/crowdpad/releases); versions follow Conventional Commits ([`release-please`](.github/workflows/release.yml)), and `v1.0.0` is the source deployed as `crowdpad/v1`.
 
 ## 📄 License
