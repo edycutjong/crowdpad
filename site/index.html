@@ -312,6 +312,10 @@ footer a{color:var(--ink-dim)}footer a:hover{color:var(--ink)}
 @media (max-width:420px){.nav a.dk{display:none}}
 @media (max-width:380px) and (min-width:341px){.nav a.keep.jd:not(.btn){display:inline}}
 
+/* demo video link: hero proof line + the closing CTA */
+.proof .sep{margin:0 6px;color:#5a4a36}.proof .vnote{color:var(--ink-dim)}
+.btn .play{display:inline-block;width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor;margin-right:2px}
+
 </style>
 </head>
 <body>
@@ -341,7 +345,7 @@ footer a{color:var(--ink-dim)}footer a:hover{color:var(--ink)}
       <div class="cta stg" style="--i:3">
         <a class="btn lit" href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1">Open the realm on Onyx</a><a class="btn" href="deck/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 2h14v9H1zm1.5 1.5v6h11v-6zM7 12h2v1.5h3V15H4v-1.5h3z"/></svg>Pitch deck</a><a class="btn" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>Source on GitHub</a>
       </div>
-      <p class="proof stg" style="--i:4"><a class="jlink" href="judge/">Judging? The 30-second path <span aria-hidden="true">&rarr;</span></a></p>
+      <p class="proof stg" style="--i:4"><a class="jlink" href="judge/">Judging? The 30-second path <span aria-hidden="true">&rarr;</span></a> <span class="sep" aria-hidden="true">·</span> <a class="jlink" href="https://youtu.be/Csm7l1mp1Wk">Watch the demo, 2:54</a> <span class="vnote">(local rehearsal, labelled)</span></p>
     </div>
     <div class="rig">
       <div class="rig-top"><span id="rig-state">EXHIBIT · Maze Walker · step 20</span><span>run dev20 · block 1011</span></div>
@@ -493,7 +497,7 @@ exhibit machine 2 is at step 20 of the path (frame 6279342f9adbd3b1)</pre>
     <div class="s-head">
       <h2 class="d">Questions a judge would ask.</h2>
     </div>
-    <div><details><summary>Is it on a real chain?</summary><p>Yes: it is live on the Onyx testnet (<code>onyx-1</code>) at <a href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1">gno.land/r/nym-crowdpad001/crowdpad/v1</a>. The gas figures come from Onyx receipts (run dev0). The run this page replays (dev20) was recorded earlier on gnodev built at Onyx's commit <code>296f29ac3</code> with Onyx's gas parameters.</p></details><details><summary>What runs in my browser?</summary><p><code>p/chip8</code>, compiled to WebAssembly from the same source files (2.3 MB). It re-computes the recorded frames to check their hashes and lets you try moves in this tab. It cannot sign or send anything, and it measures no gas.</p></details><details><summary>Why CHIP-8?</summary><p>4 KB of RAM, 35 opcodes, a 64×32 screen: small enough that 300 cycles fit in one transaction, and specified well enough that other people's test ROMs can judge the interpreter.</p></details><details><summary>What does a keypress cost?</summary><p>11,943,889 to 17,927,014 gas for a Maze Walker press of 300 cycles: all 58 sent on onyx-1. gnoweb's call page asks for 1 GNOT; the machine page prints the measured flags, a 0.072 GNOT fee.</p></details><details><summary>Can I put my own game on it?</summary><p>Yes: <code>Upload</code> takes a CHIP-8 ROM of up to 3,584 bytes with a licence field, up to 10 per address. It stays unreviewed (only you and the admin can run it) until the admin reviews it.</p></details><details><summary>What is mocked?</summary><p>Nothing on this page. The frames are the realm's own SVGs from run dev20, and your browser re-computes them. The replay is a recording from gnodev at Onyx's commit, as the first answer says; the realm itself is live on Onyx.</p></details></div>
+    <div><details><summary>Is it on a real chain?</summary><p>Yes: it is live on the Onyx testnet (<code>onyx-1</code>) at <a href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1">gno.land/r/nym-crowdpad001/crowdpad/v1</a>. The gas figures come from Onyx receipts (run dev0). The run this page replays (dev20) was recorded earlier on gnodev built at Onyx's commit <code>296f29ac3</code> with Onyx's gas parameters.</p></details><details><summary>What runs in my browser?</summary><p><code>p/chip8</code>, compiled to WebAssembly from the same source files (2.3 MB). It re-checks the recorded frames' hashes and lets you try moves here. It cannot sign or send anything, and it measures no gas.</p></details><details><summary>Why CHIP-8?</summary><p>4 KB of RAM, 35 opcodes, a 64×32 screen: small enough that 300 cycles fit in one transaction, and specified well enough that other people's test ROMs can judge the interpreter.</p></details><details><summary>What does a keypress cost?</summary><p>11,943,889 to 17,927,014 gas for a Maze Walker press of 300 cycles: all 58 sent on onyx-1. gnoweb's call page asks for 1 GNOT; the machine page prints the measured flags, a 0.072 GNOT fee.</p></details><details><summary>Can I put my own game on it?</summary><p>Yes: <code>Upload</code> takes a CHIP-8 ROM of up to 3,584 bytes with a licence field, up to 10 per address. It stays unreviewed (only you and the admin can run it) until the admin reviews it.</p></details><details><summary>What is mocked?</summary><p>Nothing on this page. The frames are the realm's own SVGs from run dev20, and your browser re-computes them. The replay is a recording from gnodev at Onyx's commit; the realm itself is live on Onyx.</p></details></div>
   </div>
 </section>
 
@@ -503,7 +507,7 @@ exhibit machine 2 is at step 20 of the path (frame 6279342f9adbd3b1)</pre>
     <h2 class="d">The machine is <span class="cp-hl">waiting</span><span class="cp-cursor" aria-hidden="true"></span></h2>
     <p>Fork the exhibit on Onyx, read the interpreter, or flip through the deck. Judging? Start with <a class="jlink" href="judge/">the 30-second path</a>.</p>
     <div class="cta">
-      <a class="btn lit" href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1">Open the realm on Onyx</a><a class="btn" href="deck/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 2h14v9H1zm1.5 1.5v6h11v-6zM7 12h2v1.5h3V15H4v-1.5h3z"/></svg>Pitch deck</a><a class="btn" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>Source on GitHub</a>
+      <a class="btn lit" href="https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1">Open the realm on Onyx</a><a class="btn" href="https://youtu.be/Csm7l1mp1Wk"><span class="play" aria-hidden="true"></span>Demo video · 2:54</a><a class="btn" href="deck/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 2h14v9H1zm1.5 1.5v6h11v-6zM7 12h2v1.5h3V15H4v-1.5h3z"/></svg>Pitch deck</a><a class="btn" href="https://github.com/edycutjong/crowdpad"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M5 3 0 8l5 5 1.2-1.2L2.4 8l3.8-3.8zM11 3l-1.2 1.2L13.6 8l-3.8 3.8L11 13l5-5z"/></svg>Source on GitHub</a>
     </div>
   </div>
 </section>
