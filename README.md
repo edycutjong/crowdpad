@@ -8,17 +8,22 @@
 
   <br/>
 
-  [![Landing](https://img.shields.io/badge/▶_Landing-re--check_31_frames-FFB000?style=for-the-badge)](https://crowdpad-gno.vercel.app/)
-  [![Pitch deck](https://img.shields.io/badge/Pitch_deck-10_slides-2A2219?style=for-the-badge)](https://crowdpad-gno.vercel.app/deck/)
+  [![Live realm](https://img.shields.io/badge/▶_Live_realm-Onyx_testnet-FFB000?style=for-the-badge)](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1)
+  [![Landing](https://img.shields.io/badge/Landing-re--check_31_frames-2A2219?style=for-the-badge)](https://crowdpad.edycu.dev/)
+  [![Pitch deck](https://img.shields.io/badge/Pitch_deck-10_slides-2A2219?style=for-the-badge)](https://crowdpad.edycu.dev/deck/)
+  [![For Judges](https://img.shields.io/badge/⚖️_For_Judges-30--second_path-B08D57?style=for-the-badge)](https://crowdpad.edycu.dev/judge/)
   [![Built for Gnome Tavern](https://img.shields.io/badge/DoraHacks-Gnome_Tavern-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/gnome-tavern/detail)
 
   <br/>
 
-  [![Live on Onyx](https://img.shields.io/badge/▶_Live_on-Onyx_testnet-black?style=flat)](https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1)
+  ![Gno](https://img.shields.io/badge/Gno-v1.8.1--rc.1_·_Onyx_commit_296f29ac3-14110D?style=flat)
+  ![Go](https://img.shields.io/badge/Go-1.25-00ADD8?style=flat&logo=go&logoColor=white)
+  ![WebAssembly](https://img.shields.io/badge/WebAssembly-p%2Fchip8_in_the_browser-654FF0?style=flat&logo=webassembly&logoColor=white)
   ![Interpreter](https://img.shields.io/badge/CHIP--8-35_opcodes_decoded_·_0NNN_refused_as_in_Octo-4c1?style=flat)
   ![Conformance](https://img.shields.io/badge/conformance-9%2F9_%C2%B7_32%2F32-4c1?style=flat)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
   [![CI](https://github.com/edycutjong/crowdpad/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/crowdpad/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/crowdpad?sort=semver)](https://github.com/edycutjong/crowdpad/releases/latest)
 
 </div>
 
@@ -34,11 +39,11 @@
   <img src="docs/broll.gif" alt="Left: the live Crowdpad realm on the Gno.land Onyx testnet, Maze Walker after 20 signed key presses, frame hash 6279342f9adbd3b1. Right: the landing page re-running the same 20 presses in WebAssembly, its hash changing each press. At press 20 the screens and hashes are identical: same presses, same frame." width="100%">
 </p>
 
-<sub>Real screens, not redrawn: the realm's page on Onyx (gnoweb, dark theme) and one capture of the [landing page](https://crowdpad-gno.vercel.app) per replay state, played at the page's own pace (230 ms a press). The labels, hash rows, receipt ticker, the = sign and the glow at the match are added on top. The left ticker walks the 21 Onyx receipts in [`evidence/deploy/onyx/final/`](evidence/deploy/onyx/final/) at the replay's pace; the transactions themselves went out between 17:13:41 and 17:16:00 UTC on 2026-12-11, so the ticker is sped up. The right side replays run dev20, recorded on gnodev at the commit Onyx runs (its block numbers are gnodev's); the hash the tab computes at press 20 equals the Onyx exhibit's.</sub>
+<sub>Real screens, not redrawn: the realm's page on Onyx (gnoweb, dark theme) and one capture of the [landing page](https://crowdpad.edycu.dev) per replay state, played at the page's own pace (230 ms a press). The labels, hash rows, receipt ticker, the = sign and the glow at the match are added on top. The left ticker walks the 21 Onyx receipts in [`evidence/deploy/onyx/final/`](evidence/deploy/onyx/final/) at the replay's pace; the transactions themselves went out between 17:13:41 and 17:16:00 UTC on 2026-12-11, so the ticker is sped up. The right side replays run dev20, recorded on gnodev at the commit Onyx runs (its block numbers are gnodev's); the hash the tab computes at press 20 equals the Onyx exhibit's.</sub>
 
 Maze Walker, four steps in a row, drawn from the realm's own `Render()` SVG on gnodev, with the gas of each step printed on the image. These are steps 27 to 30 of gnodev run dev20, whose 31 receipts and the realm's page after each step are in [`evidence/site/dev20/`](evidence/site/dev20/).
 
-**Landing page and pitch deck: https://crowdpad-gno.vercel.app** ([`site/`](site/)). The page loads `p/chip8` compiled to WebAssembly ([`scripts/sitewasm/`](scripts/sitewasm/)), replays run dev20 in your browser and checks every frame against the hash the realm printed: 31 of 31 match, and each SVG is byte-identical to the realm's ([`evidence/site/replay-dev20.log`](evidence/site/replay-dev20.log); CI repeats the check on every push). Then the keypad plays on from the exhibit position as a local fork in the tab, not a transaction.
+**Landing page and pitch deck: https://crowdpad.edycu.dev** ([`site/`](site/)). **Judging? https://crowdpad.edycu.dev/judge/** ([`JUDGE.md`](JUDGE.md)) is the 30-second path: what to open on Onyx, every receipt linked to its file, the reproduce commands and the limits. The page loads `p/chip8` compiled to WebAssembly ([`scripts/sitewasm/`](scripts/sitewasm/)), replays run dev20 in your browser and checks every frame against the hash the realm printed: 31 of 31 match, and each SVG is byte-identical to the realm's ([`evidence/site/replay-dev20.log`](evidence/site/replay-dev20.log); CI repeats the check on every push). Then the keypad plays on from the exhibit position as a local fork in the tab, not a transaction.
 
 <p align="center">
   <img src="docs/assets/readme-hero.png" alt="Maze Walker on a Crowdpad machine: four consecutive signed keypresses, each moving the player one cell" width="100%">
@@ -102,6 +107,16 @@ scripts/redeploy.sh onyx final                    # deploy + seed + open the arc
 `scripts/redeploy.sh` is also the testnet-reset plan: a second run sends no transaction, and after a reset it rebuilds the same realm. The exhibit is Maze Walker after the 20 key presses in [`scripts/exhibit-path.tsv`](scripts/exhibit-path.tsv); before each press the script reads the machine's frame hash from the chain to find its step, and the filetest [`z_replay`](r/crowdpad/filetests/z_replay_filetest.gno) replays the same keys in a fresh realm and gets the same 21 hashes.
 
 Final paths: `gno.land/p/nym-crowdpad001/chip8/v0` and `gno.land/r/nym-crowdpad001/crowdpad/v1`. Deployed Gno packages can't be changed, so a defect means a new versioned path. Reading any page needs no wallet. Playing needs a funded testnet key.
+
+| Transaction on `onyx-1` | Block | Tx hash | Receipt |
+|---|--:|---|---|
+| `addpkg` `p/nym-crowdpad001/chip8/v0` | 1,786,733 | `vYQSdtSllW72nF8OQin7jI+Rfa6y6SakEFa2z0uy8R4=` | [`addpkg-chip8.txt`](evidence/deploy/onyx/final/addpkg-chip8.txt) |
+| `addpkg` `r/nym-crowdpad001/crowdpad/v1` (live 44 s later, after Onyx's approval oracle) | 1,786,736 | `TC7ypbhFeccA7l2ALSog7MCuECXMdQQ9uMoniD3WS5A=` | [`addpkg-crowdpad.txt`](evidence/deploy/onyx/final/addpkg-crowdpad.txt), [`summary.tsv`](evidence/deploy/onyx/final/summary.tsv) |
+| 20th exhibit `Press` (machine 2 reaches frame `6279342f9adbd3b1`) | 1,786,803 | `odkNvHS+rL+Jk2KJPCLbzhadJtSp6ePXMeu0fE8qMMQ=` | [`open-exhibit-press-20.txt`](evidence/deploy/onyx/final/open-exhibit-press-20.txt) |
+
+The deploy script read the realm's 10 files back from the chain (`vm/qfile`) and found them identical to the staged copy ([`verify-bytes.txt`](evidence/deploy/onyx/final/verify-bytes.txt)); the staged files' SHA-256 equal this repo's `p/chip8` and `r/crowdpad` sources ([`staged-sha256.txt`](evidence/deploy/onyx/final/staged-sha256.txt)).
+
+GitHub's **Deployments** panel tracks two environments: `production` is the landing page, deployed to Vercel by [`deploy.yml`](.github/workflows/deploy.yml) whenever `site/` changes, which then checks that the live bytes equal `site/`; `onyx-1` is recorded only when [`onyx-liveness.yml`](.github/workflows/onyx-liveness.yml) (daily, read-only, [`scripts/onyx-liveness.py`](scripts/onyx-liveness.py)) finds the six judge pages on gnoweb answering with the expected frames and nothing failing. The same run asks the public RPC for the key-6 preview (`vm/qrender`) and reads the 15 deployed files back (`vm/qfile`) to compare their SHA-256 with the deploy record. Onyx's public RPC is sometimes slow: a check it does not answer is marked inconclusive and the run ends with a warning; only a 404, a wrong frame or different bytes fail it.
 
 ## 🚀 Getting Started
 
@@ -239,7 +254,7 @@ Per-class numbers are from [`evidence/p1a/gas-vm.tsv`](evidence/p1a/gas-vm.tsv).
 
 ### Honest limits
 
-1. **Not yet on Onyx.** All gas, deposit and timing figures come from gnodev at the Onyx commit, not from Onyx. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, [`evidence/day0/`](evidence/day0/)) but not measured under Crowdpad transactions. Onyx's code-submission policy at that sample was `inert`: a new package runs only after an automated approval oracle has typechecked it and enabled it (the docs say a few seconds after `addpkg`; a package that fails the check stays parked). gnodev does not enforce it, so the first Onyx deploy is also its first test.
+1. **A testnet, timed once.** Wall-clock time on Onyx was timed once: a keypress took 6,875 ms to confirm, and its frame showed on gnoweb 9,083 ms after that. The run is [`evidence/realm/onyx/dev0/onboard.tsv`](evidence/realm/onyx/dev0/onboard.tsv) (a fresh key to that frame: 40,956 ms, funded by a transfer, not the hCaptcha faucet). The gas and storage figures above are Onyx receipts, but the landing page's replay and the stills marked gnodev were recorded on gnodev at the Onyx commit. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, [`evidence/day0/`](evidence/day0/)), not under Crowdpad transactions. Onyx runs a new package only after an automated approval oracle has typechecked it; the final realm went live 44 s after its `addpkg` ([`summary.tsv`](evidence/deploy/onyx/final/summary.tsv)).
 2. **Wallets.** gnoweb at this commit has no wallet button, only the printed `gnokey` command. Signing from the Adena browser wallet has not been verified.
 3. **CHIP-8 only.** SCHIP and XO-CHIP programs trap. Only the `vip` profile is confirmed by the test ROMs, and `octo` is checked against c-octo only.
 4. **One key per transaction.** There is no input between transactions, and the game clock advances only when someone sends one.
@@ -256,7 +271,7 @@ python3 scripts/measure.py --check  # the /gas page matches its receipts
 scripts/render-budget.sh            # every page stays under its size and gas budget
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs gno at the Onyx commit and runs the same scripts.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs gno at the Onyx commit and runs the same scripts. Four more workflows: [`release.yml`](.github/workflows/release.yml) (release-please: Conventional Commits → a release PR → a tagged GitHub Release with the deployable `.gno` files and their SHA-256 attached), [`pr-title.yml`](.github/workflows/pr-title.yml) (PR titles must be Conventional Commits), [`deploy.yml`](.github/workflows/deploy.yml) (the landing page to production) and [`onyx-liveness.yml`](.github/workflows/onyx-liveness.yml) (the read-only `onyx-1` check). `python3 scripts/site-check.py` checks that the judge page and [`JUDGE.md`](JUDGE.md) carry the README's one-sentence claim, and, given a URL, that the live site serves the bytes in `site/`.
 
 CI also runs the conformance script, the 35-mutant check and a checksum-pinned full-history gitleaks scan. [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) say how to report a problem or send a change. The latest `scripts/test.sh` run (59 PASS lines: 22 `p/chip8` tests and 15 realm filetests under `gno test`, then the same 22 tests under `go test`) is in [`evidence/p5b/test-sh.log`](evidence/p5b/test-sh.log); an earlier local run of the whole CI (55 PASS lines when the realm had 11 filetests, 35/35 mutants caught, gitleaks clean over the full history) is in [`evidence/p3/`](evidence/p3/).
 
@@ -296,7 +311,8 @@ roms/           title + Maze Walker (Octo sources and assembled bytes, CC0-1.0)
 conformance/    third-party oracles and their runner (go test); third_party/ keeps each upstream licence
 bench/          gas ladder and SVG benchmarks
 scripts/        test, conformance, mutation, deploy, seed, measure, render-budget; sitewasm/ builds p/chip8 for the landing page
-site/           landing page + pitch deck (static; chip8.wasm replays a recorded run in the browser)
+site/           landing page, pitch deck and judge page (static; chip8.wasm replays a recorded run in the browser)
+JUDGE.md        the judge page as Markdown: 30-second path, receipts, reproduce commands, limits
 evidence/       every receipt and log the numbers above come from
 docs/           architecture diagram (html + png) and assets
 ```
@@ -307,8 +323,17 @@ docs/           architecture diagram (html + png) and assets
 - [x] Third-party conformance: 9/9 and 32/32
 - [x] Realm: registry, private machines, `Fork`, shared arcade, exhibit and score board, `/gas`
 - [x] Rehearsed deploy on gnodev at the Onyx commit
-- [ ] First deploy to Onyx, with Onyx receipts in place of the gnodev figures
+- [x] First deploy to Onyx (`onyx-1`, 2026-12-11), with Onyx receipts in place of the gnodev figures
+- [ ] Signing from the Adena browser wallet, verified on Onyx
 - [ ] A third original ROM
+
+## 📽️ Demo Materials
+
+- **For judges:** [crowdpad.edycu.dev/judge](https://crowdpad.edycu.dev/judge/), mirrored in [`JUDGE.md`](JUDGE.md): the 30-second path on Onyx (no wallet, no clone), the receipts with their files, the reproduce commands, the limits and a map from each judging criterion to where it shows.
+- **Live realm:** https://onyx.testnets.gno.land/r/nym-crowdpad001/crowdpad/v1 (the exhibit is machine 2; `:m/2?preview=6` previews key 6 free).
+- **Landing page:** https://crowdpad.edycu.dev (re-checks 31 recorded frames in your browser) · **pitch deck:** https://crowdpad.edycu.dev/deck/
+- **Demo video:** attached to the DoraHacks BUIDL. In this repo, the loop under [See it in Action](#-see-it-in-action) shows the Onyx exhibit and the browser replay reaching the same frame hash.
+- **Releases:** [GitHub Releases](https://github.com/edycutjong/crowdpad/releases); versions follow Conventional Commits ([`release-please`](.github/workflows/release.yml)), and `v1.0.0` is the source deployed as `crowdpad/v1`.
 
 ## 📄 License
 
