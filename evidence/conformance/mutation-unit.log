@@ -1,3 +1,4 @@
+baseline: the unmutated mirror passes (unit)
 CAUGHT   8XY5 borrow off by one
 CAUGHT   8XY4 carry lost
 CAUGHT   8XY6 shift amount

@@ -1,15 +1,16 @@
-CAUGHT   mustOwn: only the owner presses, runs, resets or forks into a machine
-CAUGHT   canonID: 07 and 7 are not one machine
-CAUGHT   mustAdmin: admin-only entrypoints
-CAUGHT   shared arcade cooldown, off by one
-CAUGHT   the finish convention reads v0 = 1
-CAUGHT   the exhibit must be a machine the admin owns
-CAUGHT   the shared arcade runs reviewed ROMs only
-CAUGHT   Hide: only the admin reviews or hides
-CAUGHT   uploads by anyone else start unreviewed
-CAUGHT   upload cap, off by one
-CAUGHT   the same bytes register once
-CAUGHT   unreviewed ROMs run only for their uploader and the admin
-CAUGHT   the machine cap is 4 per address
-CAUGHT   a hidden ROM cannot have its machines forked
+baseline: the unmutated copy passes
+CAUGHT   mustOwn: only the owner presses, runs, resets or forks into a machine  (by z_fork)
+CAUGHT   canonID: 07 and 7 are not one machine  (by z_finish z_ids)
+CAUGHT   mustAdmin: admin-only entrypoints  (by z_finish z_ids z_shared)
+CAUGHT   shared arcade cooldown, off by one  (by z_shared)
+CAUGHT   the finish convention reads v0 = 1  (by z_finish z_shared)
+CAUGHT   the exhibit must be a machine the admin owns  (by z_shared)
+CAUGHT   the shared arcade runs reviewed ROMs only  (by z_shared)
+CAUGHT   Hide: only the admin reviews or hides  (by z_errors)
+CAUGHT   uploads by anyone else start unreviewed  (by z_errors z_finish z_rules z_shared z_wall)
+CAUGHT   upload cap, off by one  (by z_errors)
+CAUGHT   the same bytes register once  (by z_errors)
+CAUGHT   unreviewed ROMs run only for their uploader and the admin  (by z_rules)
+CAUGHT   the machine cap is 4 per address  (by z_fork z_render)
+CAUGHT   a hidden ROM cannot have its machines forked  (by z_rules)
 realm mutants caught: 14/14

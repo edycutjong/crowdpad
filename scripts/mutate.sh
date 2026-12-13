@@ -31,19 +31,29 @@ if [ "$target" = realm ]; then
     'machines.gno@		panic("crowdpad: ROM " + r.ID + " is hidden by the admin; its machines cannot be forked")@		_ = 0@a hidden ROM cannot have its machines forked'
   )
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+  fresh() { rm -rf "$tmp/ws"; mkdir -p "$tmp/ws/r" "$tmp/ws/p"
+            cp "$root/gnowork.toml" "$tmp/ws/"; cp -R "$root/p/chip8" "$tmp/ws/p/"; cp -R "$root/r/crowdpad" "$tmp/ws/r/"; }
+  # Control: the unmutated copy must pass, or every mutant below would count as caught for nothing.
+  fresh
+  if ! (cd "$tmp/ws" && gno test ./r/crowdpad >"$tmp/out" 2>&1); then
+    echo "BASELINE FAILS: the unmutated copy does not pass gno test ./r/crowdpad"; tail -20 "$tmp/out"; exit 2
+  fi
+  echo "baseline: the unmutated copy passes"
   for spec in "${realm_mutants[@]}"; do
     IFS='@' read -r file from to label <<<"$spec"
-    rm -rf "$tmp/ws"; mkdir -p "$tmp/ws/r" "$tmp/ws/p"
-    cp "$root/gnowork.toml" "$tmp/ws/"; cp -R "$root/p/chip8" "$tmp/ws/p/"; cp -R "$root/r/crowdpad" "$tmp/ws/r/"
+    fresh
     from_lit="$from"; to_lit="$to"
     total=$((total+1))
     f="$tmp/ws/r/crowdpad/$file"
     if [ "$(grep -cF -- "$from_lit" "$f")" != 1 ]; then echo "MISSING  $label (pattern not found once)"; continue; fi
     FROM="$from_lit" TO="$to_lit" perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$f"
-    if (cd "$tmp/ws" && gno test ./r/crowdpad >/dev/null 2>&1); then
+    if (cd "$tmp/ws" && gno test ./r/crowdpad >"$tmp/out" 2>&1); then
       echo "SURVIVED $label"
+    elif failed="$(grep -oE -- '--- FAIL: \./r/crowdpad/z_[a-z]+_filetest' "$tmp/out" | sed 's|.*/||; s|_filetest||' | sort -u | tr '\n' ' ')" && [ -n "$failed" ]; then
+      # Caught only when a named filetest fails; a mutant that stops the package from building proves nothing.
+      echo "CAUGHT   $label  (by ${failed% })"; caught=$((caught+1))
     else
-      echo "CAUGHT   $label"; caught=$((caught+1))
+      echo "NO TEST  $label (gno test failed without a failing filetest: a build error?)"; grep -m3 -iE 'error|undefined|declared' "$tmp/out"
     fi
   done
   echo "realm mutants caught: $caught/$total"
@@ -87,6 +97,15 @@ mutants=(
   "svg.go|	writePath(\&b, drawn, ColorDrawn)|	writePath(\&b, drawn, ColorPersisted)|SVG drawn colour"
   "chip8.go|					m.advance(uint64(fuel - used))|					m.advance(0)|FX0A wait keeps the clock running"
 )
+if [ "$target" = conformance ]; then
+  run() { (cd "$root/conformance" && go test -short -count=1 ./... >/dev/null 2>&1); }
+else
+  run() { (cd "$out" && go test -count=1 ./... >/dev/null 2>&1); }
+fi
+# Control: the unmutated mirror must pass, or every mutant below would count as caught for nothing.
+out="$("$root/scripts/gomirror.sh")"
+if ! run; then echo "BASELINE FAILS: the unmutated mirror does not pass ($target)"; exit 2; fi
+echo "baseline: the unmutated mirror passes ($target)"
 for spec in "${mutants[@]}"; do
   IFS='|' read -r file from to label <<<"$spec"
   out="$("$root/scripts/gomirror.sh")"
@@ -95,11 +114,6 @@ for spec in "${mutants[@]}"; do
   total=$((total+1))
   if ! grep -qF -- "$from_lit" "$out/$file"; then echo "MISSING  $label (pattern not found)"; continue; fi
   FROM="$from_lit" TO="$to_lit" perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$out/$file"
-  if [ "$target" = conformance ]; then
-    run() { (cd "$root/conformance" && go test -short -count=1 ./... >/dev/null 2>&1); }
-  else
-    run() { (cd "$out" && go test -count=1 ./... >/dev/null 2>&1); }
-  fi
   if run; then
     echo "SURVIVED $label"
   else
