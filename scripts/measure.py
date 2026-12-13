@@ -274,6 +274,9 @@ def _ints(t):
 known = _ints(text) | _ints(constants_text)
 for src in [run / "receipts.tsv", p1d_path, ev / "p1a/gas-vm.tsv", ev / "realm/cooldown/cooldown-gas.tsv"]:
     known |= _ints(src.read_text())
+# The onyx-1 deploy receipts (raw gnokey output: block heights, gas used) are evidence too; the README quotes them.
+for src in sorted((ev / "deploy/onyx/final").glob("*.txt")):
+    known |= _ints(src.read_text())
 def stale_literals(path):
     bad = []
     for i, line in enumerate(path.read_text().splitlines(), 1):
