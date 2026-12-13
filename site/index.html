@@ -626,6 +626,11 @@ Frame `6279342f9adbd3b1`</pre>
     if (!padEl || !padEl.classList.contains('on') || busy) return;
     busy = true;
     var res = c.press(key, 300);
+    if (res.error || res.refused) { // like the realm: a stopped machine refuses keys (on chain the Press reverts)
+      say('<b>LOCAL</b> ' + (res.refused ? 'the machine is ' + res.status + ': on chain this Press would revert (a stopped machine takes no keys). Rewind to the exhibit, or Reset your own machine on chain.' : res.error));
+      busy = false;
+      return;
+    }
     moves++;
     show(res.svg, '', res.hash);
     say('<b>LOCAL</b> move ' + moves + ' · key ' + key.toString(16).toUpperCase() + ' · ' + res.status.toLowerCase() + ' · frame ' + res.hash.slice(0, 16) + ' · not on chain');

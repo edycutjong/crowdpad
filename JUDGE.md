@@ -46,7 +46,7 @@ Read from the files they link to by the generator that writes this file; it stop
 
 | Receipt | Value | Detail | File |
 |---|---|---|---|
-| unit tests, two runners | **22 × 2** | `gno test` + `go test` (98 opcode cases) + 15 realm filetests: 59 PASS lines | [`test-sh.log`](evidence/p5b/test-sh.log) |
+| unit tests, two runners | **22 × 2** | `gno test` + `go test` (98 opcode cases) + 15 realm filetests: 59 PASS lines | [`test-sh.log`](evidence/test/test-sh.log) |
 | third-party test ROMs | **9 / 9** | pixel-exact vs their authors' images | [`conformance.md`](evidence/conformance/conformance.md) |
 | differential vs c-octo | **32 / 32** | traces; 1,073,746 + 1,073,577 random instructions, 0 mismatches | [`conformance.md`](evidence/conformance/conformance.md) |
 | mutation check | **35 / 35** | planted bugs, all caught by the unit tests | [`mutation-unit.log`](evidence/conformance/mutation-unit.log) |
@@ -91,13 +91,15 @@ These replay recorded data and check generated files on every push ([`ci.yml`](.
 
 ## Honest limits
 
-Verbatim from the [README](README.md#honest-limits), all five.
+Verbatim from the [README](README.md#honest-limits), all seven.
 
 1. **A testnet, timed once.** Wall-clock time on Onyx was timed once: a keypress took 6,875 ms to confirm, and its frame showed on gnoweb 9,083 ms after that. The run is [`evidence/realm/onyx/dev0/onboard.tsv`](evidence/realm/onyx/dev0/onboard.tsv) (a fresh key to that frame: 40,956 ms, funded by a transfer, not the hCaptcha faucet). The gas and storage figures above are Onyx receipts, but the landing page's replay and the stills marked gnodev were recorded on gnodev at the Onyx commit. Onyx block time and gas price were sampled on Day 0 (median block gap 3.38 s over 200 blocks; 1 ugnot per 1,000 gas, [`evidence/day0/`](evidence/day0/)), not under Crowdpad transactions. Onyx runs a new package only after an automated approval oracle has typechecked it; the final realm went live 44 s after its `addpkg` ([`summary.tsv`](evidence/deploy/onyx/final/summary.tsv)).
 2. **Wallets.** gnoweb at this commit has no wallet button, only the printed `gnokey` command. Signing from the Adena browser wallet has not been verified.
 3. **CHIP-8 only.** SCHIP and XO-CHIP programs trap. Only the `vip` profile is confirmed by the test ROMs, and `octo` is checked against c-octo only.
 4. **One key per transaction.** There is no input between transactions, and the game clock advances only when someone sends one.
 5. **Oracle gaps.** See the conformance section: memory is not compared whole, and the oracles do not see stack depth beyond c-octo's own 12.
+6. **Known defects in the deployed version.** A deployed package cannot be edited, so these stay on `crowdpad/v1` until a new version and are handled by how the admin runs it. The score board orders team and outside rows when each score is written, so changing `SetTeam` for an address that already has a score can print a row out of order, or drop the wrong one from a full board: the admin marks team keys before they play (the onyx-1 board is still empty). On the exhibit, a preview of several keys says to press "the same key" on your fork; it takes the same keys, in order. The home page's *Try key … free* button writes the ROM's key label without the filter the keypad buttons use, so a reviewed ROM's key map could break that button's markup (only reviewed ROMs reach the exhibit or the shared arcade; the reviewed key maps are Maze Walker's `2:▲ 4:◀ 6:▶ 8:▼` and none). A hidden ROM's machine page still shows a Fork button that reverts. The admin address is fixed in the source.
+7. **State only grows.** Machines are never deleted, so their storage deposit stays locked (there is no Close); each address may own 4 machines and upload 10 ROMs. The shared arcade's cooldown table keeps every address that has pressed it: with 4,096 addresses in it a first press cost 560,017 more gas than with one ([`cooldown-gas.tsv`](evidence/realm/cooldown/cooldown-gas.tsv)), inside the printed flag's 6.8 M headroom. Rendering grows with what machines show: with checkerboard frames on the exhibit, the shared arcade and the wall, the home page costs 1,992 M gas to render ([`render-budget-stress.tsv`](evidence/render/render-budget-stress.tsv)), inside a node's default 3,000 M query budget but over the 1,000 M we design for; only the admin can put such frames there.
 
 ## Where each criterion shows
 
@@ -136,7 +138,7 @@ The four criteria and weights of the Gnome Tavern listing ([What We Look For](ht
 
 - The [README](https://github.com/edycutjong/crowdpad#readme): quickstart, conformance and gas tables, ROM guide.
 - This page as [`JUDGE.md`](https://github.com/edycutjong/crowdpad/blob/main/JUDGE.md); the [pitch deck](https://crowdpad.edycu.dev/deck/).
-- Demo video: attached to the DoraHacks BUIDL; in the repo, [Demo Materials](https://github.com/edycutjong/crowdpad#️-demo-materials).
+- Demo video: being filmed on onyx-1; its link goes on the DoraHacks BUIDL when it is public. In the repo, [Demo Materials](https://github.com/edycutjong/crowdpad#️-demo-materials).
 
 ## Links
 
@@ -144,7 +146,7 @@ The four criteria and weights of the Gnome Tavern listing ([What We Look For](ht
 - **[Repository](https://github.com/edycutjong/crowdpad)** (github.com/edycutjong/crowdpad): MIT · every receipt in evidence/
 - **[Landing page](https://crowdpad.edycu.dev/)** (crowdpad.edycu.dev): the in-browser re-check
 - **[Pitch deck](https://crowdpad.edycu.dev/deck/)** (crowdpad.edycu.dev/deck): 10 slides
-- **[Demo video](https://github.com/edycutjong/crowdpad#️-demo-materials)** (attached to the DoraHacks BUIDL): in the repo: Demo Materials
+- **[Demo video](https://github.com/edycutjong/crowdpad#️-demo-materials)** (being filmed on onyx-1, linked on the BUIDL when public): in the repo: Demo Materials
 - **[DoraHacks](https://dorahacks.io/hackathon/gnome-tavern/detail)** (dorahacks.io · Gnome Tavern): the event
 - **[Release v1.0.0](https://github.com/edycutjong/crowdpad/releases/tag/v1.0.0)** (github.com/edycutjong/crowdpad/releases): the source of crowdpad/v1
 - **[onyx-1 check](https://github.com/edycutjong/crowdpad/actions/workflows/onyx-liveness.yml)** (GitHub Actions · daily): six pages, the preview, 15 files' SHA-256
